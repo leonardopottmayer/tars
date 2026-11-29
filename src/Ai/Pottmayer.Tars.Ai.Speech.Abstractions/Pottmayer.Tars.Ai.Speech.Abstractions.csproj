@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Pottmayer.Tars.Ai.Abstractions\Pottmayer.Tars.Ai.Abstractions.csproj" />
+  </ItemGroup>
+
+</Project>

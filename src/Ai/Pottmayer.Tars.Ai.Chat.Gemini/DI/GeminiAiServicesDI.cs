@@ -43,7 +43,18 @@ public static class GeminiAiServicesDI
             client.BaseAddress = new Uri(baseUrl);
             client.Timeout = options.RequestTimeout;
         })
-        .AddResilienceHandler("tars-gemini-retry", (pipeline, context) =>
+        .AddGeminiRetry("tars-gemini-retry");
+
+        return services;
+    }
+
+    /// <summary>
+    /// The transient-failure retry described on <see cref="AddTarsAiChatGeminiHttpClient"/>, for any typed client
+    /// on the Gemini endpoint (the speech provider uses it too).
+    /// </summary>
+    internal static IHttpClientBuilder AddGeminiRetry(this IHttpClientBuilder builder, string name)
+    {
+        builder.AddResilienceHandler(name, (pipeline, context) =>
         {
             var options = context.ServiceProvider.GetRequiredService<IOptions<GeminiAiOptions>>().Value;
 
@@ -65,7 +76,7 @@ public static class GeminiAiServicesDI
             });
         });
 
-        return services;
+        return builder;
     }
 
     /// <summary>
