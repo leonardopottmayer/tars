@@ -96,4 +96,46 @@ public class GeminiWireMapperTests
         completion.ToolCalls[0].Arguments.GetProperty("a").GetInt32().Should().Be(1);
         completion.Usage.Should().Be(new TokenUsage(0, 0));
     }
+
+    [Fact]
+    public void A_thought_signature_comes_back_on_the_call_and_goes_out_with_it_again()
+    {
+        var args = JsonDocument.Parse("""{"a":1}""").RootElement;
+        var response = new GeminiResponse(
+            [new GeminiCandidate(new GeminiContent("model",
+                [new GeminiPart(FunctionCall: new GeminiFunctionCall("do", args), ThoughtSignature: "sig-1")]), "STOP")],
+            new GeminiUsage(100, 5, CachedContentTokenCount: 80, ThoughtsTokenCount: 40));
+
+        var completion = GeminiWireMapper.ToCompletion(new ChatRequest("m", []), response);
+        completion.ToolCalls.Single().Signature.Should().Be("sig-1");
+        completion.Usage.Should().Be(new TokenUsage(100, 5, CachedPromptTokens: 80, ThinkingTokens: 40));
+
+        var wire = GeminiWireMapper.ToWireRequest(new ChatRequest("m",
+            [ChatMessage.User("go"), completion.Message, ChatMessage.Tool("""{"ok":true}""")]));
+        var call = wire.Contents[1].Parts.Single();
+        call.FunctionCall!.Name.Should().Be("do");
+        call.ThoughtSignature.Should().Be("sig-1");
+    }
+
+    [Fact]
+    public void Results_of_parallel_calls_go_back_in_one_content_in_order()
+    {
+        var args = JsonDocument.Parse("{}").RootElement;
+        var request = new ChatRequest("m",
+        [
+            ChatMessage.User("both"),
+            new ChatMessage(ChatRole.Assistant, null, [new ToolCall("first", args), new ToolCall("second", args)]),
+            ChatMessage.Tool("1"),
+            ChatMessage.Tool("2"),
+            ChatMessage.User("and now?"),
+        ]);
+
+        var wire = GeminiWireMapper.ToWireRequest(request);
+
+        wire.Contents.Select(c => c.Role).Should().Equal("user", "model", "user", "user");
+        var results = wire.Contents[2].Parts.Select(p => p.FunctionResponse!).ToList();
+        results.Select(r => r.Name).Should().Equal("first", "second");
+        results[1].Response.GetProperty("result").GetInt32().Should().Be(2);
+        wire.Contents[3].Parts.Single().Text.Should().Be("and now?");
+    }
 }
