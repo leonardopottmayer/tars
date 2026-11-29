@@ -1,3 +1,9 @@
+## [0.2.0](https://github.com/leonardopottmayer/tars/compare/v0.1.0...v0.2.0) (2026-11-29)
+
+### Features
+
+* **ai:** carry Gemini thought signatures and full token usage for multi-step tool calls ([#28](https://github.com/leonardopottmayer/tars/issues/28)) ([d81ffdb](https://github.com/leonardopottmayer/tars/commit/d81ffdb165610b13ebb5d206c8328002f5ef4526))
+
 ## [0.1.0](https://github.com/leonardopottmayer/tars/compare/v0.0.19...v0.1.0) (2026-11-06)
 
 ### Features
