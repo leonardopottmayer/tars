@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Pottmayer.Tars.Ai.Chat.Tests.Unit" />
+    <InternalsVisibleTo Include="Pottmayer.Tars.Ai.Speech.Gemini" />
   </ItemGroup>
 
 </Project>

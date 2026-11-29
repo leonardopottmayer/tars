@@ -5,6 +5,9 @@
     <Project Path="src/Ai/Pottmayer.Tars.Ai.Chat.Abstractions/Pottmayer.Tars.Ai.Chat.Abstractions.csproj" />
     <Project Path="src/Ai/Pottmayer.Tars.Ai.Chat/Pottmayer.Tars.Ai.Chat.csproj" />
     <Project Path="src/Ai/Pottmayer.Tars.Ai.Chat.Gemini/Pottmayer.Tars.Ai.Chat.Gemini.csproj" />
+    <Project Path="src/Ai/Pottmayer.Tars.Ai.Speech.Abstractions/Pottmayer.Tars.Ai.Speech.Abstractions.csproj" />
+    <Project Path="src/Ai/Pottmayer.Tars.Ai.Speech/Pottmayer.Tars.Ai.Speech.csproj" />
+    <Project Path="src/Ai/Pottmayer.Tars.Ai.Speech.Gemini/Pottmayer.Tars.Ai.Speech.Gemini.csproj" />
   </Folder>
   <Folder Name="/src/Caching/">
     <Project Path="src/Caching/Pottmayer.Tars.Caching.Abstractions/Pottmayer.Tars.Caching.Abstractions.csproj" Id="a82a14e7-5b7c-4073-922d-2c52898d71e1" />
@@ -85,6 +88,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Pottmayer.Tars.Ai.Chat.Tests.Unit/Pottmayer.Tars.Ai.Chat.Tests.Unit.csproj" />
+    <Project Path="tests/Pottmayer.Tars.Ai.Speech.Tests.Unit/Pottmayer.Tars.Ai.Speech.Tests.Unit.csproj" />
     <Project Path="tests/Pottmayer.Tars.Core.Tests.Unit/Pottmayer.Tars.Core.Tests.Unit.csproj" />
     <Project Path="tests/Pottmayer.Tars.Caching.Tests.Unit/Pottmayer.Tars.Caching.Tests.Unit.csproj" />
     <Project Path="tests/Pottmayer.Tars.Messaging.Tests.Unit/Pottmayer.Tars.Messaging.Tests.Unit.csproj" />

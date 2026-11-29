@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Http" />
+    <PackageReference Include="Microsoft.Extensions.Http.Resilience" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Pottmayer.Tars.Ai.Abstractions\Pottmayer.Tars.Ai.Abstractions.csproj" />
+    <ProjectReference Include="..\Pottmayer.Tars.Ai.Speech.Abstractions\Pottmayer.Tars.Ai.Speech.Abstractions.csproj" />
+    <ProjectReference Include="..\Pottmayer.Tars.Ai.Speech\Pottmayer.Tars.Ai.Speech.csproj" />
+    <!-- The same Gemini endpoint, key and retry settings as the chat provider. -->
+    <ProjectReference Include="..\Pottmayer.Tars.Ai.Chat.Gemini\Pottmayer.Tars.Ai.Chat.Gemini.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Pottmayer.Tars.Ai.Speech.Tests.Unit" />
+  </ItemGroup>
+
+</Project>

@@ -303,6 +303,21 @@
         <Description>Chat-completion runtime foundation for the Pottmayer.Tars framework: the keyed IAiChatCompletionClientFactory implementation that resolves providers by name and its DI registration, so an application can host several providers (openai, gemini) at once and pick per call.</Description>
       </PropertyGroup>
     </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Ai.Speech.Abstractions'">
+      <PropertyGroup>
+        <Description>Text-to-speech abstractions for the Pottmayer.Tars framework: ISpeechClient, the keyed client factory contract and the request, audio and voice models.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Ai.Speech'">
+      <PropertyGroup>
+        <Description>Text-to-speech core for the Pottmayer.Tars framework: the keyed ISpeechClientFactory and its DI registration.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Ai.Speech.Gemini'">
+      <PropertyGroup>
+        <Description>Gemini text-to-speech provider for the Pottmayer.Tars framework: HttpClient-backed ISpeechClient over the Gemini TTS models, with the prebuilt voices, style instructions and WAV output. Shares the Gemini chat provider's options.</Description>
+      </PropertyGroup>
+    </When>
     <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Ai.Chat.Gemini'">
       <PropertyGroup>
         <Description>Gemini provider for the Pottmayer.Tars framework: HttpClient-backed IAiChatCompletionClient over the Generative Language generateContent API with tool calling, options and DI registration. API-key authenticated.</Description>
