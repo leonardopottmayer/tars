@@ -1,3 +1,9 @@
+## [0.4.0](https://github.com/leonardopottmayer/tars/compare/v0.3.0...v0.4.0) (2026-11-29)
+
+### Features
+
+* **ai:** text-to-speech family with a Gemini provider ([#39](https://github.com/leonardopottmayer/tars/issues/39)) ([7d54662](https://github.com/leonardopottmayer/tars/commit/7d54662060934ef3f19baa39003e113ad86b67c7))
+
 ## [0.3.0](https://github.com/leonardopottmayer/tars/compare/v0.2.0...v0.3.0) (2026-11-29)
 
 ### Features
