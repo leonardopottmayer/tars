@@ -1,3 +1,9 @@
+## [0.3.0](https://github.com/leonardopottmayer/tars/compare/v0.2.0...v0.3.0) (2026-11-29)
+
+### Features
+
+* **ai:** reasoning effort and streamed completions ([#36](https://github.com/leonardopottmayer/tars/issues/36)) ([fc263e5](https://github.com/leonardopottmayer/tars/commit/fc263e584736e324b7562d734b1c51486440ffbc))
+
 ## [0.2.0](https://github.com/leonardopottmayer/tars/compare/v0.1.0...v0.2.0) (2026-11-29)
 
 ### Features
