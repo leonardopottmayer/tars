@@ -112,6 +112,44 @@ public class GeminiAiChatCompletionClientTests
         provider.GetRequiredService<IAiChatCompletionClientFactory>().GetClient("gemini").Should().BeOfType<GeminiAiChatCompletionClient>();
     }
 
+    [Fact]
+    public async Task StreamAsync_yields_text_as_it_arrives_then_the_whole_completion()
+    {
+        const string sse = """
+            data: {"candidates":[{"content":{"role":"model","parts":[{"text":"Olá, "}]}}]}
+
+            data: {"candidates":[{"content":{"role":"model","parts":[{"text":"chefe."},{"functionCall":{"name":"do","args":{"a":1}},"thoughtSignature":"sig"}]}}],"usageMetadata":{"promptTokenCount":9,"candidatesTokenCount":4,"thoughtsTokenCount":2}}
+
+            """;
+        var handler = new StubHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent(sse, Encoding.UTF8, "text/event-stream"),
+        });
+        var client = Client(handler, defaultKey: "k");
+
+        var updates = new List<ChatStreamUpdate>();
+        await foreach (var update in client.StreamAsync(new ChatRequest("m", [ChatMessage.User("oi")]), TestContext.Current.CancellationToken))
+            updates.Add(update);
+
+        handler.LastRequest!.RequestUri!.PathAndQuery.Should().Be("/v1beta/models/m:streamGenerateContent?alt=sse");
+        updates.Select(u => u.TextDelta).Should().Equal("Olá, ", "chefe.", null);
+        var completion = updates[^1].Completion!;
+        completion.Message.Content.Should().Be("Olá, chefe.");
+        completion.ToolCalls.Single().Signature.Should().Be("sig");
+        completion.Usage.Should().Be(new TokenUsage(9, 4, ThinkingTokens: 2));
+    }
+
+    [Fact]
+    public async Task The_reasoning_effort_goes_out_as_the_thinking_level()
+    {
+        var handler = new StubHandler(_ => Ok(EmptyReply));
+        var client = Client(handler, defaultKey: "k");
+
+        await client.CompleteAsync(new ChatRequest("m", [ChatMessage.User("hi")], Reasoning: ReasoningEffort.Minimal), TestContext.Current.CancellationToken);
+
+        handler.LastBody.Should().Contain("\"thinkingConfig\":{\"thinkingLevel\":\"minimal\"}");
+    }
+
     private const string EmptyReply =
         """{"candidates":[{"content":{"role":"model","parts":[{"text":"ok"}]}}]}""";
 
