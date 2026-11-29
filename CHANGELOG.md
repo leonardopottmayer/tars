@@ -1,3 +1,9 @@
+## [0.5.0](https://github.com/leonardopottmayer/tars/compare/v0.4.0...v0.5.0) (2026-11-29)
+
+### Features
+
+* **ai:** speech language and director's notes for Gemini TTS ([#44](https://github.com/leonardopottmayer/tars/issues/44)) ([c987ac8](https://github.com/leonardopottmayer/tars/commit/c987ac8347b84dc7dcdb887bcec75e003b23c4a6))
+
 ## [0.4.0](https://github.com/leonardopottmayer/tars/compare/v0.3.0...v0.4.0) (2026-11-29)
 
 ### Features
