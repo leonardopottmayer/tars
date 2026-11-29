@@ -59,8 +59,12 @@ internal static class GeminiWireMapper
             ? [new GeminiTool(request.Tools.Select(ToFunctionDeclaration).ToList())]
             : null;
 
-        var generationConfig = request.Temperature is not null
-            ? new GeminiGenerationConfig(request.Temperature)
+        // Gemini 3 takes the reasoning as a thinking level: "minimal", "low", "medium" or "high".
+        var thinking = request.Reasoning is { } effort
+            ? new GeminiThinkingConfig(effort.ToString().ToLowerInvariant())
+            : null;
+        var generationConfig = request.Temperature is not null || thinking is not null
+            ? new GeminiGenerationConfig(request.Temperature, thinking)
             : null;
 
         return new GeminiRequest(contents, tools, systemInstruction, generationConfig);

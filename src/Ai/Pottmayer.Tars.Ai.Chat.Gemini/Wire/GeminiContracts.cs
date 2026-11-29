@@ -44,7 +44,11 @@ internal sealed record GeminiFunctionDeclaration(
     [property: JsonPropertyName("parameters")] JsonElement? Parameters);
 
 internal sealed record GeminiGenerationConfig(
-    [property: JsonPropertyName("temperature")] double? Temperature);
+    [property: JsonPropertyName("temperature")] double? Temperature,
+    [property: JsonPropertyName("thinkingConfig")] GeminiThinkingConfig? ThinkingConfig = null);
+
+internal sealed record GeminiThinkingConfig(
+    [property: JsonPropertyName("thinkingLevel")] string ThinkingLevel);
 
 internal sealed record GeminiResponse(
     [property: JsonPropertyName("candidates")] IReadOnlyList<GeminiCandidate>? Candidates,
