@@ -8,7 +8,9 @@ namespace Pottmayer.Tars.Ai.Chat.Gemini.Wire;
 /// <summary>
 /// Translates between the provider-agnostic chat model and Gemini's generateContent shape. Gemini has no
 /// system role (system prompts go in <c>systemInstruction</c>) and pairs each tool result with the name
-/// of the call it answers, which we recover from the assistant turns as we walk the conversation.
+/// of the call it answers, which we recover from the assistant turns as we walk the conversation. The
+/// results of one turn's calls go back together in one content, and each call keeps its thought
+/// signature, which Gemini 3 requires when a function-calling turn continues.
 /// </summary>
 internal static class GeminiWireMapper
 {
@@ -41,9 +43,12 @@ internal static class GeminiWireMapper
                     var name = pendingCallNames.Count > 0
                         ? pendingCallNames.Dequeue()
                         : message.ToolCalls?.FirstOrDefault()?.Name ?? string.Empty;
-                    contents.Add(new GeminiContent(
-                        "user",
-                        [new GeminiPart(FunctionResponse: new GeminiFunctionResponse(name, WrapToolResult(message.Content)))]));
+                    var part = new GeminiPart(FunctionResponse: new GeminiFunctionResponse(name, WrapToolResult(message.Content)));
+                    // Parallel calls are answered in one content: append to the previous result, if it is one.
+                    if (contents is [.., { Role: "user", Parts: [.., { FunctionResponse: not null }] } previous])
+                        contents[^1] = previous with { Parts = [.. previous.Parts, part] };
+                    else
+                        contents.Add(new GeminiContent("user", [part]));
                     break;
             }
         }
@@ -76,11 +81,12 @@ internal static class GeminiWireMapper
                 text.Append(part.Text);
 
             if (part.FunctionCall is not null)
-                toolCalls.Add(new ToolCall(part.FunctionCall.Name, part.FunctionCall.Args ?? EmptyObject));
+                toolCalls.Add(new ToolCall(part.FunctionCall.Name, part.FunctionCall.Args ?? EmptyObject,
+                    Signature: part.ThoughtSignature));
         }
 
         var usage = response.UsageMetadata is { } u
-            ? new TokenUsage(u.PromptTokenCount, u.CandidatesTokenCount)
+            ? new TokenUsage(u.PromptTokenCount, u.CandidatesTokenCount, u.CachedContentTokenCount, u.ThoughtsTokenCount)
             : new TokenUsage(0, 0);
 
         var message = new ChatMessage(
@@ -118,7 +124,8 @@ internal static class GeminiWireMapper
         {
             foreach (var call in message.ToolCalls)
             {
-                parts.Add(new GeminiPart(FunctionCall: new GeminiFunctionCall(call.Name, call.Arguments)));
+                parts.Add(new GeminiPart(
+                    FunctionCall: new GeminiFunctionCall(call.Name, call.Arguments), ThoughtSignature: call.Signature));
                 pendingCallNames.Enqueue(call.Name);
             }
         }

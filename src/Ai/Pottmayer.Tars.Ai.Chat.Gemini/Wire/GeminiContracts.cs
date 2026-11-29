@@ -20,7 +20,8 @@ internal sealed record GeminiPart(
     [property: JsonPropertyName("text")] string? Text = null,
     [property: JsonPropertyName("functionCall")] GeminiFunctionCall? FunctionCall = null,
     [property: JsonPropertyName("functionResponse")] GeminiFunctionResponse? FunctionResponse = null,
-    [property: JsonPropertyName("inlineData")] GeminiInlineData? InlineData = null);
+    [property: JsonPropertyName("inlineData")] GeminiInlineData? InlineData = null,
+    [property: JsonPropertyName("thoughtSignature")] string? ThoughtSignature = null);
 
 internal sealed record GeminiInlineData(
     [property: JsonPropertyName("mimeType")] string MimeType,
@@ -55,4 +56,6 @@ internal sealed record GeminiCandidate(
 
 internal sealed record GeminiUsage(
     [property: JsonPropertyName("promptTokenCount")] int PromptTokenCount,
-    [property: JsonPropertyName("candidatesTokenCount")] int CandidatesTokenCount);
+    [property: JsonPropertyName("candidatesTokenCount")] int CandidatesTokenCount,
+    [property: JsonPropertyName("cachedContentTokenCount")] int CachedContentTokenCount = 0,
+    [property: JsonPropertyName("thoughtsTokenCount")] int ThoughtsTokenCount = 0);

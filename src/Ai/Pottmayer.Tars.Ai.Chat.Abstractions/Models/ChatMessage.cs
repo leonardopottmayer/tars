@@ -17,4 +17,10 @@ public sealed record ChatMessage(
 
     public static ChatMessage User(string content, params IReadOnlyList<ChatAttachment> attachments)
         => new(ChatRole.User, content, Attachments: attachments);
+
+    /// <summary>
+    /// The result of one tool call, sent after the assistant message that made it. Results follow their
+    /// calls in order; <paramref name="content"/> is JSON or plain text.
+    /// </summary>
+    public static ChatMessage Tool(string content) => new(ChatRole.Tool, content);
 }
