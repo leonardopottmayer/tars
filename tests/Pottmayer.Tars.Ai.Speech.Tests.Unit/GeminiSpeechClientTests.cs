@@ -17,7 +17,7 @@ namespace Pottmayer.Tars.Ai.Speech.Tests.Unit;
 public class GeminiSpeechClientTests
 {
     [Fact]
-    public async Task Synthesize_sends_voice_and_style_and_returns_the_pcm_as_wav()
+    public async Task Synthesize_sends_voice_language_and_style_as_notes_and_returns_the_pcm_as_wav()
     {
         byte[] pcm = [1, 2, 3, 4];
         var json = $$$"""{"candidates":[{"content":{"parts":[{"inlineData":{"mimeType":"audio/L16;codec=pcm;rate=24000","data":"{{{Convert.ToBase64String(pcm)}}}"}}]}}]}""";
@@ -25,17 +25,25 @@ public class GeminiSpeechClientTests
         var client = new GeminiSpeechClient(new HttpClient(handler) { BaseAddress = new Uri("https://gen.example/") },
             Microsoft.Extensions.Options.Options.Create(new GeminiAiOptions()));
 
-        var audio = await client.SynthesizeAsync(new SpeechRequest("tts-model", "Oi, chefe.", "Charon", Style: "Diga com ironia seca", ApiKey: "k"),
+        var audio = await client.SynthesizeAsync(new SpeechRequest("tts-model", "Oi, chefe.", "Charon", Style: "Style: dry irony", ApiKey: "k", Language: "pt-BR"),
             TestContext.Current.CancellationToken);
 
         handler.LastRequest!.RequestUri!.AbsolutePath.Should().Be("/v1beta/models/tts-model:generateContent");
         handler.LastBody.Should().Contain("\"voiceName\":\"Charon\"").And.Contain("\"responseModalities\":[\"AUDIO\"]")
-            .And.Contain("Diga com ironia seca: Oi, chefe.");
+            .And.Contain("\"languageCode\":\"pt-BR\"").And.Contain("TRANSCRIPT\\nOi, chefe.");
+        GeminiSpeechClient.Prompt(new SpeechRequest("m", "Oi, chefe.", "Charon", Style: "Style: dry irony"))
+            .Should().Be("### DIRECTOR'S NOTES\nStyle: dry irony\n\n#### TRANSCRIPT\nOi, chefe.");
         audio.MimeType.Should().Be("audio/wav");
         audio.Data.Should().HaveCount(48);
         Encoding.ASCII.GetString(audio.Data, 0, 4).Should().Be("RIFF");
         BitConverter.ToInt32(audio.Data, 24).Should().Be(24000);
         audio.Data[44..].Should().Equal(pcm);
+    }
+
+    [Fact]
+    public void Without_a_style_the_text_goes_alone()
+    {
+        GeminiSpeechClient.Prompt(new SpeechRequest("m", "Oi.", "Kore")).Should().Be("Oi.");
     }
 
     [Fact]
