@@ -61,6 +61,24 @@ public class GeminiSpeechClientTests
     }
 
     [Fact]
+    public async Task StreamAsync_yields_each_events_pcm_in_order()
+    {
+        string Event(byte[] pcm) => "data: " + $$$"""{"candidates":[{"content":{"parts":[{"inlineData":{"mimeType":"audio/l16; rate=24000; channels=1","data":"{{{Convert.ToBase64String(pcm)}}}"}}]}}]}""";
+        var sse = Event([1, 2]) + "\r\n\r\n" + Event([3, 4]) + "\r\n\r\n";
+        var handler = new StubHandler(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(sse, Encoding.UTF8, "text/event-stream") });
+        var client = new GeminiSpeechClient(new HttpClient(handler) { BaseAddress = new Uri("https://gen.example/") },
+            Microsoft.Extensions.Options.Options.Create(new GeminiAiOptions()));
+
+        var chunks = new List<SpeechChunk>();
+        await foreach (var chunk in client.StreamAsync(new SpeechRequest("tts-model", "oi", "Kore", ApiKey: "k"), TestContext.Current.CancellationToken))
+            chunks.Add(chunk);
+
+        handler.LastRequest!.RequestUri!.PathAndQuery.Should().Be("/v1beta/models/tts-model:streamGenerateContent?alt=sse");
+        chunks.Select(c => c.Pcm).Should().BeEquivalentTo(new[] { new byte[] { 1, 2 }, new byte[] { 3, 4 } }, o => o.WithStrictOrdering());
+        chunks.Should().OnlyContain(c => c.SampleRate == 24000);
+    }
+
+    [Fact]
     public async Task A_response_without_audio_is_a_transient_failure()
     {
         var handler = new StubHandler(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("""{"candidates":[]}""", Encoding.UTF8, "application/json") });
