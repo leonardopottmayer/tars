@@ -13,6 +13,10 @@ public interface ITelegramClient
     Task<TelegramSendResult> SendMessageAsync(
         TelegramMessage message, CancellationToken cancellationToken = default);
 
+    /// <summary>Sends a voice note (<c>sendVoice</c>), uploaded with the request.</summary>
+    Task<TelegramSendResult> SendVoiceAsync(
+        TelegramVoice voice, CancellationToken cancellationToken = default);
+
     /// <summary>
     /// Acknowledges a callback query so the client stops showing a spinner. Must be called within a
     /// few seconds of receiving the callback, whatever the outcome of handling it.

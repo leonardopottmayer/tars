@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -32,6 +34,29 @@ public sealed class TelegramBotClient(HttpClient http, TelegramBotOptions option
 
         return new TelegramSendResult(
             message.ChatId, sent.MessageId, DateTimeOffset.FromUnixTimeSeconds(sent.Date));
+    }
+
+    public async Task<TelegramSendResult> SendVoiceAsync(
+        TelegramVoice voice, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(voice);
+        ArgumentException.ThrowIfNullOrWhiteSpace(voice.ChatId);
+
+        // A file goes up as multipart: the one Bot API call here whose body is not JSON.
+        using var form = new MultipartFormDataContent();
+        form.Add(new StringContent(voice.ChatId), "chat_id");
+        var audio = new ByteArrayContent(voice.Audio);
+        audio.Headers.ContentType = new MediaTypeHeaderValue("audio/ogg");
+        form.Add(audio, "voice", "voice.ogg");
+        if (voice.Duration is { } duration)
+            form.Add(new StringContent(((int)Math.Ceiling(duration.TotalSeconds)).ToString(CultureInfo.InvariantCulture)), "duration");
+        if (!string.IsNullOrEmpty(voice.Caption))
+            form.Add(new StringContent(voice.Caption), "caption");
+
+        var sent = await CallAsync<WireMessage>("sendVoice", form, options.RequestTimeout, cancellationToken);
+
+        return new TelegramSendResult(
+            voice.ChatId, sent.MessageId, DateTimeOffset.FromUnixTimeSeconds(sent.Date));
     }
 
     public async Task AnswerCallbackQueryAsync(
@@ -143,6 +168,13 @@ public sealed class TelegramBotClient(HttpClient http, TelegramBotOptions option
     private async Task<TResult> CallAsync<TResult>(
         string method, object request, TimeSpan timeout, CancellationToken cancellationToken)
     {
+        using var content = JsonContent.Create(request, options: Json);
+        return await CallAsync<TResult>(method, content, timeout, cancellationToken);
+    }
+
+    private async Task<TResult> CallAsync<TResult>(
+        string method, HttpContent content, TimeSpan timeout, CancellationToken cancellationToken)
+    {
         var settings = options;
 
         if (string.IsNullOrWhiteSpace(settings.BotToken))
@@ -155,7 +187,7 @@ public sealed class TelegramBotClient(HttpClient http, TelegramBotOptions option
         HttpResponseMessage response;
         try
         {
-            response = await http.PostAsJsonAsync(url, request, Json, timeoutSource.Token);
+            response = await http.PostAsync(url, content, timeoutSource.Token);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
         {
