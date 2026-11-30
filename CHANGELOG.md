@@ -1,3 +1,9 @@
+## [0.5.1](https://github.com/leonardopottmayer/tars/compare/v0.5.0...v0.5.1) (2026-11-30)
+
+### Bug Fixes
+
+* **ai:** keep Gemini's WAV payload instead of wrapping it again ([#47](https://github.com/leonardopottmayer/tars/issues/47)) ([6256a47](https://github.com/leonardopottmayer/tars/commit/6256a472ca995ede7ef38c74afac2c077ad7714e))
+
 ## [0.5.0](https://github.com/leonardopottmayer/tars/compare/v0.4.0...v0.5.0) (2026-11-29)
 
 ### Features
