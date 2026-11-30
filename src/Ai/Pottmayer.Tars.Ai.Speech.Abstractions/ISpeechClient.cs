@@ -15,4 +15,10 @@ public interface ISpeechClient
 
     /// <summary>Speaks <see cref="SpeechRequest.Text"/> and returns the audio, ready to play.</summary>
     Task<SpeechAudio> SynthesizeAsync(SpeechRequest request, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Speaks <see cref="SpeechRequest.Text"/> as it is generated: PCM pieces in order, the first long before
+    /// the whole would be ready, so playback can start at once.
+    /// </summary>
+    IAsyncEnumerable<SpeechChunk> StreamAsync(SpeechRequest request, CancellationToken cancellationToken = default);
 }
