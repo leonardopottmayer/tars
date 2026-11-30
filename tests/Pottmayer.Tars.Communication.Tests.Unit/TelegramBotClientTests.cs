@@ -59,6 +59,22 @@ public class TelegramBotClientTests
     }
 
     [Fact]
+    public async Task SendVoiceAsync_uploads_the_ogg_as_multipart_with_its_duration()
+    {
+        var (client, handler) = Build(
+            """{"ok":true,"result":{"message_id":556,"date":1755000000,"chat":{"id":987,"type":"private"}}}""");
+
+        var result = await client.SendVoiceAsync(
+            new TelegramVoice("987", "OggS"u8.ToArray(), TimeSpan.FromSeconds(3.2)), TestContext.Current.CancellationToken);
+
+        handler.Requests.Single().ToString().Should().Be("https://api.telegram.local/bot123:ABC/sendVoice");
+        handler.Bodies.Single().Should().Contain("name=chat_id").And.Contain("987")
+            .And.Contain("name=voice; filename=voice.ogg").And.Contain("audio/ogg").And.Contain("OggS")
+            .And.Contain("name=duration").And.NotContain("name=caption");
+        result.MessageId.Should().Be(556);
+    }
+
+    [Fact]
     public async Task SendMessageAsync_marks_a_blocked_bot_as_permanent()
     {
         var (client, _) = Build(
