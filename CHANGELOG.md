@@ -1,3 +1,9 @@
+## [0.7.0](https://github.com/leonardopottmayer/tars/compare/v0.6.0...v0.7.0) (2026-11-30)
+
+### Features
+
+* **ai:** stream speech as it is generated ([#53](https://github.com/leonardopottmayer/tars/issues/53)) ([e6e142b](https://github.com/leonardopottmayer/tars/commit/e6e142b987cb95076d62940955085b8c4a4a724a))
+
 ## [0.6.0](https://github.com/leonardopottmayer/tars/compare/v0.5.1...v0.6.0) (2026-11-30)
 
 ### Features
