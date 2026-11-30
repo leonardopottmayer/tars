@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Net.Http.Json;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Options;
@@ -13,7 +14,7 @@ namespace Pottmayer.Tars.Ai.Speech.Gemini;
 
 /// <summary>
 /// An <see cref="ISpeechClient"/> over Gemini's text-to-speech models (generateContent with an audio
-/// response). The style goes in front of the text as director's notes, with the text under a transcript
+/// response, or streamGenerateContent for <see cref="StreamAsync"/>). The style goes in front of the text as director's notes, with the text under a transcript
 /// heading: a plain instruction in front was sometimes read aloud, this layout was not. Gemini returns
 /// raw 16-bit PCM, which comes back wrapped as WAV, or (newer models) a whole WAV with a C2PA provenance
 /// chunk after the samples, which comes back as is. Browsers play both. Endpoint, default key
@@ -50,6 +51,71 @@ public sealed class GeminiSpeechClient(HttpClient httpClient, IOptions<GeminiAiO
 
     public async Task<SpeechAudio> SynthesizeAsync(SpeechRequest request, CancellationToken cancellationToken = default)
     {
+        using var httpResponse = await SendAsync(request, "generateContent", HttpCompletionOption.ResponseContentRead, cancellationToken);
+
+        TtsResponse? payload;
+        try
+        {
+            payload = await httpResponse.Content.ReadFromJsonAsync<TtsResponse>(Json, cancellationToken);
+        }
+        catch (JsonException ex)
+        {
+            throw new AiException(ProviderName, "The Gemini response was not valid JSON.",
+                isPermanent: false, model: request.Model, innerException: ex);
+        }
+
+        var audio = payload?.Candidates?.FirstOrDefault()?.Content?.Parts?.FirstOrDefault(p => p.InlineData is not null)?.InlineData
+            ?? throw new AiException(ProviderName, "The Gemini response carried no audio.", isPermanent: false, model: request.Model);
+
+        // Wrapping a whole WAV again would play its header and its C2PA chunk as noise.
+        var bytes = Convert.FromBase64String(audio.Data);
+        return new SpeechAudio(IsWav(bytes) ? bytes : Wav(bytes, SampleRate(audio.MimeType)), "audio/wav");
+    }
+
+    /// <summary>
+    /// Streams the audio (streamGenerateContent): each server-sent event carries a few dozen milliseconds of
+    /// raw PCM, the first within about half a second, and the whole comes several times faster than it plays.
+    /// </summary>
+    public async IAsyncEnumerable<SpeechChunk> StreamAsync(
+        SpeechRequest request, [EnumeratorCancellation] CancellationToken cancellationToken = default)
+    {
+        using var httpResponse = await SendAsync(request, "streamGenerateContent?alt=sse", HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+        using var reader = new StreamReader(await httpResponse.Content.ReadAsStreamAsync(cancellationToken));
+
+        var any = false;
+        while (await reader.ReadLineAsync(cancellationToken) is { } line)
+        {
+            if (!line.StartsWith("data:", StringComparison.Ordinal))
+                continue;
+
+            TtsResponse? chunk;
+            try
+            {
+                chunk = JsonSerializer.Deserialize<TtsResponse>(line.AsSpan(5).Trim(), Json);
+            }
+            catch (JsonException ex)
+            {
+                throw new AiException(ProviderName, "A Gemini stream event was not valid JSON.",
+                    isPermanent: false, model: request.Model, innerException: ex);
+            }
+
+            foreach (var part in chunk?.Candidates is { Count: > 0 } candidates ? candidates[0].Content?.Parts ?? [] : [])
+            {
+                if (part.InlineData is not { } audio)
+                    continue;
+                any = true;
+                yield return new SpeechChunk(Convert.FromBase64String(audio.Data), SampleRate(audio.MimeType));
+            }
+        }
+
+        if (!any)
+            throw new AiException(ProviderName, "The Gemini stream carried no audio.", isPermanent: false, model: request.Model);
+    }
+
+    /// <summary>Posts the request to <paramref name="method"/> and fails with a classified error on a bad status.</summary>
+    private async Task<HttpResponseMessage> SendAsync(
+        SpeechRequest request, string method, HttpCompletionOption completion, CancellationToken cancellationToken)
+    {
         ArgumentNullException.ThrowIfNull(request);
 
         var apiKey = string.IsNullOrEmpty(request.ApiKey) ? _defaultApiKey : request.ApiKey;
@@ -63,7 +129,7 @@ public sealed class GeminiSpeechClient(HttpClient httpClient, IOptions<GeminiAiO
                 new TtsVoiceConfig(new TtsPrebuiltVoice(request.Voice)),
                 string.IsNullOrWhiteSpace(request.Language) ? null : request.Language)));
 
-        using var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"v1beta/models/{request.Model}:generateContent")
+        using var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"v1beta/models/{request.Model}:{method}")
         {
             Content = JsonContent.Create(wire, options: Json),
         };
@@ -72,7 +138,7 @@ public sealed class GeminiSpeechClient(HttpClient httpClient, IOptions<GeminiAiO
         HttpResponseMessage httpResponse;
         try
         {
-            httpResponse = await httpClient.SendAsync(httpRequest, cancellationToken);
+            httpResponse = await httpClient.SendAsync(httpRequest, completion, cancellationToken);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -84,31 +150,13 @@ public sealed class GeminiSpeechClient(HttpClient httpClient, IOptions<GeminiAiO
                 isPermanent: false, model: request.Model, innerException: ex);
         }
 
+        if (httpResponse.IsSuccessStatusCode)
+            return httpResponse;
+
         using (httpResponse)
         {
-            if (!httpResponse.IsSuccessStatusCode)
-            {
-                var body = await httpResponse.Content.ReadAsStringAsync(cancellationToken);
-                throw GeminiErrorClassifier.Classify(request.Model, httpResponse.StatusCode, body);
-            }
-
-            TtsResponse? payload;
-            try
-            {
-                payload = await httpResponse.Content.ReadFromJsonAsync<TtsResponse>(Json, cancellationToken);
-            }
-            catch (JsonException ex)
-            {
-                throw new AiException(ProviderName, "The Gemini response was not valid JSON.",
-                    isPermanent: false, model: request.Model, innerException: ex);
-            }
-
-            var audio = payload?.Candidates?.FirstOrDefault()?.Content?.Parts?.FirstOrDefault(p => p.InlineData is not null)?.InlineData
-                ?? throw new AiException(ProviderName, "The Gemini response carried no audio.", isPermanent: false, model: request.Model);
-
-            // Wrapping a whole WAV again would play its header and its C2PA chunk as noise.
-            var bytes = Convert.FromBase64String(audio.Data);
-            return new SpeechAudio(IsWav(bytes) ? bytes : Wav(bytes, SampleRate(audio.MimeType)), "audio/wav");
+            var body = await httpResponse.Content.ReadAsStringAsync(cancellationToken);
+            throw GeminiErrorClassifier.Classify(request.Model, httpResponse.StatusCode, body);
         }
     }
 
