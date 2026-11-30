@@ -1,3 +1,9 @@
+## [0.6.0](https://github.com/leonardopottmayer/tars/compare/v0.5.1...v0.6.0) (2026-11-30)
+
+### Features
+
+* **communication:** send Telegram voice notes ([#50](https://github.com/leonardopottmayer/tars/issues/50)) ([384b1b8](https://github.com/leonardopottmayer/tars/commit/384b1b875183dfc55390551e041031d52ade02d5))
+
 ## [0.5.1](https://github.com/leonardopottmayer/tars/compare/v0.5.0...v0.5.1) (2026-11-30)
 
 ### Bug Fixes
