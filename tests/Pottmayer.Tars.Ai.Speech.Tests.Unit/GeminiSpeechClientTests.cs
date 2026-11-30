@@ -47,6 +47,20 @@ public class GeminiSpeechClientTests
     }
 
     [Fact]
+    public async Task A_response_that_is_already_a_wav_comes_back_unwrapped()
+    {
+        byte[] wav = [.. "RIFF"u8, 4, 0, 0, 0, .. "WAVE"u8, 9, 9];
+        var json = $$$"""{"candidates":[{"content":{"parts":[{"inlineData":{"mimeType":"audio/L16;codec=pcm;rate=24000","data":"{{{Convert.ToBase64String(wav)}}}"}}]}}]}""";
+        var handler = new StubHandler(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(json, Encoding.UTF8, "application/json") });
+        var client = new GeminiSpeechClient(new HttpClient(handler) { BaseAddress = new Uri("https://gen.example/") },
+            Microsoft.Extensions.Options.Options.Create(new GeminiAiOptions()));
+
+        var audio = await client.SynthesizeAsync(new SpeechRequest("m", "oi", "Kore", ApiKey: "k"), TestContext.Current.CancellationToken);
+
+        audio.Data.Should().Equal(wav);
+    }
+
+    [Fact]
     public async Task A_response_without_audio_is_a_transient_failure()
     {
         var handler = new StubHandler(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("""{"candidates":[]}""", Encoding.UTF8, "application/json") });

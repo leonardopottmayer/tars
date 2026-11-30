@@ -14,8 +14,9 @@ namespace Pottmayer.Tars.Ai.Speech.Gemini;
 /// <summary>
 /// An <see cref="ISpeechClient"/> over Gemini's text-to-speech models (generateContent with an audio
 /// response). The style goes in front of the text as director's notes, with the text under a transcript
-/// heading: a plain instruction in front was sometimes read aloud, this layout was not. Gemini
-/// returns raw 16-bit PCM; it comes back wrapped as WAV, which browsers play as is. Endpoint, default key
+/// heading: a plain instruction in front was sometimes read aloud, this layout was not. Gemini returns
+/// raw 16-bit PCM, which comes back wrapped as WAV, or (newer models) a whole WAV with a C2PA provenance
+/// chunk after the samples, which comes back as is. Browsers play both. Endpoint, default key
 /// and timeout are the chat provider's (<see cref="GeminiAiOptions"/>).
 /// </summary>
 public sealed class GeminiSpeechClient(HttpClient httpClient, IOptions<GeminiAiOptions> options) : ISpeechClient
@@ -105,9 +106,15 @@ public sealed class GeminiSpeechClient(HttpClient httpClient, IOptions<GeminiAiO
             var audio = payload?.Candidates?.FirstOrDefault()?.Content?.Parts?.FirstOrDefault(p => p.InlineData is not null)?.InlineData
                 ?? throw new AiException(ProviderName, "The Gemini response carried no audio.", isPermanent: false, model: request.Model);
 
-            return new SpeechAudio(Wav(Convert.FromBase64String(audio.Data), SampleRate(audio.MimeType)), "audio/wav");
+            // Wrapping a whole WAV again would play its header and its C2PA chunk as noise.
+            var bytes = Convert.FromBase64String(audio.Data);
+            return new SpeechAudio(IsWav(bytes) ? bytes : Wav(bytes, SampleRate(audio.MimeType)), "audio/wav");
         }
     }
+
+    /// <summary>Whether the bytes are already a WAV file (a RIFF/WAVE header).</summary>
+    internal static bool IsWav(byte[] data) =>
+        data.Length >= 12 && data.AsSpan(0, 4).SequenceEqual("RIFF"u8) && data.AsSpan(8, 4).SequenceEqual("WAVE"u8);
 
     /// <summary>
     /// The text to send: the request's text alone, or, with a style, the style as director's notes above
