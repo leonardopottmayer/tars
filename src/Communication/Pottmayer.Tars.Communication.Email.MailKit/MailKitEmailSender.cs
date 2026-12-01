@@ -1,3 +1,4 @@
+using MailKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using Microsoft.Extensions.Options;
@@ -31,10 +32,11 @@ public sealed class MailKitEmailSender(IOptions<MailKitEmailOptions> options) : 
         if (!string.IsNullOrEmpty(settings.Username))
             await client.AuthenticateAsync(settings.Username, settings.Password ?? string.Empty, cancellationToken);
 
-        var response = await client.SendAsync(mime, cancellationToken);
+        // MailKit 5 sends a request and returns the server's result; ResponseText is the reply it used to return.
+        var result = await client.SendAsync(new SendRequest(mime), cancellationToken);
         await client.DisconnectAsync(true, cancellationToken);
 
-        return new EmailDeliveryResult(ProviderName, response);
+        return new EmailDeliveryResult(ProviderName, result.ResponseText);
     }
 
     /// <summary>
