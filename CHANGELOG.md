@@ -1,3 +1,10 @@
+## [0.7.1](https://github.com/leonardopottmayer/tars/compare/v0.7.0...v0.7.1) (2026-12-01)
+
+### Bug Fixes
+
+* Bump Dapper and 28 others ([#43](https://github.com/leonardopottmayer/tars/issues/43)) ([88eeace](https://github.com/leonardopottmayer/tars/commit/88eeace1ffaa5391a9d3ad41a16d2898421f4b6c))
+* **communication:** send email with MailKit 5 ([#56](https://github.com/leonardopottmayer/tars/issues/56)) ([51fb886](https://github.com/leonardopottmayer/tars/commit/51fb886b806925c46592528598476e236424cc3e))
+
 ## [0.7.0](https://github.com/leonardopottmayer/tars/compare/v0.6.0...v0.7.0) (2026-11-30)
 
 ### Features
