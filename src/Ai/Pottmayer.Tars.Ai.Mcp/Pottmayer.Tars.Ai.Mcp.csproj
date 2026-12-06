@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Pottmayer.Tars.Ai.Mcp</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ModelContextProtocol" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Core\Pottmayer.Tars.Core.Primitives\Pottmayer.Tars.Core.Primitives.csproj" />
+    <ProjectReference Include="..\..\Security\Pottmayer.Tars.Security.Authorization\Pottmayer.Tars.Security.Authorization.csproj" />
+  </ItemGroup>
+</Project>
