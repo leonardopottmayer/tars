@@ -10,8 +10,9 @@ use case it calls.
 |---|---|
 | `AddTarsMcpPermissions()` | Enforces `[RequiresPermission]` on tools, in `tools/list` and `tools/call` |
 | `Unwrap()` | Returns a `Result`'s value, or turns its errors into a tool error |
+| `TarsMcpJson.SerializerOptions` | JSON settings that keep `null` properties in structured content |
 
-Both are in `Pottmayer.Tars.Ai.Mcp`. The package references `ModelContextProtocol`, not its ASP.NET
+All are in `Pottmayer.Tars.Ai.Mcp`. The package references `ModelContextProtocol`, not its ASP.NET
 Core package: the transport (Streamable HTTP, stdio) and authentication are the application's.
 
 ## A tool
@@ -58,6 +59,20 @@ both throw an `McpException` whose message lists `code: message` for each error
 (`Notes.PageNotFound: Page '…' does not exist.`). The SDK answers it with `isError: true` and that
 message, so the agent reads why the call failed and can correct it. A refused permission inside the use
 case comes back the same way, with `permission.denied`.
+
+## Structured content: `TarsMcpJson.SerializerOptions`
+
+A tool with `UseStructuredContent = true` publishes an output schema built from its return type, and a
+record's properties are all *required* there, nullable ones included. The SDK's default JSON settings
+drop `null` properties, so a client that validates the result against the schema (Claude Code does)
+refuses every result with a null in it. Register the tools with settings that keep them:
+
+```csharp
+builder.Services.AddMcpServer()
+    .WithTools<PageTools>(TarsMcpJson.SerializerOptions);
+```
+
+They are the SDK's `McpJsonUtilities.DefaultOptions` with `DefaultIgnoreCondition = Never`.
 
 ## What it does not do
 

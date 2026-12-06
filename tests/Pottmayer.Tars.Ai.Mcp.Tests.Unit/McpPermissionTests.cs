@@ -35,7 +35,7 @@ public sealed class McpPermissionTests : IAsyncDisposable
 
         var tools = await client.ListToolsAsync(cancellationToken: Ct);
 
-        tools.Select(t => t.Name).Should().BeEquivalentTo("notes_list_pages", "ping");
+        tools.Select(t => t.Name).Should().BeEquivalentTo("notes_list_pages", "notes_get_page", "ping");
     }
 
     [Fact]
@@ -83,6 +83,17 @@ public sealed class McpPermissionTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task Structured_content_keeps_null_properties_the_output_schema_requires()
+    {
+        _store["ana"] = new AuthorizationGrants([], ["notes.pages.read"], []);
+        var client = await ConnectAsync("ana");
+
+        var result = await client.CallToolAsync("notes_get_page", cancellationToken: Ct);
+
+        result.StructuredContent!.Value.GetProperty("icon").ValueKind.Should().Be(System.Text.Json.JsonValueKind.Null);
+    }
+
+    [Fact]
     public async Task A_failed_result_becomes_a_tool_error_with_its_codes()
     {
         _store["ana"] = new AuthorizationGrants([], ["notes.pages.delete"], []);
@@ -111,7 +122,7 @@ public sealed class McpPermissionTests : IAsyncDisposable
         services.AddSingleton<IAuthorizationStore>(_store);
         services.AddMcpServer()
             .WithStreamServerTransport(toServer.Reader.AsStream(), toClient.Writer.AsStream())
-            .WithTools<NotesTools>()
+            .WithTools<NotesTools>(TarsMcpJson.SerializerOptions)
             // The transport carries no user: stand in for the HTTP authentication.
             .WithMessageFilters(f => f.AddIncomingFilter(next => (context, ct) =>
             {
@@ -148,11 +159,17 @@ public sealed class McpPermissionTests : IAsyncDisposable
         [RequiresPermission("notes.pages.read")]
         public static IReadOnlyList<string> List() => Result<IReadOnlyList<string>>.Success(["Groceries"]).Unwrap();
 
+        [McpServerTool(Name = "notes_get_page", UseStructuredContent = true), Description("Reads a page.")]
+        [RequiresPermission("notes.pages.read")]
+        public static Page Get() => new("Groceries", null);
+
         [McpServerTool(Name = "notes_delete_page"), Description("Deletes a page.")]
         [RequiresPermission("notes.pages.delete")]
         public static void Delete(string id) =>
             Result.Failure(Error.NotFound("Notes.PageNotFound", $"Page '{id}' does not exist.")).Unwrap();
     }
+
+    public sealed record Page(string Title, string? Icon);
 
     private sealed class FakeStore : Dictionary<string, AuthorizationGrants>, IAuthorizationStore
     {
