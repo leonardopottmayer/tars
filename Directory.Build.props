@@ -323,6 +323,11 @@
         <Description>Gemini provider for the Pottmayer.Tars framework: HttpClient-backed IAiChatCompletionClient over the Generative Language generateContent API with tool calling, options and DI registration. API-key authenticated.</Description>
       </PropertyGroup>
     </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Ai.Mcp'">
+      <PropertyGroup>
+        <Description>MCP server integration for the Pottmayer.Tars framework: [RequiresPermission] enforced on tools in tools/list and tools/call, and Result outcomes turned into tool results or tool errors.</Description>
+      </PropertyGroup>
+    </When>
     <Otherwise>
       <PropertyGroup>
         <Description>Reusable building blocks for the Pottmayer.Tars framework.</Description>
