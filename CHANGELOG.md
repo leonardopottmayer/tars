@@ -1,3 +1,9 @@
+## [0.9.0](https://github.com/leonardopottmayer/tars/compare/v0.8.0...v0.9.0) (2026-12-06)
+
+### Features
+
+* **web:** describe the envelopes in OpenAPI documents ([56229e5](https://github.com/leonardopottmayer/tars/commit/56229e588dca4b10b4139ab08ab637eb6f6b6257))
+
 ## [0.8.0](https://github.com/leonardopottmayer/tars/compare/v0.7.1...v0.8.0) (2026-12-06)
 
 ### Features
