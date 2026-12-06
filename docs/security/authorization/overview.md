@@ -24,6 +24,7 @@ authentication (who the subject is) stays in [Identity](../identity/overview.md)
   must be on, then the subject must hold every permission
 - a **mediator pipeline behavior**, so HTTP, bots and jobs dispatching requests all go through it
 - a global **MVC filter** for controllers that do not dispatch through the mediator
+- an optional **API key bound**: a request made with a listed key does only what its owner holds and the key lists
 
 ## Declaring permissions
 
@@ -71,6 +72,23 @@ builder.Services.AddTarsAuthorizationActorResolver<MyActorResolver>();
 // Controllers that do not dispatch through the mediator (from .AspNetCore):
 builder.Services.AddTarsPermissionMvcFilter();
 ```
+
+### API keys bounded by their permissions
+
+When requests can authenticate with an API key, wrap the checker so a key never does more than it
+lists (from .AspNetCore, after the checker):
+
+```csharp
+builder.Services.AddTarsPermissionChecker();
+builder.Services.AddTarsApiKeyPermissionBound();
+```
+
+Your API key validator adds the `ApiKeyClaims` to the principal: `api_key_id`, `api_key_access`
+(`full` or `listed`) and one `api_key_permission` per listed permission. For a `listed` key whose owner
+is the subject being checked, `HasAsync` needs the owner to hold the permission **and** the key to list
+it, and `GetEffectiveAsync` returns the intersection. Sessions, `full` keys, checks outside a request
+(bots, jobs) and checks about another subject pass straight through. The owner's grants stay cached by
+the inner checker, so losing a permission also takes it from every key at once.
 
 Register the authorization behavior **after** the exception-mapping behavior. That behavior registers
 itself with `TryAdd`, so it is skipped if any pipeline behavior was registered before it. Running it
