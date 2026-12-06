@@ -70,6 +70,7 @@
     <Project Path="src/Web/Pottmayer.Tars.Web.Http.Abstractions/Pottmayer.Tars.Web.Http.Abstractions.csproj" Id="e1f2a3b4-c5d6-4e7f-8a9b-0c1d2e3f4a5b" />
     <Project Path="src/Web/Pottmayer.Tars.Web.Http/Pottmayer.Tars.Web.Http.csproj" Id="f2a3b4c5-d6e7-4f8a-9b0c-1d2e3f4a5b6c" />
     <Project Path="src/Web/Pottmayer.Tars.Web.Http.AspNetCore/Pottmayer.Tars.Web.Http.AspNetCore.csproj" Id="a3b4c5d6-e7f8-4a9b-0c1d-2e3f4a5b6c7d" />
+    <Project Path="src/Web/Pottmayer.Tars.Web.Http.OpenApi/Pottmayer.Tars.Web.Http.OpenApi.csproj" Id="a356e5e8-86e3-4f7b-a020-c5d4adbc87db" />
   </Folder>
   <Folder Name="/src/Security/">
     <Project Path="src/Security/Pottmayer.Tars.Security.Identity.Abstractions/Pottmayer.Tars.Security.Identity.Abstractions.csproj" Id="aa8c8763-f133-4200-b5ee-19ed24e0ea46" />
