@@ -1,3 +1,9 @@
+## [0.10.1](https://github.com/leonardopottmayer/tars/compare/v0.10.0...v0.10.1) (2026-12-06)
+
+### Bug Fixes
+
+* **ai:** keep null properties in MCP structured content ([2ede0a9](https://github.com/leonardopottmayer/tars/commit/2ede0a9ecc9762f0bfc74ac7bd35fcebb24a44d4))
+
 ## [0.10.0](https://github.com/leonardopottmayer/tars/compare/v0.9.0...v0.10.0) (2026-12-06)
 
 ### Features
