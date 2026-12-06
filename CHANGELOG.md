@@ -1,3 +1,9 @@
+## [0.8.0](https://github.com/leonardopottmayer/tars/compare/v0.7.1...v0.8.0) (2026-12-06)
+
+### Features
+
+* **authorization:** bound listed API keys by their permissions ([#59](https://github.com/leonardopottmayer/tars/issues/59)) ([d281311](https://github.com/leonardopottmayer/tars/commit/d281311a5b433a2b46b61a90767209119d28d6da))
+
 ## [0.7.1](https://github.com/leonardopottmayer/tars/compare/v0.7.0...v0.7.1) (2026-12-01)
 
 ### Bug Fixes
