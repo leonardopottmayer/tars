@@ -78,6 +78,7 @@ In practical terms:
 - `Pottmayer.Tars.Core.Localization.AspNetCore` integrates per-request culture and `IStringLocalizer`
 - `Pottmayer.Tars.Web.Http` contains the framework's HTTP core
 - `Pottmayer.Tars.Web.Http.AspNetCore` contains the MVC and Minimal API filters
+- `Pottmayer.Tars.Web.Http.OpenApi` describes the envelopes in an OpenAPI document
 - `Pottmayer.Tars.Security.Identity` contains the identity core
 - `Pottmayer.Tars.Security.Identity.AspNetCore` contains the endpoints and HTTP transport
 - `Pottmayer.Tars.UserContext` contains the agnostic user resolution
