@@ -1,3 +1,9 @@
+## [0.10.0](https://github.com/leonardopottmayer/tars/compare/v0.9.0...v0.10.0) (2026-12-06)
+
+### Features
+
+* **ai:** permissions and Result outcomes for MCP tools ([682dba4](https://github.com/leonardopottmayer/tars/commit/682dba4bdf333de38a70609058176d394b9972fc))
+
 ## [0.9.0](https://github.com/leonardopottmayer/tars/compare/v0.8.0...v0.9.0) (2026-12-06)
 
 ### Features
