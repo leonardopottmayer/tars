@@ -6,6 +6,7 @@
 - `Pottmayer.Tars.Ai.Chat.Abstractions`
 - `Pottmayer.Tars.Ai.Chat`
 - `Pottmayer.Tars.Ai.Chat.Gemini`
+- `Pottmayer.Tars.Ai.Mcp`
 
 ## What the module offers
 
@@ -36,6 +37,7 @@ reorganizing what exists. `Ai.Abstractions` holds only what is shared across eve
 | `Pottmayer.Tars.Ai.Chat.Abstractions` | Abstractions | `IAiChatCompletionClient`, `IAiChatCompletionClientFactory`, the message/tool model |
 | `Pottmayer.Tars.Ai.Chat` | Runtime | `AddTarsAiClientFactory` and the keyed-DI factory |
 | `Pottmayer.Tars.Ai.Chat.Gemini` | Provider | `IAiChatCompletionClient` over Gemini's `generateContent` |
+| `Pottmayer.Tars.Ai.Mcp` | Host Integration | Permissions and `Result` outcomes for the tools of an MCP server (see [mcp.md](./mcp.md)) |
 
 ## The transport seam
 

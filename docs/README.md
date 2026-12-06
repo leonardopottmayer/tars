@@ -25,6 +25,7 @@ This folder gathers the functional documentation of the `Pottmayer.Tars` framewo
 - [AI](./ai/overview.md): chat-completion with tool calling behind one contract, provider selected per call via keyed factory, model and API key per request, permanent/transient failures, Gemini provider
   - [Configuration](./ai/configuration.md): `Tars:Ai:Chat:Gemini`, the `AddTarsAiChat*`/`AddTarsAiClientFactory` registrations, the per-user key pattern
   - [Scenarios and testing](./ai/scenarios.md): single-tenant vs per-user keys, several providers in one host, faking `IAiChatCompletionClient`
+  - [MCP](./ai/mcp.md): `AddTarsMcpPermissions()` filters the tools by `[RequiresPermission]`, `Unwrap()` turns a `Result` into a tool result or error
 - [Data](./data/overview.md): contracts, contexts, pipelines, unit of work, unified EF Core + Dapper, multi-database, domain events
   - [Configuration (Relational)](./data/configuration.md): appsettings, multi-database, multitenancy, custom resolver
   - [Contracts and UoW](./data/pipelines-and-uow.md): `IUnitOfWork`, `IDataContext`, repositories, `QueryParams`, domain events

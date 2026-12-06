@@ -63,6 +63,11 @@
     <PackageVersion Include="Serilog.Sinks.OpenTelemetry" Version="4.3.0" />
   </ItemGroup>
 
+  <!-- AI -->
+  <ItemGroup>
+    <PackageVersion Include="ModelContextProtocol" Version="2.4.0" />
+  </ItemGroup>
+
   <!-- Communication -->
   <ItemGroup>
     <PackageVersion Include="MailKit" Version="5.0.0" />
