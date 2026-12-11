@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Pottmayer.Tars.Messaging.Abstractions;
 using Pottmayer.Tars.Messaging.Broker;
 using Pottmayer.Tars.Messaging.Broker.DI;
+using Pottmayer.Tars.Messaging.MassTransit.Formats;
 using Pottmayer.Tars.Messaging.MassTransit.RabbitMq.Options;
 using Pottmayer.Tars.Messaging.MassTransit.RabbitMq.Topology;
 
@@ -154,6 +155,7 @@ public static class MassTransitRabbitMqMessagingServicesDI
     {
         services.AddTarsIntegrationEventTypeRegistry(options.Messaging.DiscoverEventTypes());
         services.AddTarsIntegrationEventRouter();
+        services.AddTarsIntegrationEventFormats();
         services.AddTarsIntegrationEventDispatcher();
 
         foreach (var (assembly, lifetime) in options.Messaging.HandlerAssemblies)
@@ -190,6 +192,7 @@ public static class MassTransitRabbitMqMessagingServicesDI
                     options.Username, options.Password, options.UseSsl);
 
                 cfg.UseTarsEntityNaming();
+                cfg.UseTarsEventFormats(context);
                 cfg.UseTarsPublishTopology(eventTypes, options.RoutedExchangeType);
 
                 cfg.ReceiveEndpoint(

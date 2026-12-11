@@ -6,7 +6,7 @@ Everything else (DI, mediator, repositories, options) is **not** spec: each impl
 
 ## Principles
 
-1. **Market standards by default.** Where an RFC or an established standard exists (Problem Details, CloudEvents, OIDC, W3C Trace Context), the default is that standard, not something of our own.
+1. **Market standards by default.** Where an RFC or an established standard exists (Problem Details, OIDC, W3C Trace Context), the default is that standard, not something of our own. The one exception is the event wire format: the Tars envelope is the default, because it mirrors the outbox and Tars can extend it; CloudEvents ships alongside it (D3).
 2. **Everything customizable.** The defaults are the standard; an application can still override any of them when it needs to (another envelope, another error mapping, another header name, another algorithm). The spec says what the default is; each implementation must expose the knob to change it. A changed default is the application's choice and leaves the spec for that application only.
 3. **Crypto agility.** Every signed or encrypted artifact says which algorithm and which key produced it (`alg` and `kid` in a JWT, the key version prefix of protected data). Verifiers accept a configured list of algorithms, and several keys live side by side during a rotation. Moving to another algorithm, post-quantum ones included, is configuration, not a rewrite.
 4. **Only the wire.** If two implementations can differ without anyone outside noticing, it doesn't belong here.
@@ -30,7 +30,7 @@ Every contract is `v1, draft` until both implementations pass its conformance ve
 |---|---|---|
 | D1 | Error code format | `Area.PascalCase`; framework codes in the `Tars.` area |
 | D2 | 401/403 bodies | always a Problem Details body |
-| D3 | Event wire format | configurable: CloudEvents (default), Tars envelope, MassTransit envelope |
+| D3 | Event wire format | configurable: Tars envelope (default), CloudEvents, MassTransit envelope |
 | D4 | Token signing | asymmetric (ES256) with JWKS, OIDC Discovery and the RFC 9068 profile; ML-DSA when JOSE standardizes it |
 | D5 | Correlation id | `X-Correlation-ID` next to `traceparent` |
 | D6 | HTTP bodies | errors as RFC 9457 Problem Details; success bodies without an envelope |

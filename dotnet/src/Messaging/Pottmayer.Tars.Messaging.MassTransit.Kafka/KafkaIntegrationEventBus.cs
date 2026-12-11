@@ -3,6 +3,7 @@ using MassTransit;
 using Microsoft.Extensions.DependencyInjection;
 using Pottmayer.Tars.Messaging.Abstractions;
 using Pottmayer.Tars.Messaging.Broker.Routing;
+using Pottmayer.Tars.Messaging.MassTransit.Formats;
 
 namespace Pottmayer.Tars.Messaging.MassTransit.Kafka;
 
@@ -25,7 +26,7 @@ public sealed class KafkaIntegrationEventBus(
     : IIntegrationEventBus
 {
     /// <summary>Header carrying the portable routing key, for consumers that want to read it.</summary>
-    public const string RoutingKeyHeader = "tars.routing-key";
+    public const string RoutingKeyHeader = MassTransitEventFormats.RoutingKeyHeader;
 
     private static readonly ConcurrentDictionary<Type, Func<IServiceProvider, IIntegrationEvent, IntegrationEventRoute, CancellationToken, Task>> Producers = new();
 
@@ -65,14 +66,9 @@ public sealed class KafkaIntegrationEventBus(
                 $"declaring {typeof(TIntegrationEvent).Name} with RegisterEventsFromAssembly, so a " +
                 "producer is bound to its topic at startup — Kafka topics cannot be chosen per message.");
 
-        var pipe = Pipe.Execute<KafkaSendContext<TIntegrationEvent>>(context =>
-        {
-            foreach (var (name, value) in route.Headers)
-                context.Headers.Set(name, value);
-
-            if (route.RoutingKey is not null)
-                context.Headers.Set(RoutingKeyHeader, route.RoutingKey);
-        });
+        // The wire format is the value serializer's job (TarsKafkaSerializerFactory), chosen per type.
+        var pipe = Pipe.Execute<KafkaSendContext<TIntegrationEvent>>(
+            context => MassTransitEventFormats.ApplyHeaders(context, @event, route));
 
         return producer.Produce((TIntegrationEvent)@event, pipe, cancellationToken);
     }

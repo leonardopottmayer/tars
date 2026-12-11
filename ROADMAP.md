@@ -19,7 +19,7 @@ Released as minor versions while in `0.x`; pandora is updated alongside.
 - Errors as RFC 9457 Problem Details; success bodies without an envelope by default (the envelope stays as an option); 401/403 always with a body.
 - Framework error codes in the `Tars.` area.
 - JSON conventions: decimals as strings, large integers as strings, kebab-case enums.
-- Event names validated at startup; configurable wire formats (CloudEvents default, Tars envelope, MassTransit envelope); reader chosen by `content-type`.
+- Event names validated at startup; configurable wire formats (Tars envelope default, CloudEvents, MassTransit envelope); reader chosen by `content-type`.
 - Inbox for consumers.
 - Tokens: ES256 + JWKS, `typ: at+jwt`, `client_id`, OIDC Discovery; HS256 kept for single-service applications.
 - Conformance tests reading `spec/conformance/`.

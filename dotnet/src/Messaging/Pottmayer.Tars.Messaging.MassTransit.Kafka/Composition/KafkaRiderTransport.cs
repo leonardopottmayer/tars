@@ -1,3 +1,5 @@
+using Pottmayer.Tars.Messaging.Broker.Formats;
+using Pottmayer.Tars.Messaging.MassTransit.Kafka.Formats;
 using MassTransit;
 using Pottmayer.Tars.Messaging.Broker;
 using Pottmayer.Tars.Messaging.Broker.Options;
@@ -59,6 +61,7 @@ public sealed class KafkaRiderTransport(string key, MassTransitKafkaMessagingOpt
             rider.UsingKafka((context, cfg) =>
             {
                 cfg.Host(options.BootstrapServers);
+                cfg.SetSerializationFactory(new TarsKafkaSerializerFactory(context.GetRequiredService<IntegrationEventFormats>()));
                 cfg.UseTarsTopicEndpoints(
                     context, subscriptions, consumerGroup,
                     options.AutoOffsetReset, options.ConcurrentMessageLimit);

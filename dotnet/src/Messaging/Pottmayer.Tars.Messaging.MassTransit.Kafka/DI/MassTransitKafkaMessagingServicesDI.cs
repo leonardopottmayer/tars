@@ -1,3 +1,5 @@
+using Pottmayer.Tars.Messaging.Broker.Formats;
+using Pottmayer.Tars.Messaging.MassTransit.Kafka.Formats;
 using MassTransit;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -143,6 +145,7 @@ public static class MassTransitKafkaMessagingServicesDI
     {
         services.AddTarsIntegrationEventTypeRegistry(options.Messaging.DiscoverEventTypes());
         services.AddTarsIntegrationEventRouter();
+        services.AddTarsIntegrationEventFormats();
         services.AddTarsIntegrationEventDispatcher();
 
         foreach (var (assembly, lifetime) in options.Messaging.HandlerAssemblies)
@@ -174,6 +177,7 @@ public static class MassTransitKafkaMessagingServicesDI
                 rider.UsingKafka((context, kafka) =>
                 {
                     kafka.Host(options.BootstrapServers);
+                    kafka.SetSerializationFactory(new TarsKafkaSerializerFactory(context.GetRequiredService<IntegrationEventFormats>()));
                     kafka.UseTarsTopicEndpoints(
                         context, subscriptions, consumerGroup,
                         options.AutoOffsetReset, options.ConcurrentMessageLimit);

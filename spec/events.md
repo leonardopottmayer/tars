@@ -44,8 +44,8 @@ What goes on the broker is chosen in the application's infrastructure, not in th
 
 | Format | `content-type` | Use it for |
 |---|---|---|
-| **CloudEvents 1.0**, structured mode | `application/cloudevents+json` | the default; talking to anything outside Tars |
-| **Tars envelope** | `application/vnd.tars.event+json` | when something specific is needed that CloudEvents doesn't model; Tars owns this format and can extend it |
+| **Tars envelope** | `application/vnd.tars.event+json` | the default; Tars owns this format and can extend it, and it mirrors the outbox row |
+| **CloudEvents 1.0**, structured mode | `application/cloudevents+json` | talking to anything outside Tars that speaks CloudEvents |
 | **MassTransit envelope** | `application/vnd.masstransit+json` | compatibility with services that use MassTransit directly |
 
 - The application sets a **default format**, and can override it **per event**.

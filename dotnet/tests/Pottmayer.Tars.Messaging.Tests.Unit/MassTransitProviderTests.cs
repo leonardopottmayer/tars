@@ -224,7 +224,7 @@ public class KafkaIntegrationEventBusTests
 {
     [Fact]
     public void Names_the_routing_key_header_under_the_framework_prefix()
-        => KafkaIntegrationEventBus.RoutingKeyHeader.Should().Be("tars.routing-key");
+        => KafkaIntegrationEventBus.RoutingKeyHeader.Should().Be("tars-routing-key");
 
     [Fact]
     public async Task Explains_itself_when_no_producer_is_bound_for_the_event()

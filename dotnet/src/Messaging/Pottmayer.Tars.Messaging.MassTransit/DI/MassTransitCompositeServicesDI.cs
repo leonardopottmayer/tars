@@ -149,6 +149,7 @@ public static class MassTransitCompositeServicesDI
 
         services.AddTarsIntegrationEventTypeRegistry(messaging.SelectMany(m => m.DiscoverEventTypes()).Distinct());
         services.AddTarsIntegrationEventRouter();
+        services.AddTarsIntegrationEventFormats();
         services.AddTarsIntegrationEventDispatcher();
 
         foreach (var (assembly, lifetime) in messaging.SelectMany(m => m.HandlerAssemblies).Distinct())

@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Pottmayer.Tars.Messaging.Abstractions;
 using Pottmayer.Tars.Messaging.Broker.Dispatch;
+using Pottmayer.Tars.Messaging.Broker.Formats;
 using Pottmayer.Tars.Messaging.Broker.Options;
 using Pottmayer.Tars.Messaging.Broker.Registry;
 using Pottmayer.Tars.Messaging.Broker.Routing;
@@ -19,6 +20,7 @@ namespace Pottmayer.Tars.Messaging.Broker.DI;
 /// <code>
 /// services.AddTarsIntegrationEventTypeRegistry(options.Messaging.DiscoverEventTypes());
 /// services.AddTarsIntegrationEventRouter();
+/// services.AddTarsIntegrationEventFormats();
 /// services.AddTarsIntegrationEventDispatcher();
 ///
 /// foreach (var assembly in handlerAssemblies)
@@ -131,6 +133,25 @@ public static class BrokerMessagingServicesDI
                 services.TryAddEnumerable(new ServiceDescriptor(closedInterface, type, lifetime));
         }
 
+        return services;
+    }
+
+    /// <summary>
+    /// Registers <see cref="IntegrationEventFormats"/>: the wire format of each event, the formats a
+    /// consumer reads, and the payload JSON. Call it with <paramref name="configure"/> to change the
+    /// defaults (Tars envelope, Tars and CloudEvents read); the broker providers call it without one.
+    /// Calls add up, in order, wherever they are made.
+    /// </summary>
+    public static IServiceCollection AddTarsIntegrationEventFormats(
+        this IServiceCollection services, Action<IntegrationEventFormatConfiguration>? configure = null)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+
+        services.AddOptions<IntegrationEventFormatConfiguration>();
+        if (configure is not null)
+            services.Configure(configure);
+
+        services.TryAddSingleton<IntegrationEventFormats>();
         return services;
     }
 }

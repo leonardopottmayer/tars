@@ -6,8 +6,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Pottmayer.Tars.Messaging.Abstractions;
 using Pottmayer.Tars.Messaging.Broker.DI;
+using Pottmayer.Tars.Messaging.Broker.Formats;
 using Pottmayer.Tars.Messaging.Broker.Routing;
 using Pottmayer.Tars.Messaging.MassTransit;
+using Pottmayer.Tars.Messaging.MassTransit.Formats;
 
 namespace Pottmayer.Tars.Messaging.Tests.Unit;
 
@@ -87,7 +89,7 @@ public class MultiTransportInMemoryTests
         }
     }
 
-    private static IHost BuildHost(MessageSink sink)
+    private static IHost BuildHost(MessageSink sink, Action<IntegrationEventFormatConfiguration>? formats = null)
     {
         var builder = Host.CreateApplicationBuilder();
         builder.Services.AddLogging();
@@ -96,7 +98,8 @@ public class MultiTransportInMemoryTests
         // Shared, transport-agnostic core — one dispatcher, one registry, one router for both planes.
         builder.Services.AddTarsIntegrationEventDispatcher();
         builder.Services.AddTarsIntegrationEventRouter();
-        builder.Services.AddTarsIntegrationEventTypeRegistry(typeof(PaymentProcessed).Assembly);
+        builder.Services.AddTarsIntegrationEventFormats(formats);
+        builder.Services.AddTarsIntegrationEventTypeRegistry([typeof(PaymentProcessed), typeof(ShipOrderCommand), typeof(AuditRecorded)]);
 
         builder.Services.AddScoped<IIntegrationEventHandler<PaymentProcessed>, PaymentProcessedHandler>();
         builder.Services.AddScoped<IIntegrationEventHandler<ShipOrderCommand>, ShipOrderCommandHandler>();
@@ -108,14 +111,22 @@ public class MultiTransportInMemoryTests
         {
             x.AddConsumer<IntegrationEventRelayConsumer<PaymentProcessed>>();
             x.AddConsumer<IntegrationEventRelayConsumer<AuditRecorded>>();
-            x.UsingInMemory((context, cfg) => cfg.ConfigureEndpoints(context));
+            x.UsingInMemory((context, cfg) =>
+            {
+                cfg.UseTarsEventFormats(context);
+                cfg.ConfigureEndpoints(context);
+            });
         });
 
         builder.Services.AddMassTransit<IWorkPlaneBus>(x =>
         {
             x.AddConsumer<IntegrationEventRelayConsumer<ShipOrderCommand>>();
             x.AddConsumer<IntegrationEventRelayConsumer<AuditRecorded>>();
-            x.UsingInMemory((context, cfg) => cfg.ConfigureEndpoints(context));
+            x.UsingInMemory((context, cfg) =>
+            {
+                cfg.UseTarsEventFormats(context);
+                cfg.ConfigureEndpoints(context);
+            });
         });
 
         // Each plane behind a keyed IIntegrationEventBus, reusing the real MassTransit publish bus and
@@ -124,13 +135,15 @@ public class MultiTransportInMemoryTests
             new MassTransitIntegrationEventBus(
                 sp.GetRequiredService<IEventPlaneBus>(),
                 sp.GetRequiredService<IIntegrationEventRouter>(),
-                sp.GetServices<IPublishRouteApplier>()));
+                sp.GetServices<IPublishRouteApplier>(),
+                sp.GetRequiredService<IntegrationEventFormats>()));
 
         builder.Services.AddKeyedScoped<IIntegrationEventBus>(WorkPlane, (sp, _) =>
             new MassTransitIntegrationEventBus(
                 sp.GetRequiredService<IWorkPlaneBus>(),
                 sp.GetRequiredService<IIntegrationEventRouter>(),
-                sp.GetServices<IPublishRouteApplier>()));
+                sp.GetServices<IPublishRouteApplier>(),
+                sp.GetRequiredService<IntegrationEventFormats>()));
 
         // The seam: everything defaults to the event plane, commands are peeled off to the work plane.
         builder.Services.AddTarsCompositeIntegrationEventBus(map =>
@@ -163,6 +176,32 @@ public class MultiTransportInMemoryTests
             arrived.Should().BeTrue("both the event-plane and work-plane handlers should have run");
             sink.Handled.Should().Contain("payment:order-42");   // delivered on the event plane
             sink.Handled.Should().Contain("ship:order-42");       // routed across to the work plane
+        }
+        finally
+        {
+            await host.StopAsync(TestContext.Current.CancellationToken);
+        }
+    }
+
+    [Theory]
+    [InlineData(IntegrationEventContentTypes.Tars)]
+    [InlineData(IntegrationEventContentTypes.CloudEvents)]
+    [InlineData(IntegrationEventContentTypes.MassTransit)]
+    public async Task Events_cross_both_planes_in_every_wire_format(string format)
+    {
+        var sink = new MessageSink();
+        using var host = BuildHost(sink, f => f.DefaultFormat = format);
+        await host.StartAsync(TestContext.Current.CancellationToken);
+
+        try
+        {
+            using var scope = host.Services.CreateScope();
+            var bus = scope.ServiceProvider.GetRequiredService<IIntegrationEventBus>();
+
+            await bus.PublishAsync(new PaymentProcessed(Guid.NewGuid(), DateTimeOffset.UtcNow, "order-9"), TestContext.Current.CancellationToken);
+
+            (await sink.WaitForAsync(2, TimeSpan.FromSeconds(10))).Should().BeTrue();
+            sink.Handled.Should().Contain(["payment:order-9", "ship:order-9"]);
         }
         finally
         {

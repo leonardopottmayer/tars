@@ -50,7 +50,7 @@ Two shapes, and an application normally has both.
 
 ```csharp
 // Broadcast — nobody in particular to route to. Whoever cares subscribes.
-[IntegrationEventName("identity.password-reset.v1")]
+[IntegrationEventName("identity.password-reset")]
 public sealed record PasswordResetRequested(Guid EventId, DateTimeOffset OccurredAt, ...)
     : IIntegrationEvent;
 
@@ -71,7 +71,7 @@ o.Messaging.Subscribe<PasswordResetRequested>();                    // everythin
 o.Messaging.Subscribe<InboundInteractionReceived>("agenda.#");      // only this module's
 ```
 
-`*` matches one segment, `#` matches one or more. A wildcard in a *published* key is rejected at
+`*` matches exactly one segment, `#` matches zero or more. A wildcard in a *published* key is rejected at
 publish time: wildcards belong in subscriptions, and a published key containing one silently matches
 nothing.
 
@@ -94,7 +94,7 @@ nothing.
 Not an implementation shortcut. In MassTransit, `AddProducer<T>(topic)` and
 `TopicEndpoint<T>(topic, group)` bind **one topic per event type, at registration**. There is no
 dynamic-topic producer. A routing key is per *message*, so it has nowhere to live that Kafka can
-filter on — it travels as the `tars.routing-key` header and as the message key, which are readable
+filter on — it travels as the `tars-routing-key` header and as the message key, which are readable
 and give partition affinity, but do not decide delivery.
 
 Emulating it would mean every subscriber reading every message and discarding what is not theirs.
@@ -284,6 +284,50 @@ Consequences to design for:
   legitimately receive something this service does not act on. It is logged at debug, because the
   usual cause is a handler nobody registered.
 
+## Wire formats
+
+What goes on the broker is chosen here, in the infrastructure, never on the event class
+([spec](../../../spec/events.md#wire-formats)). Every provider registers the defaults; change them
+with `AddTarsIntegrationEventFormats`:
+
+```csharp
+builder.Services.AddTarsIntegrationEventFormats(f =>
+{
+    f.Application = "pandora";                                            // source = pandora/{area}
+    f.DefaultFormat = IntegrationEventContentTypes.Tars;                  // the default
+    f.Use<OrderPlaced>(IntegrationEventContentTypes.CloudEvents);         // one event in another format
+    f.Formats.Add(new MyFormat());                                        // a format of your own
+});
+```
+
+| Format | `content-type` | Written by |
+|---|---|---|
+| Tars envelope (default) | `application/vnd.tars.event+json` | `TarsEnvelopeFormat` |
+| CloudEvents 1.0, structured | `application/cloudevents+json` | `CloudEventsFormat` |
+| MassTransit envelope | `application/vnd.masstransit+json` | MassTransit's own serializer |
+
+- **Publishing** picks the format by event type (`Use<T>` or `DefaultFormat`).
+- **Consuming** picks the reader by `content-type`, and accepts every format in `Formats` plus
+  MassTransit's own. So moving a producer to another format needs no coordinated deploy: the consumers
+  already read it.
+- **Envelope fields.** The event id and occurred-at time move out of the payload into the envelope, and
+  back into the object on the way in. The version comes from `[IntegrationEventName(Version = n)]`, the
+  source is `{Application}/{area}`, and the headers `correlation-id` and `tenant-key`
+  (`IntegrationEventHeaders`) become the envelope's correlation id and tenant.
+- **MassTransit envelope.** The same information travels as headers: `tars-event-version`,
+  `tars-tenant-key`, `tars-routing-key`, plus the correlation id when it is a GUID.
+- **Payload JSON** follows the [JSON conventions](../core/json.md); change it with `f.Json`.
+- **CloudEvents headers.** Every other header becomes an extension of the same name. A header that is
+  not lowercase letters and digits is refused at publish.
+
+On RabbitMQ the format is the message serializer, and the readers are registered with
+`cfg.UseTarsEventFormats(context)`. On Kafka it is the value serializer:
+`kafka.SetSerializationFactory(new TarsKafkaSerializerFactory(formats))`. That serializer writes a
+`content-type` header and reads by it. A message without a known `content-type` is read by MassTransit's
+serializer. The providers do both; call them yourself only when you write your own bus block.
+
+The vectors in `spec/conformance/event-envelopes.json` run in `Messaging.Tests.Unit`.
+
 ## Naming
 
 Broker entities are named after the event's **logical name**, never the .NET type:
@@ -347,7 +391,8 @@ See [multi-transport.md](./multi-transport.md).
 ## Main contracts
 
 - `IIntegrationEventBus`, `IIntegrationEventHandler<T>`, `IIntegrationEvent` (unchanged)
-- `IRoutedIntegrationEvent`, `IHeaderedIntegrationEvent`, `IntegrationEventNaming`
+- `IRoutedIntegrationEvent`, `IHeaderedIntegrationEvent`, `IntegrationEventNaming`, `IntegrationEventHeaders`
+- `IntegrationEventFormats`, `IIntegrationEventFormat`, `TarsEnvelopeFormat`, `CloudEventsFormat`
 - `IntegrationEventRoute`, `IIntegrationEventRouter`, `IntegrationEventSubscription`
 - `IIntegrationEventTypeRegistry`, `IIntegrationEventDispatcher`
 - `BrokerCapabilities`, `BrokerMessagingOptions`

@@ -1,5 +1,5 @@
 {
-  "description": "Event serialization. Each case: the event as Tars knows it ('event'), and the exact JSON every implementation must write for each format. Readers must turn each expected JSON back into the same 'event'. Members with no value are omitted.",
+  "description": "Event serialization. Each case: the event as Tars knows it ('event'), and the exact JSON every implementation must write for each format. Readers must turn each expected JSON back into the same 'event'. Members with no value are omitted. Member order does not matter, and times compare by instant (18:31:05.250Z and 18:31:05.25Z are the same).",
   "cases": [
     {
       "title": "broadcast event with correlation",

@@ -11,6 +11,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Pottmayer.Tars.Messaging.Abstractions\Pottmayer.Tars.Messaging.Abstractions.csproj" />
+    <ProjectReference Include="..\..\Core\Pottmayer.Tars.Core.Primitives\Pottmayer.Tars.Core.Primitives.csproj" />
   </ItemGroup>
 
   <ItemGroup>

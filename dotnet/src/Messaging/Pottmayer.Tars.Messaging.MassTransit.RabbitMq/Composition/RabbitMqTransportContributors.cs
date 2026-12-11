@@ -5,7 +5,9 @@ using Pottmayer.Tars.Messaging.Abstractions;
 using Pottmayer.Tars.Messaging.Broker;
 using Pottmayer.Tars.Messaging.Broker.Options;
 using Pottmayer.Tars.Messaging.Broker.Routing;
+using Pottmayer.Tars.Messaging.Broker.Formats;
 using Pottmayer.Tars.Messaging.MassTransit.Composition;
+using Pottmayer.Tars.Messaging.MassTransit.Formats;
 using Pottmayer.Tars.Messaging.MassTransit.RabbitMq.DI;
 using Pottmayer.Tars.Messaging.MassTransit.RabbitMq.Options;
 using Pottmayer.Tars.Messaging.MassTransit.RabbitMq.Topology;
@@ -91,7 +93,8 @@ public sealed class RabbitMqMultibusTransport<TBus>(string key, MassTransitRabbi
             new MassTransitIntegrationEventBus(
                 sp.GetRequiredService<TBus>(),
                 sp.GetRequiredService<IIntegrationEventRouter>(),
-                sp.GetServices<IPublishRouteApplier>()));
+                sp.GetServices<IPublishRouteApplier>(),
+                sp.GetRequiredService<IntegrationEventFormats>()));
     }
 
     /// <inheritdoc />
@@ -136,6 +139,7 @@ internal static class RabbitMqCompositeWiring
             options.Username, options.Password, options.UseSsl);
 
         cfg.UseTarsEntityNaming();
+        cfg.UseTarsEventFormats(context);
         cfg.UseTarsPublishTopology(eventTypes, options.RoutedExchangeType);
 
         cfg.ReceiveEndpoint(
