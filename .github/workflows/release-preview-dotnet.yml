@@ -1,4 +1,4 @@
-name: Release preview
+name: Release preview (.NET)
 
 on:
   pull_request:
@@ -27,7 +27,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
         run: |
-          last=$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || true)
+          last=$(git describe --tags --abbrev=0 --match 'dotnet-v[0-9]*' 2>/dev/null || true)
           range=${last:+$last..}HEAD
           subjects=$(git log --no-merges --format='%s' "$range")
           bodies=$(git log --no-merges --format='%B' "$range")
@@ -42,7 +42,7 @@ jobs:
           elif [ -z "$last" ]; then
             next=1.0.0
           else
-            IFS=. read -r major minor patch <<< "${last#v}"
+            IFS=. read -r major minor patch <<< "${last#dotnet-v}"
             case $bump in
               major) next="$((major + 1)).0.0" ;;
               minor) next="$major.$((minor + 1)).0" ;;
@@ -51,10 +51,10 @@ jobs:
           fi
 
           {
-            echo "### Release preview"
+            echo "### Release preview (.NET)"
             echo
             if [ -n "$next" ]; then
-              echo "Merging this pull request releases **v$next** ($bump, previous: ${last:-none})."
+              echo "Merging this pull request releases **dotnet-v$next** ($bump, previous: ${last:-none})."
             else
               echo "Merging this pull request releases nothing: no \`feat\`, \`fix\`, \`perf\` or breaking change since ${last:-the beginning}."
             fi

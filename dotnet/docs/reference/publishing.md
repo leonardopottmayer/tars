@@ -1,12 +1,12 @@
 # Publishing Packages
 
-The packages are published to the GitHub Packages NuGet feed by the release workflow ([`.github/workflows/release.yml`](../../.github/workflows/release.yml)), never from a developer machine.
+The packages are published to the GitHub Packages NuGet feed by the release workflow ([`.github/workflows/release-dotnet.yml`](../../../.github/workflows/release-dotnet.yml)), never from a developer machine.
 
 ## How a release publishes
 
 1. Changes reach `dev` through pull requests (squash-merged, Conventional Commit titles).
 2. A pull request from `dev` to `main` gets a release preview comment with the next version. Merging it (merge commit) is the release.
-3. The release bot (semantic-release, as a GitHub App) computes the version from the commits since the last tag, writes it to `<Version>` in [`Directory.Build.props`](../../Directory.Build.props) and to `CHANGELOG.md`, commits to `main`, tags `v<version>` and creates the GitHub Release.
+3. The release bot (semantic-release, as a GitHub App) computes the version from the commits since the last tag, writes it to `<Version>` in [`Directory.Build.props`](../../Directory.Build.props) and to `CHANGELOG.md`, commits to `main`, tags `dotnet-v<version>` and creates the GitHub Release.
 4. The `publish` job checks out that tag, runs `dotnet pack` and pushes every package to `https://nuget.pkg.github.com/leonardopottmayer/index.json` with `GITHUB_TOKEN`.
 5. The bot opens a `main` → `dev` pull request with the version bump, merged automatically once CI passes.
 
@@ -17,7 +17,7 @@ All packages share the one `<Version>` (lockstep). Only `feat`, `fix`, `perf` an
 If the release was created but publishing failed, fix the cause and run the workflow by hand with the version (without the `v`):
 
 ```bash
-gh workflow run release.yml -f version=0.0.19
+gh workflow run release-dotnet.yml -f version=0.0.19
 ```
 
 Versions already on the feed are skipped.

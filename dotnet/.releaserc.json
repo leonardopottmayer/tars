@@ -1,6 +1,6 @@
 {
   "branches": ["main"],
-  "tagFormat": "v${version}",
+  "tagFormat": "dotnet-v${version}",
   "plugins": [
     ["@semantic-release/commit-analyzer", { "preset": "conventionalcommits" }],
     ["@semantic-release/release-notes-generator", { "preset": "conventionalcommits" }],
@@ -16,7 +16,7 @@
       "@semantic-release/git",
       {
         "assets": ["CHANGELOG.md", "Directory.Build.props"],
-        "message": "chore(release): ${nextRelease.version}"
+        "message": "chore(release): dotnet-v${nextRelease.version}"
       }
     ],
     [

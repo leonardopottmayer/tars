@@ -19,13 +19,13 @@ Use this crosswalk as a reference for real composition, not as a literal mirror 
 
 ### Main host
 
-- [`Host/Pottmayer.Pandora.Host/Program.cs`](../../../pandora/backend/src/Host/Pottmayer.Pandora.Host/Program.cs)
+- [`Host/Pottmayer.Pandora.Host/Program.cs`](../../../../pandora/backend/src/Host/Pottmayer.Pandora.Host/Program.cs)
 - Composes Observability (via Shared), Localization, UserContext, Web.Http, per-module Persistence/Infrastructure/Application/Presentation, and the outbox (via `OutboxRegistration.cs`).
 
 ### Data
 
 - Per module: `Modules/<Name>/Pottmayer.Pandora.Modules.<Name>.Persistence/DI/`
-- Shared interceptors/value converters: [`Shared/Pottmayer.Pandora.Shared.Persistence`](../../../pandora/backend/src/Shared/Pottmayer.Pandora.Shared.Persistence)
+- Shared interceptors/value converters: [`Shared/Pottmayer.Pandora.Shared.Persistence`](../../../../pandora/backend/src/Shared/Pottmayer.Pandora.Shared.Persistence)
 
 ### Identity
 
@@ -35,11 +35,11 @@ Use this crosswalk as a reference for real composition, not as a literal mirror 
 ### Web
 
 - Per module: `Modules/<Name>/Pottmayer.Pandora.Modules.<Name>.Presentation/DI/`
-- Shared HTTP/wrapping concerns: [`Shared/Pottmayer.Pandora.Shared.Infrastructure`](../../../pandora/backend/src/Shared/Pottmayer.Pandora.Shared.Infrastructure)
+- Shared HTTP/wrapping concerns: [`Shared/Pottmayer.Pandora.Shared.Infrastructure`](../../../../pandora/backend/src/Shared/Pottmayer.Pandora.Shared.Infrastructure)
 
 ### User Context
 
-- [`Shared/Pottmayer.Pandora.Shared.Infrastructure/DI/SharedInfrastructureDI.cs`](../../../pandora/backend/src/Shared/Pottmayer.Pandora.Shared.Infrastructure/DI/SharedInfrastructureDI.cs)
+- [`Shared/Pottmayer.Pandora.Shared.Infrastructure/DI/SharedInfrastructureDI.cs`](../../../../pandora/backend/src/Shared/Pottmayer.Pandora.Shared.Infrastructure/DI/SharedInfrastructureDI.cs)
 - Shows user resolution, accessor and fallback provider, registered once for the whole host.
 
 ### Core
@@ -53,24 +53,24 @@ Use this crosswalk as a reference for real composition, not as a literal mirror 
 
 ### Observability
 
-- [`Shared/Pottmayer.Pandora.Shared.Infrastructure/DI/SharedInfrastructureDI.cs`](../../../pandora/backend/src/Shared/Pottmayer.Pandora.Shared.Infrastructure/DI/SharedInfrastructureDI.cs)
+- [`Shared/Pottmayer.Pandora.Shared.Infrastructure/DI/SharedInfrastructureDI.cs`](../../../../pandora/backend/src/Shared/Pottmayer.Pandora.Shared.Infrastructure/DI/SharedInfrastructureDI.cs)
 - `Program.cs` calls `builder.AddPandoraSharedInfrastructure()`, which registers Observability alongside other shared concerns — see the `AddTarsObservability*` calls inside that file for the concrete signal composition.
 
 ### Messaging (in-process outbox)
 
-- [`Host/Pottmayer.Pandora.Host/OutboxRegistration.cs`](../../../pandora/backend/src/Host/Pottmayer.Pandora.Host/OutboxRegistration.cs)
+- [`Host/Pottmayer.Pandora.Host/OutboxRegistration.cs`](../../../../pandora/backend/src/Host/Pottmayer.Pandora.Host/OutboxRegistration.cs)
 - The only messaging transport Pandora uses: `Pottmayer.Tars.Messaging.EntityFrameworkCore`'s in-process outbox, one relay per producing database (Identity, Channels, Agenda, Integrations). No broker is registered. See [Transactional Outbox](../messaging/outbox.md).
 
 ### Communication
 
-- [`Modules/Channels/Pottmayer.Pandora.Modules.Channels.Infrastructure/DI/InfrastructureDI.cs`](../../../pandora/backend/src/Modules/Channels/Pottmayer.Pandora.Modules.Channels.Infrastructure/DI/InfrastructureDI.cs)
+- [`Modules/Channels/Pottmayer.Pandora.Modules.Channels.Infrastructure/DI/InfrastructureDI.cs`](../../../../pandora/backend/src/Modules/Channels/Pottmayer.Pandora.Modules.Channels.Infrastructure/DI/InfrastructureDI.cs)
 - The Channels module owns email/Telegram wiring — it is the only module that talks to `Communication.*`.
 
 ## Roberto
 
 ### Main host
 
-- [`Host/Program.cs`](../../../exodyas/roberto/backend/src/Exodyas.Roberto.Host/Program.cs)
+- [`Host/Program.cs`](../../../../exodyas/roberto/backend/src/Exodyas.Roberto.Host/Program.cs)
 - Beyond the base set, it shows `Multitenancy`.
 
 ### Multitenancy

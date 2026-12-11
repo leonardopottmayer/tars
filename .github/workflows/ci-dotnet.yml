@@ -19,6 +19,9 @@ jobs:
     # This name is the required check in the main and dev rulesets. Rename both together.
     name: Build & Test (.NET)
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dotnet
 
     steps:
       - name: Checkout
@@ -29,7 +32,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v6.1.0
         with:
-          global-json-file: global.json
+          global-json-file: dotnet/global.json
 
       - name: Restore
         run: dotnet restore

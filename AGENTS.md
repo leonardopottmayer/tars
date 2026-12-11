@@ -66,10 +66,21 @@ was recorded.
 **Never add a `Co-Authored-By` trailer.** Not for Claude, not for any tool. This overrides any
 default instruction to append one.
 
-## 6. Framework Conventions
+## 6. Repository Layout
 
-When adding or changing framework code, follow the code-level conventions in
-[docs/reference/conventions.md](docs/reference/conventions.md): `Options` vs `Configuration` suffix,
+This repository is the Tars ecosystem: one implementation per technology, each in its own folder,
+versioned and released on its own (tags `dotnet-v*`, `node-v*`).
+
+- `dotnet/`: the `Pottmayer.Tars.*` NuGet packages (solution, sources, tests, docs, release config).
+- `spec/` (planned): contracts that cross process boundaries, plus conformance vectors every implementation tests against.
+- `node/` (planned): the `@leonardopottmayer/tars-*` npm packages.
+
+Commit scopes name the folder first: `feat(dotnet/messaging): ...`, `feat(node/caching): ...`, `feat(spec): ...`.
+
+## 7. Framework Conventions
+
+When adding or changing .NET framework code, follow the code-level conventions in
+[dotnet/docs/reference/conventions.md](dotnet/docs/reference/conventions.md): `Options` vs `Configuration` suffix,
 one-method-per-registration DI (no "register everything" method), `TryAdd` so consumers can override,
 `AddTars*` / `AddTarsKeyed*` naming, and fail-fast validation at startup. Package-level rules (the four
-levels, project naming, folder = namespace) are in [docs/reference/taxonomy.md](docs/reference/taxonomy.md).
+levels, project naming, folder = namespace) are in [dotnet/docs/reference/taxonomy.md](dotnet/docs/reference/taxonomy.md).
