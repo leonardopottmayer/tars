@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Pottmayer.Tars.Core.Primitives.Json;
 using Pottmayer.Tars.Messaging.Abstractions;
 
 namespace Pottmayer.Tars.Messaging.EntityFrameworkCore.Outbox;
@@ -10,8 +11,8 @@ namespace Pottmayer.Tars.Messaging.EntityFrameworkCore.Outbox;
 /// </summary>
 public sealed class JsonIntegrationEventSerializer(JsonSerializerOptions? options = null) : IIntegrationEventSerializer
 {
-    // Web defaults are a reasonable, broker-friendly baseline; an application can inject its own.
-    private readonly JsonSerializerOptions _options = options ?? new JsonSerializerOptions(JsonSerializerDefaults.Web);
+    // The spec's JSON conventions by default; an application can inject its own options.
+    private readonly JsonSerializerOptions _options = options ?? TarsJson.CreateOptions();
 
     public string SerializePayload(IIntegrationEvent @event)
     {

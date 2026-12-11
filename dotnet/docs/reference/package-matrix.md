@@ -10,7 +10,7 @@ See [taxonomy.md](./taxonomy.md) for the complete definition of the levels and c
 
 | Project | Level | Classification | Role |
 |---|---|---|---|
-| `Pottmayer.Tars.Core.Primitives` | Abstractions | Essential | `Result`, `Error`, `Optional<T>`, utility extensions |
+| `Pottmayer.Tars.Core.Primitives` | Abstractions | Essential | `Result`, `Error`, `Optional<T>`, JSON conventions (`TarsJson`), utility extensions |
 | `Pottmayer.Tars.Core.Mediator.Abstractions` | Abstractions | Optional | mediator, request, notification and pipeline contracts |
 | `Pottmayer.Tars.Core.Mediator` | Runtime | Optional | mediator implementation and per-assembly DI scanners |
 | `Pottmayer.Tars.Core.Cqrs` | Runtime | Architectural style | bases for commands/queries and the exception-mapping behavior |

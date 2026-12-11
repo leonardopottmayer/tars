@@ -10,6 +10,7 @@ document says what the API actually answers: `HttpProblem` (`application/problem
 |---|---|---|
 | `[ProducesEnvelope<T>]` | `Pottmayer.Tars.Web.Http.AspNetCore` | Declares the success envelope `HttpResponse<T>` of an action (status 200 by default) |
 | `AddTarsEnvelopeErrors()` | `Pottmayer.Tars.Web.Http.OpenApi` | Adds the Problem Details responses the error mapper can produce to every operation |
+| `AddTarsJsonSchemas()` | `Pottmayer.Tars.Web.Http.OpenApi` | Describes `decimal` and `long` as strings with their pattern, and `TimeSpan` as a `duration` string |
 
 `ProducesEnvelope` lives next to `ToActionResult()` and only needs MVC. `AddTarsEnvelopeErrors()` sits
 in its own package because it depends on `Microsoft.AspNetCore.OpenApi`, which an app without OpenAPI
@@ -55,6 +56,18 @@ Listing one it never returns is harmless; a missing one is what misleads a clien
 come from the mapper (`429` from a rate limiter, for example) are the application's to add.
 
 It needs an `IHttpErrorMapper` in the container.
+
+## JSON conventions: `AddTarsJsonSchemas()`
+
+```csharp
+builder.Services.AddTarsJsonConventions();
+builder.Services.AddOpenApi(options => options.AddTarsJsonSchemas());
+```
+
+A schema transformer that matches the document to the bodies `AddTarsJsonConventions()` writes:
+`decimal` becomes `type: string` with the spec's decimal pattern, `long` becomes `type: string`,
+`format: int64`, and `TimeSpan` becomes `type: string`, `format: duration`. Enums need nothing: the
+generator already reads the enum converter. See [JSON conventions](../core/json.md).
 
 ## What it does not do
 

@@ -30,12 +30,14 @@ Use this family when you want to:
 - model entities/aggregates with domain events
 - support PATCH without losing the difference between "not sent" and "sent as null"
 - localize framework and application messages without hardcoding
+- write JSON the way the spec asks (decimals and `long` as strings, kebab-case enums)
 
 ## Quick map
 
 - [Mediator and CQRS](./mediator-cqrs.md)
 - [DDD and Primitives](./ddd-primitives.md)
 - [Localization](./localization.md)
+- [JSON conventions](./json.md)
 
 ## Package classification
 

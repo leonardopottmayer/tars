@@ -171,7 +171,8 @@ A transport **envelope**, not a domain entity — deliberately no business colum
 to the event lives in `payload` (the serialized body) and `headers` (free-form metadata). Column names
 match `OutboxMessageConfiguration` exactly, and the shipped DDL (`sql/outbox.postgres.sql`) creates the
 same shape. Both `payload` and `headers` are `text` (JSON content), which keeps the mapping portable
-across providers.
+across providers. The default `JsonIntegrationEventSerializer` writes them with the spec's
+[JSON conventions](../core/json.md); pass your own `JsonSerializerOptions` to change that.
 
 | Column | Purpose |
 |---|---|

@@ -23,4 +23,8 @@
     <ProjectReference Include="..\..\src\Core\Pottmayer.Tars.Core.Localization\Pottmayer.Tars.Core.Localization.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="..\..\..\spec\conformance\*.json" LinkBase="Conformance" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

@@ -80,13 +80,30 @@ public class OpenApiEnvelopeTests
             .GetProperty("type").GetString().Should().Be("string");
     }
 
-    private static async Task<JsonDocument> DocumentAsync(IHttpErrorMapper mapper)
+    [Fact]
+    public async Task Json_schemas_describe_decimals_and_longs_as_strings()
+    {
+        using var doc = await DocumentAsync(new DefaultHttpErrorMapper(Mock.Of<IMessageProvider>()), jsonSchemas: true);
+
+        var order = doc.RootElement.GetProperty("components").GetProperty("schemas").GetProperty("OrderDto").GetProperty("properties");
+        order.GetProperty("total").GetProperty("type").GetString().Should().Be("string");
+        order.GetProperty("total").GetProperty("pattern").GetString().Should().Be(@"^-?(0|[1-9][0-9]*)(\.[0-9]+)?$");
+        order.GetProperty("sequence").GetProperty("type").GetString().Should().Be("string");
+        order.GetProperty("sequence").GetProperty("format").GetString().Should().Be("int64");
+    }
+
+    private static async Task<JsonDocument> DocumentAsync(IHttpErrorMapper mapper, bool jsonSchemas = false)
     {
         var builder = WebApplication.CreateSlimBuilder();
         builder.WebHost.UseTestServer();
         builder.Services.AddSingleton(mapper);
         builder.Services.AddControllers().AddApplicationPart(typeof(OrdersController).Assembly);
-        builder.Services.AddOpenApi(o => o.AddTarsEnvelopeErrors());
+        builder.Services.AddOpenApi(o =>
+        {
+            o.AddTarsEnvelopeErrors();
+            if (jsonSchemas)
+                o.AddTarsJsonSchemas();
+        });
 
         await using var app = builder.Build();
         app.MapControllers();
@@ -111,7 +128,7 @@ public class OpenApiEnvelopeTests
             : schema;
 }
 
-public sealed record OrderDto(Guid Id, string Number);
+public sealed record OrderDto(Guid Id, string Number, decimal Total, long Sequence);
 
 [ApiController]
 [Route("orders")]

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
+using Pottmayer.Tars.Core.Primitives.Json;
 using Pottmayer.Tars.Core.Primitives.Outcomes;
 using Pottmayer.Tars.Web.Http.Abstractions;
 using Pottmayer.Tars.Web.Http.AspNetCore.Filters;
@@ -96,6 +97,18 @@ public static class WebHttpAspNetCoreServicesDI
                         .ToList()
                 });
             });
+        return services;
+    }
+
+    /// <summary>
+    /// Applies the spec's JSON conventions (<see cref="TarsJson"/>) to the options ASP.NET Core uses to
+    /// read and write bodies, for Minimal APIs and for controllers. Change any piece afterwards with
+    /// <c>ConfigureHttpJsonOptions</c> / <c>AddJsonOptions</c>.
+    /// </summary>
+    public static IServiceCollection AddTarsJsonConventions(this IServiceCollection services)
+    {
+        services.ConfigureHttpJsonOptions(options => TarsJson.Apply(options.SerializerOptions));
+        services.Configure<JsonOptions>(options => TarsJson.Apply(options.JsonSerializerOptions));
         return services;
     }
 

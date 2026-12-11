@@ -84,6 +84,7 @@ builder.Services.AddTarsResponseWrapperMvcOptionsSetup();
 builder.Services.AddTarsResponseWrapperEndpointFilter();
 builder.Services.AddTarsExceptionFilter();
 builder.Services.AddTarsProblemDetails();
+builder.Services.AddTarsJsonConventions();
 ```
 
 Methods:
@@ -95,7 +96,8 @@ Methods:
 | `AddTarsResponseWrapperMvcOptionsSetup()` | adds the global MVC filter via options |
 | `AddTarsResponseWrapperEndpointFilter()` | registers the filter for Minimal APIs |
 | `AddTarsExceptionFilter()` | registers `HttpExceptionFilter` in DI |
-| `AddTarsProblemDetails()` | customizes `ProblemDetails` with `traceId` |
+| `AddTarsProblemDetails()` | customizes `ProblemDetails` with `code` and `traceId` |
+| `AddTarsJsonConventions()` | applies the spec's JSON conventions to request and response bodies ([JSON conventions](../core/json.md)) |
 
 To use the global exception filter:
 
