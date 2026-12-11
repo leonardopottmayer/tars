@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Pottmayer.Tars.Core.Primitives.Outcomes;
 using Pottmayer.Tars.Security.Identity.AspNetCore.DI;
-using Pottmayer.Tars.Web.Http;
 using Pottmayer.Tars.Web.Http.Abstractions;
 
 namespace Pottmayer.Tars.Security.Tests.Unit;
@@ -14,7 +13,7 @@ namespace Pottmayer.Tars.Security.Tests.Unit;
 public class IdentityProblemResponseExtensionsTests
 {
     [Fact]
-    public async Task OnForbidden_writes_403_envelope_from_mapper()
+    public async Task OnForbidden_writes_403_problem_details_from_mapper()
     {
         var (httpContext, options) = Build(forbiddenError: Error.Forbidden("Identity.AccessDenied", "Access denied."));
         var context = new ForbiddenContext(httpContext, Scheme(), options);
@@ -22,15 +21,17 @@ public class IdentityProblemResponseExtensionsTests
         await options.Events!.OnForbidden(context);
 
         httpContext.Response.StatusCode.Should().Be(403);
+        httpContext.Response.ContentType.Should().StartWith("application/problem+json");
 
         var body = await ReadBody(httpContext);
-        body.GetProperty("success").GetBoolean().Should().BeFalse();
-        body.GetProperty("errorCode").GetString().Should().Be("Identity.AccessDenied");
-        body.GetProperty("errorMessage").GetString().Should().Be("Access denied.");
+        body.GetProperty("status").GetInt32().Should().Be(403);
+        body.GetProperty("title").GetString().Should().Be("Forbidden");
+        body.GetProperty("code").GetString().Should().Be("Identity.AccessDenied");
+        body.GetProperty("detail").GetString().Should().Be("Access denied.");
     }
 
     [Fact]
-    public async Task OnChallenge_writes_401_envelope_from_mapper()
+    public async Task OnChallenge_writes_401_problem_details_from_mapper()
     {
         var (httpContext, options) = Build(unauthorizedError: Error.Unauthorized("Identity.NotAuthenticated", "Authentication required."));
         var context = new JwtBearerChallengeContext(httpContext, Scheme(), options, new AuthenticationProperties());
@@ -41,7 +42,8 @@ public class IdentityProblemResponseExtensionsTests
         httpContext.Response.StatusCode.Should().Be(401);
 
         var body = await ReadBody(httpContext);
-        body.GetProperty("errorCode").GetString().Should().Be("Identity.NotAuthenticated");
+        body.GetProperty("status").GetInt32().Should().Be(401);
+        body.GetProperty("code").GetString().Should().Be("Identity.NotAuthenticated");
     }
 
     [Fact]
@@ -89,17 +91,10 @@ public class IdentityProblemResponseExtensionsTests
     {
         public int MapToStatusCode(ErrorType errorType) => 500;
 
-        public IHttpErrorResponse Map(Error error) => new HttpErrorResponse
-        {
-            Success      = false,
-            ErrorCode    = error.Code,
-            ErrorMessage = error.Message
-        };
+        public HttpProblem Map(Error error)
+            => new() { Title = "Echo", Status = 500, Code = error.Code, Detail = error.Message };
 
-        public IHttpErrorResponse Map(Exception exception) => new HttpErrorResponse
-        {
-            Success   = false,
-            ErrorCode = "INTERNAL_SERVER_ERROR"
-        };
+        public HttpProblem Map(Exception exception)
+            => new() { Title = "Echo", Status = 500, Code = "Tars.InternalServerError" };
     }
 }

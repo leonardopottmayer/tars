@@ -1,43 +1,19 @@
-using Microsoft.AspNetCore.Http;
+using Pottmayer.Tars.Web.Http;
+using Pottmayer.Tars.Web.Http.Abstractions;
+using Pottmayer.Tars.Web.Http.AspNetCore.Problems;
 
 namespace Pottmayer.Tars.Security.Identity.AspNetCore.ProblemDetails;
 
-/// <summary>
-/// Builds RFC 7807 <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/> for common Identity error responses.
-/// </summary>
+/// <summary>The Problem Details the Identity endpoints answer with (spec/http-responses.md).</summary>
 public static class IdentityProblemDetails
 {
-    /// <summary>Builds a 400 Bad Request problem details for a validation failure.</summary>
-    /// <param name="title">The problem title.</param>
-    /// <param name="detail">The problem detail message.</param>
-    /// <param name="instance">Optional URI identifying the specific occurrence.</param>
-    /// <returns>The problem details.</returns>
-    public static Microsoft.AspNetCore.Mvc.ProblemDetails Validation(string title, string detail, string? instance = null)
-    {
-        return new Microsoft.AspNetCore.Mvc.ProblemDetails
-        {
-            Type = "https://tools.ietf.org/html/rfc7231#section-6.5.1",
-            Title = title,
-            Detail = detail,
-            Status = StatusCodes.Status400BadRequest,
-            Instance = instance
-        };
-    }
+    /// <summary>400, <c>Tars.Validation</c>: the request is malformed.</summary>
+    public static HttpProblemResult Validation(string detail) => Create(400, TarsErrorCodes.Validation, detail);
 
-    /// <summary>Builds a 401 Unauthorized problem details for an authentication failure.</summary>
-    /// <param name="title">The problem title.</param>
-    /// <param name="detail">The problem detail message.</param>
-    /// <param name="instance">Optional URI identifying the specific occurrence.</param>
-    /// <returns>The problem details.</returns>
-    public static Microsoft.AspNetCore.Mvc.ProblemDetails Unauthorized(string title = "Unauthorized", string detail = "Authentication failed.", string? instance = null)
-    {
-        return new Microsoft.AspNetCore.Mvc.ProblemDetails
-        {
-            Type = "https://tools.ietf.org/html/rfc7235#section-3.1",
-            Title = title,
-            Detail = detail,
-            Status = StatusCodes.Status401Unauthorized,
-            Instance = instance
-        };
-    }
+    /// <summary>401, <c>Tars.Unauthorized</c>: the credentials or token were not accepted.</summary>
+    public static HttpProblemResult Unauthorized(string detail = "Authentication failed.")
+        => Create(401, TarsErrorCodes.Unauthorized, detail);
+
+    private static HttpProblemResult Create(int status, string code, string detail)
+        => new(new HttpProblem { Title = DefaultHttpErrorMapper.TitleFor(status), Status = status, Code = code, Detail = detail });
 }

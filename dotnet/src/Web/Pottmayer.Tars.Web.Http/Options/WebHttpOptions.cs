@@ -10,9 +10,12 @@ public sealed class WebHttpOptions
     /// <summary>Gets the error message used when validation fails.</summary>
     public const string ValidationErrorMessage = "Invalid WebHttpOptions.";
 
-    /// <summary>Gets whether automatic response wrapping is enabled.</summary>
-    public bool Enabled { get; set; } = true;
-    /// <summary>Gets whether generated envelopes include the current trace ID.</summary>
+    /// <summary>
+    /// Wraps successful responses in the <c>{ success, data, traceId }</c> envelope. Off by default:
+    /// the spec answers a success with the resource itself. Errors are always Problem Details.
+    /// </summary>
+    public bool UseEnvelope { get; set; } = false;
+    /// <summary>Gets whether envelopes and Problem Details include the request's trace ID.</summary>
     public bool IncludeTraceId { get; set; } = false;
 
     /// <summary>Determines whether the options are valid.</summary>

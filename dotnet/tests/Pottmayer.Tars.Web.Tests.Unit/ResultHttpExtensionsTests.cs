@@ -1,136 +1,105 @@
-using System.Diagnostics;
+using System.Text.Json;
 using AwesomeAssertions;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.DependencyInjection;
 using Pottmayer.Tars.Core.Primitives.Outcomes;
-using Pottmayer.Tars.Web.Http;
-using Pottmayer.Tars.Web.Http.Abstractions;
 using Pottmayer.Tars.Web.Http.AspNetCore.Extensions;
+using Pottmayer.Tars.Web.Http.AspNetCore.DI;
+using Pottmayer.Tars.Web.Http.AspNetCore.Problems;
+using Pottmayer.Tars.Web.Http.Options;
 
 namespace Pottmayer.Tars.Web.Tests.Unit;
 
 public class ResultHttpExtensionsTests
 {
-    private static readonly FakeHttpErrorMapper Mapper = new();
+    private static readonly Pottmayer.Tars.Web.Http.DefaultHttpErrorMapper Mapper = DefaultHttpErrorMapperTests.Create();
 
     [Fact]
-    public void Success_generic_returns_ok_envelope_with_data()
-    {
-        var result = Result<string>.Success("payload").ToActionResult(Mapper);
-
-        var ok = result.Should().BeOfType<OkObjectResult>().Subject;
-        var body = ok.Value.Should().BeOfType<HttpResponse<string>>().Subject;
-        body.Success.Should().BeTrue();
-        body.Data.Should().Be("payload");
-    }
+    public void Success_returns_the_value_with_no_envelope()
+        => Result<string>.Success("payload").ToActionResult(Mapper)
+            .Should().BeOfType<OkObjectResult>().Which.Value.Should().Be("payload");
 
     [Fact]
-    public void Success_non_generic_returns_ok_envelope_with_null_data()
-    {
-        var result = Result.Success().ToActionResult(Mapper);
-
-        var ok = result.Should().BeOfType<OkObjectResult>().Subject;
-        var body = ok.Value.Should().BeOfType<HttpResponse<object?>>().Subject;
-        body.Success.Should().BeTrue();
-        body.Data.Should().BeNull();
-    }
+    public void Success_with_no_value_returns_204()
+        => Result.Success().ToActionResult(Mapper).Should().BeOfType<NoContentResult>();
 
     [Fact]
-    public void Success_injects_trace_id_from_current_activity()
-    {
-        using var activity = StartActivity();
+    public void Minimal_api_success_returns_the_value()
+        => Result<string>.Success("payload").ToHttpResult(Mapper)
+            .Should().BeOfType<Ok<string>>().Which.Value.Should().Be("payload");
 
-        var ok = (OkObjectResult)Result<string>.Success("x").ToActionResult(Mapper);
-        var body = (HttpResponse<string>)ok.Value!;
-
-        body.TraceId.Should().Be(activity.TraceId.ToHexString());
-    }
-
-    // The headline behavior change: 401/403 used to return a bodiless
-    // UnauthorizedResult/ForbidResult; now they carry the error envelope.
     [Theory]
+    [InlineData(ErrorType.Validation, 400)]
     [InlineData(ErrorType.Unauthorized, 401)]
     [InlineData(ErrorType.Forbidden, 403)]
     [InlineData(ErrorType.NotFound, 404)]
-    [InlineData(ErrorType.Validation, 422)]
-    [InlineData(ErrorType.Business, 400)]
     [InlineData(ErrorType.Conflict, 409)]
-    public void Failure_returns_envelope_object_result_with_mapped_status(ErrorType type, int expectedStatus)
+    [InlineData(ErrorType.Business, 422)]
+    public void Failure_returns_problem_details_with_the_mapped_status(ErrorType type, int expectedStatus)
     {
-        var error = new Error("Some.Code", "Some message", type);
+        var problem = Result<string>.Failure(new Error("Some.Code", "Some message", type)).ToActionResult(Mapper)
+            .Should().BeOfType<HttpProblemResult>().Subject.Problem;
 
-        var result = Result<string>.Failure(error).ToActionResult(Mapper);
-
-        var obj = result.Should().BeOfType<ObjectResult>().Subject;
-        obj.StatusCode.Should().Be(expectedStatus);
-
-        var body = obj.Value.Should().BeOfType<HttpErrorResponse>().Subject;
-        body.Success.Should().BeFalse();
-        body.ErrorCode.Should().Be("Some.Code");
-        body.ErrorMessage.Should().Be("Some message");
+        problem.Status.Should().Be(expectedStatus);
+        problem.Code.Should().Be("Some.Code");
+        problem.Detail.Should().Be("Some message");
     }
 
     [Fact]
-    public void Failure_validation_propagates_field_errors()
+    public async Task Problem_is_written_as_problem_json_with_instance_and_trace_id()
     {
-        var metadata = new Dictionary<string, object?> { ["email"] = "invalid" };
-        var error = Error.Validation("Users.InvalidEmail", "bad email", metadata);
+        var context = new DefaultHttpContext
+        {
+            RequestServices = new ServiceCollection()
+                .Configure<WebHttpOptions>(o => o.IncludeTraceId = true)
+                .BuildServiceProvider(),
+            TraceIdentifier = "trace-1"
+        };
+        context.Request.Path = "/orders";
+        context.Response.Body = new MemoryStream();
 
-        var obj = (ObjectResult)Result<string>.Failure(error).ToActionResult(Mapper);
-        var body = (HttpErrorResponse)obj.Value!;
+        await ((IResult)Result.Failure(Error.Unauthorized("Auth.NotAuthenticated", "no")).ToHttpResult(Mapper)).ExecuteAsync(context);
 
-        body.FieldErrors.Should().ContainSingle();
-        body.FieldErrors![0].Field.Should().Be("email");
-        body.FieldErrors![0].Message.Should().Be("invalid");
+        context.Response.StatusCode.Should().Be(401);
+        context.Response.ContentType.Should().StartWith("application/problem+json");
+        context.Response.Body.Position = 0;
+        var body = (await JsonDocument.ParseAsync(context.Response.Body)).RootElement;
+        body.GetProperty("type").GetString().Should().Be("about:blank");
+        body.GetProperty("title").GetString().Should().Be("Unauthorized");
+        body.GetProperty("status").GetInt32().Should().Be(401);
+        body.GetProperty("code").GetString().Should().Be("Auth.NotAuthenticated");
+        body.GetProperty("instance").GetString().Should().Be("/orders");
+        body.GetProperty("traceId").GetString().Should().Be("trace-1");
+        body.TryGetProperty("errors", out _).Should().BeFalse();
     }
+}
 
+public class ValidationProblemResponseTests
+{
     [Fact]
-    public void Failure_injects_trace_id_into_envelope()
+    public void Invalid_model_state_becomes_a_400_with_one_pointer_per_message()
     {
-        using var activity = StartActivity();
+        using var sp = new ServiceCollection()
+            .AddSingleton<Pottmayer.Tars.Web.Http.Abstractions.IHttpErrorMapper>(DefaultHttpErrorMapperTests.Create())
+            .AddTarsValidationProblemResponse()
+            .BuildServiceProvider();
+        var factory = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<ApiBehaviorOptions>>().Value.InvalidModelStateResponseFactory;
+        var modelState = new Microsoft.AspNetCore.Mvc.ModelBinding.ModelStateDictionary();
+        modelState.AddModelError("Items[0].Quantity", "Must be positive.");
+        modelState.AddModelError("Items[0].Quantity", "Must be whole.");
 
-        var obj = (ObjectResult)Result<string>.Failure(Error.Unauthorized("X", "y")).ToActionResult(Mapper);
-        var body = (HttpErrorResponse)obj.Value!;
+        var context = new ActionContext(new DefaultHttpContext { RequestServices = sp }, new Microsoft.AspNetCore.Routing.RouteData(),
+            new Microsoft.AspNetCore.Mvc.Abstractions.ActionDescriptor(), modelState);
+        var problem = factory(context).Should().BeOfType<HttpProblemResult>().Subject.Problem;
 
-        body.TraceId.Should().Be(activity.TraceId.ToHexString());
-    }
-
-    private static Activity StartActivity()
-    {
-        var activity = new Activity("test");
-        activity.SetIdFormat(ActivityIdFormat.W3C);
-        activity.Start();
-        return activity;
-    }
-
-    private sealed class FakeHttpErrorMapper : IHttpErrorMapper
-    {
-        public int MapToStatusCode(ErrorType errorType) => errorType switch
+        problem.Status.Should().Be(400);
+        problem.Code.Should().Be("Tars.Validation");
+        problem.Errors.Should().BeEquivalentTo(new[]
         {
-            ErrorType.NotFound     => 404,
-            ErrorType.Validation   => 422,
-            ErrorType.Business     => 400,
-            ErrorType.Conflict     => 409,
-            ErrorType.Unauthorized => 401,
-            ErrorType.Forbidden    => 403,
-            _                      => 500
-        };
-
-        public IHttpErrorResponse Map(Error error) => new HttpErrorResponse
-        {
-            Success      = false,
-            ErrorCode    = error.Code,
-            ErrorMessage = error.Message,
-            FieldErrors  = error.Type == ErrorType.Validation && error.Metadata is not null
-                ? error.Metadata
-                    .Select(kv => (IHttpFieldError)new HttpFieldError(kv.Key, kv.Value?.ToString() ?? string.Empty))
-                    .ToList()
-                : null
-        };
-
-        public IHttpErrorResponse Map(Exception exception) => new HttpErrorResponse
-        {
-            Success   = false,
-            ErrorCode = "INTERNAL_SERVER_ERROR"
-        };
+            new Pottmayer.Tars.Web.Http.Abstractions.HttpProblemError("#/items/0/quantity", "Must be positive."),
+            new Pottmayer.Tars.Web.Http.Abstractions.HttpProblemError("#/items/0/quantity", "Must be whole."),
+        });
     }
 }

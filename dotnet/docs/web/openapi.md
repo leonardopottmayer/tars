@@ -1,20 +1,24 @@
 # Web.Http - OpenAPI
 
-Describes the Tars envelopes in an OpenAPI document built by `Microsoft.AspNetCore.OpenApi`, so the
-document says what the API actually answers: `HttpResponse<T>` on success, `HttpErrorResponse` on error.
+Describes the Tars responses in an OpenAPI document built by `Microsoft.AspNetCore.OpenApi`, so the
+document says what the API actually answers: `HttpProblem` (`application/problem+json`) on error, and
+`HttpResponse<T>` on success when the application uses the envelope.
 
 ## Pieces
 
 | Piece | Package | What it does |
 |---|---|---|
 | `[ProducesEnvelope<T>]` | `Pottmayer.Tars.Web.Http.AspNetCore` | Declares the success envelope `HttpResponse<T>` of an action (status 200 by default) |
-| `AddTarsEnvelopeErrors()` | `Pottmayer.Tars.Web.Http.OpenApi` | Adds the error responses the error mapper can produce to every operation |
+| `AddTarsEnvelopeErrors()` | `Pottmayer.Tars.Web.Http.OpenApi` | Adds the Problem Details responses the error mapper can produce to every operation |
 
 `ProducesEnvelope` lives next to `ToActionResult()` and only needs MVC. `AddTarsEnvelopeErrors()` sits
 in its own package because it depends on `Microsoft.AspNetCore.OpenApi`, which an app without OpenAPI
 should not pull.
 
 ## Success: `[ProducesEnvelope<T>]`
+
+Only for applications that turn the envelope on (`Tars:Web:Http:UseEnvelope`). Without it, declare
+the resource type as usual (`[ProducesResponseType<OrderDto>(200)]`).
 
 ```csharp
 [HttpGet("{id:guid}")]
@@ -42,8 +46,8 @@ A document transformer that:
 1. Asks the registered `IHttpErrorMapper` for the status code of every `ErrorType`. With
    `DefaultHttpErrorMapper` that is `400`, `401`, `403`, `404`, `409`, `422` and `500`; a custom
    mapper changes the list by itself.
-2. Adds the `HttpErrorResponse` schema to the document's components once.
-3. On every operation, adds a response for each of those codes pointing at that schema. A code the
+2. Adds the `HttpProblem` schema to the document's components once.
+3. On every operation, adds a response for each of those codes pointing at that schema, as `application/problem+json`. A code the
    operation already declares (with `[ProducesResponseType]`, for example) is kept as it is.
 
 Every code goes on every operation: the transformer cannot know which errors an action really returns.

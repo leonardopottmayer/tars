@@ -78,6 +78,11 @@ The framework's own codes are in the `Tars` area:
 | `Tars.Unauthorized` | authentication required or invalid, with no more specific code |
 | `Tars.Forbidden` | authenticated but not allowed, with no more specific code |
 | `Tars.NotFound` | no route or resource, with no more specific code |
+| `Tars.Conflict` | a conflict, with no more specific code |
+| `Tars.Business` | a business rule refused the request, with no more specific code |
+| `Tars.HttpError` | any other status the framework answers by itself (405, 415, ...) |
+| `Tars.PermissionDenied` | the subject does not hold the permission the endpoint requires (403) |
+| `Tars.FeatureDisabled` | the endpoint sits behind a feature flag that is off (404) |
 | `Tars.RateLimited` | too many requests (see [headers](headers.md#rate-limits)) |
 | `Tars.IdempotencyKeyMissing`, `Tars.IdempotencyKeyReused`, `Tars.IdempotencyInProgress` | see [headers](headers.md#idempotency) |
 

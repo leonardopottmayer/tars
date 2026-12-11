@@ -2,7 +2,15 @@
 
 ## What wrapping does
 
-Automatic wrapping turns ordinary responses into `HttpResponse<T>` or `HttpErrorResponse` envelopes, without requiring each endpoint to build those objects manually.
+The [spec](../../../spec/http-responses.md#success) answers a success with the resource itself, so
+**wrapping is off by default**. An application that wants an envelope turns it on, and successful
+responses become `HttpResponse<T>` (`{ "success": true, "data": ..., "traceId": ... }`) without each
+endpoint building it. Errors are never wrapped: they always go out as Problem Details (see
+[error-mapping.md](./error-mapping.md)).
+
+```json
+{ "Tars": { "Web": { "Http": { "UseEnvelope": true } } } }
+```
 
 There are two paths:
 
@@ -11,7 +19,7 @@ There are two paths:
 
 The final behavior depends on:
 
-- `WebHttpOptions.Enabled`
+- `WebHttpOptions.UseEnvelope`
 - `WebHttpOptions.IncludeTraceId`
 - `WebHttpAspNetCoreOptions.ControllersDefaultMode`
 - `WebHttpAspNetCoreOptions.MinimalApisEnabledByDefault`
@@ -38,20 +46,7 @@ The final behavior depends on:
 - ignores `FileResult`, redirects, `ChallengeResult`, `ForbidResult`, `UnauthorizedResult` and the like
 - if it receives `EmptyResult` or `NoContentResult`, it can produce an `HttpResponse<object?>` with `Data = null`
 - if it receives `ObjectResult` with an ordinary payload, it wraps it in `HttpResponse<object?>`
-- if the HTTP status is `>= 400`, it tries to produce an `HttpErrorResponse`
-
-### Error cases in MVC
-
-For an error `ObjectResult`:
-
-- `ValidationProblemDetails` becomes `HttpErrorResponse` with `FieldErrors`
-- `ProblemDetails` becomes `HttpErrorResponse` with `ErrorCode` coming from `Extensions["code"]` or `Title`
-- other objects become `HttpErrorResponse` with `ErrorCode = "ERROR"` and `ErrorMessage = value?.ToString()`
-
-Important:
-
-- the MVC filter does not use `IHttpErrorMapper` for every error `ObjectResult`
-- the mapper comes into play in the exception flow (`HttpExceptionFilter`) and in endpoints that use `ToHttpResult()`
+- if the HTTP status is `>= 400`, it leaves the response as it is
 
 ### Controller example
 
@@ -222,12 +217,10 @@ api.MapGet("/orders/{id:guid}", async (Guid id, IMediator mediator, IHttpErrorMa
 });
 ```
 
-the endpoint returns `IResult`, so the `ResponseWrapperEndpointFilter` does not add a second envelope.
-
-In practice, choose one of the two styles per endpoint:
-
-- return a POCO and let the filter wrap it
-- return `IResult` explicitly with `ToHttpResult()`
+the endpoint returns `IResult`, so the `ResponseWrapperEndpointFilter` does not wrap it: the
+success body is the value itself. In a Minimal API that wants the envelope, return the POCO and let
+the filter wrap it. MVC has no such gap: `ToActionResult()` returns an `OkObjectResult`, which the
+result filter wraps.
 
 ## `traceId`
 
@@ -237,14 +230,12 @@ When `IncludeTraceId = true`, the automatic filters add:
 {
   "success": true,
   "data": { },
-  "traceId": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
+  "traceId": "4bf92f3577b34da6a3ce929d0e0e4736"
 }
 ```
 
-Important:
-
-- `traceId` is added by the filters
-- `ToHttpResult()` does not consult `WebHttpOptions`, so it does not inject `traceId`
+The same option adds `traceId` to Problem Details. The value is the W3C trace id of the request
+(32 hex characters), or `HttpContext.TraceIdentifier` when there is no activity.
 
 ## Responses skipped on purpose
 
@@ -262,6 +253,7 @@ These cases preserve the native ASP.NET Core behavior.
 
 ## Practical recommendation
 
+- Leave the envelope off unless a client needs it: the spec's clients expect the resource itself.
 - Use wrapping in controllers when the team wants an automatic standard.
 - In Minimal APIs, prefer per-group wrapping only for endpoints that return simple objects.
 - For endpoints that need fine-grained control of status/body, use `ToHttpResult()` or `Results.*()` directly.

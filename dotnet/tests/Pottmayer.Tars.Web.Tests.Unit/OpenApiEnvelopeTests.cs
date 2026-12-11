@@ -44,18 +44,19 @@ public class OpenApiEnvelopeTests
     }
 
     [Fact]
-    public async Task Every_operation_lists_the_mapper_codes_with_the_error_envelope()
+    public async Task Every_operation_lists_the_mapper_codes_with_problem_details()
     {
         using var doc = await DocumentAsync(new DefaultHttpErrorMapper(Mock.Of<IMessageProvider>()));
 
         var responses = Operation(doc, "/orders/{id}").GetProperty("responses");
         responses.EnumerateObject().Select(r => r.Name).Should().BeEquivalentTo(["200", .. DefaultErrorCodes]);
         foreach (var code in DefaultErrorCodes)
-            SchemaRef(responses.GetProperty(code)).Should().Be("#/components/schemas/HttpErrorResponse");
+            responses.GetProperty(code).GetProperty("content").GetProperty("application/problem+json")
+                .GetProperty("schema").GetProperty("$ref").GetString().Should().Be("#/components/schemas/HttpProblem");
 
-        doc.RootElement.GetProperty("components").GetProperty("schemas").GetProperty("HttpErrorResponse")
+        doc.RootElement.GetProperty("components").GetProperty("schemas").GetProperty("HttpProblem")
             .GetProperty("properties").EnumerateObject().Select(p => p.Name)
-            .Should().Contain(["success", "errorCode", "errorMessage", "fieldErrors", "traceId"]);
+            .Should().Contain(["type", "title", "status", "detail", "instance", "code", "errors", "traceId"]);
     }
 
     [Fact]
@@ -103,9 +104,6 @@ public class OpenApiEnvelopeTests
         paths.TryGetProperty(path, out var item).Should().BeTrue(doc.RootElement.GetRawText());
         return item.GetProperty("get");
     }
-
-    private static string? SchemaRef(JsonElement response) =>
-        response.GetProperty("content").GetProperty("application/json").GetProperty("schema").GetProperty("$ref").GetString();
 
     private static JsonElement Resolve(JsonDocument doc, JsonElement schema) =>
         schema.TryGetProperty("$ref", out var reference)

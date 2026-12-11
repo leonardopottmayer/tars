@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.OpenApi;
 using Pottmayer.Tars.Core.Primitives.Outcomes;
 using Pottmayer.Tars.Web.Http.Abstractions;
-using Pottmayer.Tars.Web.Http;
 
 namespace Pottmayer.Tars.Web.Http.OpenApi.Transformers;
 
@@ -13,13 +12,13 @@ namespace Pottmayer.Tars.Web.Http.OpenApi.Transformers;
 /// </summary>
 internal sealed class EnvelopeErrorsDocumentTransformer(IHttpErrorMapper mapper) : IOpenApiDocumentTransformer
 {
-    internal const string SchemaId = nameof(HttpErrorResponse);
-    private const string JsonContentType = "application/json";
+    internal const string SchemaId = nameof(HttpProblem);
+    private const string JsonContentType = HttpProblem.ContentType;
 
     public async Task TransformAsync(OpenApiDocument document, OpenApiDocumentTransformerContext context, CancellationToken cancellationToken)
     {
         var codes = Enum.GetValues<ErrorType>().Select(mapper.MapToStatusCode).Distinct().Order().ToList();
-        var schema = await context.GetOrCreateSchemaAsync(typeof(HttpErrorResponse), cancellationToken: cancellationToken);
+        var schema = await context.GetOrCreateSchemaAsync(typeof(HttpProblem), cancellationToken: cancellationToken);
         document.AddComponent(SchemaId, schema);
         var reference = new OpenApiSchemaReference(SchemaId, document);
 

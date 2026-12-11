@@ -1,10 +1,10 @@
-using System.Diagnostics;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Pottmayer.Tars.Core.Primitives.Outcomes;
 using Pottmayer.Tars.Web.Http;
 using Pottmayer.Tars.Web.Http.Abstractions;
+using Pottmayer.Tars.Web.Http.AspNetCore.Problems;
 
 namespace Pottmayer.Tars.Security.Identity.AspNetCore.DI;
 
@@ -21,8 +21,8 @@ public static class IdentityProblemResponseExtensions
         Error? unauthorizedError = null,
         Error? forbiddenError = null)
     {
-        var unauthorized = unauthorizedError ?? Error.Unauthorized("UNAUTHORIZED", string.Empty);
-        var forbidden    = forbiddenError    ?? Error.Forbidden("FORBIDDEN", string.Empty);
+        var unauthorized = unauthorizedError ?? Error.Unauthorized(TarsErrorCodes.Unauthorized, string.Empty);
+        var forbidden    = forbiddenError    ?? Error.Forbidden(TarsErrorCodes.Forbidden, string.Empty);
 
         options.Events ??= new JwtBearerEvents();
 
@@ -43,20 +43,15 @@ public static class IdentityProblemResponseExtensions
         if (httpContext.Response.HasStarted)
             return;
 
-        var mapper = httpContext.RequestServices.GetRequiredService<IHttpErrorMapper>();
-        var mapped = mapper.Map(error);
-
-        var body = new HttpErrorResponse
+        var problem = httpContext.RequestServices.GetRequiredService<IHttpErrorMapper>().Map(error);
+        await new HttpProblemResult(new HttpProblem
         {
-            Success      = false,
-            ErrorCode    = mapped.ErrorCode,
-            ErrorMessage = mapped.ErrorMessage,
-            FieldErrors  = mapped.FieldErrors,
-            TraceId      = Activity.Current?.TraceId.ToHexString()
-        };
-
-        httpContext.Response.StatusCode  = statusCode;
-        httpContext.Response.ContentType = "application/json";
-        await httpContext.Response.WriteAsJsonAsync(body);
+            Type   = problem.Type,
+            Title  = DefaultHttpErrorMapper.TitleFor(statusCode),
+            Status = statusCode,
+            Detail = problem.Detail,
+            Code   = problem.Code,
+            Errors = problem.Errors
+        }).ExecuteAsync(httpContext);
     }
 }

@@ -48,7 +48,7 @@ public static class IdentityEndpoints
     }
 
     private static IResult InvalidReturnUrl() =>
-        Results.BadRequest(IdentityProblemDetails.Validation("Invalid request.", "ReturnUrl must be a local path or an allowed origin."));
+        IdentityProblemDetails.Validation("ReturnUrl must be a local path or an allowed origin.");
 
     /// <summary>Resolves the current endpoint route options from the app's service provider.</summary>
     private static IdentityEndpointsOptions GetEndpointsOptions(IEndpointRouteBuilder app)
@@ -209,7 +209,7 @@ public static class IdentityEndpoints
     {
         var result = await context.AuthenticateAsync(TarsExternalScheme.SchemeName).ConfigureAwait(false);
         if (!result.Succeeded || result.Principal is null)
-            return Results.Unauthorized();
+            return IdentityProblemDetails.Unauthorized();
 
         await context.SignOutAsync(TarsExternalScheme.SchemeName).ConfigureAwait(false);
 
@@ -222,7 +222,7 @@ public static class IdentityEndpoints
 
         var authResult = await linker.LinkAsync(provider, externalClaims, externalId, cancellationToken).ConfigureAwait(false);
         if (authResult is null)
-            return Results.Unauthorized();
+            return IdentityProblemDetails.Unauthorized();
 
         return await IssueTokensAsync(
             context,
@@ -250,17 +250,17 @@ public static class IdentityEndpoints
         CancellationToken cancellationToken)
     {
         if (request is null || string.IsNullOrWhiteSpace(request.Username) || string.IsNullOrWhiteSpace(request.Password))
-            return Results.BadRequest(IdentityProblemDetails.Validation("Invalid request.", "UserNameOrEmail and Password are required."));
+            return IdentityProblemDetails.Validation("UserNameOrEmail and Password are required.");
 
         var limits = optionsMonitor.CurrentValue.InputLimits;
         if (limits.MaxUsernameLength > 0 && request.Username.Length > limits.MaxUsernameLength)
-            return Results.BadRequest(IdentityProblemDetails.Validation("Invalid request.", $"Username cannot exceed {limits.MaxUsernameLength} characters."));
+            return IdentityProblemDetails.Validation($"Username cannot exceed {limits.MaxUsernameLength} characters.");
         if (limits.MaxPasswordLength > 0 && request.Password.Length > limits.MaxPasswordLength)
-            return Results.BadRequest(IdentityProblemDetails.Validation("Invalid request.", $"Password cannot exceed {limits.MaxPasswordLength} characters."));
+            return IdentityProblemDetails.Validation($"Password cannot exceed {limits.MaxPasswordLength} characters.");
 
         var result = await authenticator.AuthenticateAsync(request, cancellationToken).ConfigureAwait(false);
         if (result is null)
-            return Results.Unauthorized();
+            return IdentityProblemDetails.Unauthorized();
 
         return await IssueTokensAsync(
             context,
@@ -284,13 +284,13 @@ public static class IdentityEndpoints
         CancellationToken cancellationToken)
     {
         if (request is null || string.IsNullOrWhiteSpace(request.Target))
-            return Results.BadRequest(IdentityProblemDetails.Validation("Invalid request.", "Target is required."));
+            return IdentityProblemDetails.Validation("Target is required.");
 
         var limits = optionsMonitor.CurrentValue.InputLimits;
         if (limits.MaxMagicLinkTargetLength > 0 && request.Target.Length > limits.MaxMagicLinkTargetLength)
-            return Results.BadRequest(IdentityProblemDetails.Validation("Invalid request.", $"Target cannot exceed {limits.MaxMagicLinkTargetLength} characters."));
+            return IdentityProblemDetails.Validation($"Target cannot exceed {limits.MaxMagicLinkTargetLength} characters.");
         if (!string.IsNullOrEmpty(request.ReturnUrl) && limits.MaxReturnUrlLength > 0 && request.ReturnUrl.Length > limits.MaxReturnUrlLength)
-            return Results.BadRequest(IdentityProblemDetails.Validation("Invalid request.", $"ReturnUrl cannot exceed {limits.MaxReturnUrlLength} characters."));
+            return IdentityProblemDetails.Validation($"ReturnUrl cannot exceed {limits.MaxReturnUrlLength} characters.");
         if (!string.IsNullOrEmpty(request.ReturnUrl) && !IsAllowedReturnUrl(request.ReturnUrl, aspNetCoreOptionsMonitor.CurrentValue.Endpoints))
             return InvalidReturnUrl();
 
@@ -322,15 +322,15 @@ public static class IdentityEndpoints
     {
         var tokenValue = body?.Token ?? token;
         if (string.IsNullOrWhiteSpace(tokenValue))
-            return Results.BadRequest(IdentityProblemDetails.Validation("Invalid request.", "Token is required."));
+            return IdentityProblemDetails.Validation("Token is required.");
 
         var payload = await magicLinkService.ConsumeAsync(tokenValue, cancellationToken).ConfigureAwait(false);
         if (payload is null)
-            return Results.Unauthorized();
+            return IdentityProblemDetails.Unauthorized();
 
         var result = await resolver.ResolveAsync(payload, cancellationToken).ConfigureAwait(false);
         if (result is null)
-            return Results.Unauthorized();
+            return IdentityProblemDetails.Unauthorized();
 
         return await IssueTokensAsync(
             context,
@@ -359,15 +359,15 @@ public static class IdentityEndpoints
         var apiKeyHeaderName = aspNetCoreOptionsMonitor.CurrentValue.ApiKey.HeaderName;
         var apiKey = context.Request.Headers[apiKeyHeaderName].FirstOrDefault();
         if (string.IsNullOrWhiteSpace(apiKey))
-            return Results.BadRequest(IdentityProblemDetails.Validation("Invalid request.", $"{apiKeyHeaderName} header is required."));
+            return IdentityProblemDetails.Validation($"{apiKeyHeaderName} header is required.");
 
         var limits = optionsMonitor.CurrentValue.InputLimits;
         if (limits.MaxApiKeyLength > 0 && apiKey.Length > limits.MaxApiKeyLength)
-            return Results.BadRequest(IdentityProblemDetails.Validation("Invalid request.", $"API key cannot exceed {limits.MaxApiKeyLength} characters."));
+            return IdentityProblemDetails.Validation($"API key cannot exceed {limits.MaxApiKeyLength} characters.");
 
         var result = await authenticator.AuthenticateAsync(new ApiKeySignInRequest { ApiKey = apiKey }, cancellationToken).ConfigureAwait(false);
         if (result is null)
-            return Results.Unauthorized();
+            return IdentityProblemDetails.Unauthorized();
 
         return await IssueTokensAsync(
             context,
@@ -397,18 +397,18 @@ public static class IdentityEndpoints
         var readContext = HttpContextTokenBridge.CreateReadContext(context);
         var refreshToken = reader.ReadRefreshToken(readContext);
         if (string.IsNullOrWhiteSpace(refreshToken))
-            return Results.BadRequest(IdentityProblemDetails.Validation("Invalid request.", "Refresh token is required."));
+            return IdentityProblemDetails.Validation("Refresh token is required.");
 
         var consumeResult = await refreshService.ConsumeAsync(refreshToken, cancellationToken).ConfigureAwait(false);
         if (consumeResult is null)
-            return Results.Unauthorized();
+            return IdentityProblemDetails.Unauthorized();
 
         AuthenticationResult authResult;
         if (refreshHandler is not null)
         {
             var auth = await refreshHandler.AuthorizeAsync(consumeResult.Payload.Subject, consumeResult.Payload.Claims, cancellationToken).ConfigureAwait(false);
             if (auth is null)
-                return Results.Unauthorized();
+                return IdentityProblemDetails.Unauthorized();
             authResult = auth;
         }
         else

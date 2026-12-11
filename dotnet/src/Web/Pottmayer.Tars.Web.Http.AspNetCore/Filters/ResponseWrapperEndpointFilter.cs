@@ -32,7 +32,7 @@ public sealed class ResponseWrapperEndpointFilter : IEndpointFilter
         var result = await next(context);
         var options = _optionsMonitor.CurrentValue;
 
-        if (!options.Enabled || result is null)
+        if (!options.UseEnvelope || result is null)
             return result;
 
         var endpoint = context.HttpContext.GetEndpoint();
@@ -42,7 +42,7 @@ public sealed class ResponseWrapperEndpointFilter : IEndpointFilter
 
         var shouldWrap = _decisionService.ShouldWrap(new WrapDecisionContext
         {
-            WrappingEnabled       = options.Enabled,
+            WrappingEnabled       = options.UseEnvelope,
             IsAlreadyWrapped      = result is IHttpResponse,
             IsFileOrStream        = result is IResult,
             IsExplicitDisabled    = disabled,

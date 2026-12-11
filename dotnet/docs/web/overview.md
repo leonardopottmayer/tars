@@ -4,7 +4,7 @@
 
 The `Web` family covers the framework's HTTP presentation layer:
 
-- success and error envelopes (HTTP)
+- Problem Details (RFC 9457) for every error, and an optional success envelope (HTTP)
 - mapping of `Result` and `Error` to HTTP
 - automatic wrapping in controllers and Minimal APIs
 - global exception filter
@@ -15,9 +15,9 @@ The `Web` family covers the framework's HTTP presentation layer:
 | Package | Level | Role |
 |---|---|---|
 | `Pottmayer.Tars.Web.Http.Abstractions` | Abstractions | framework-agnostic HTTP contracts |
-| `Pottmayer.Tars.Web.Http` | Runtime | envelopes, `DefaultHttpErrorMapper`, `WrapDecisionService`, core options |
+| `Pottmayer.Tars.Web.Http` | Runtime | `DefaultHttpErrorMapper`, the optional envelope, `WrapDecisionService`, core options |
 | `Pottmayer.Tars.Web.Http.AspNetCore` | Host Integration | MVC filters, endpoint filters, `HttpExceptionFilter`, ASP.NET Core extensions and options, `[ProducesEnvelope<T>]` |
-| `Pottmayer.Tars.Web.Http.OpenApi` | Host Integration | `AddTarsEnvelopeErrors()`: the error envelope in a `Microsoft.AspNetCore.OpenApi` document |
+| `Pottmayer.Tars.Web.Http.OpenApi` | Host Integration | `AddTarsEnvelopeErrors()`: the Problem Details responses in a `Microsoft.AspNetCore.OpenApi` document |
 
 ## Quick map
 
@@ -70,31 +70,28 @@ app.MapGet("/orders/{id:guid}", async (Guid id, IMediator mediator, IHttpErrorMa
 });
 ```
 
-Success response:
+Success response (`200`):
 
 ```json
-{
-  "success": true,
-  "data": {
-    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-    "status": "pending"
-  }
-}
+{ "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6", "status": "pending" }
 ```
 
-Error response:
+Error response (`404`, `application/problem+json`):
 
 ```json
 {
-  "success": false,
-  "errorCode": "ORDER_NOT_FOUND",
-  "errorMessage": "Resource not found."
+  "type": "about:blank",
+  "title": "Not Found",
+  "status": 404,
+  "detail": "Resource not found.",
+  "instance": "/orders/3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "code": "Orders.NotFound"
 }
 ```
 
 ## Important principles
 
-- No `statusCode` in the body: the real status stays in the HTTP protocol.
+- Follows [spec/http-responses.md](../../../spec/http-responses.md): the resource itself on success, Problem Details on error.
 - No hardcoded messages in the framework: the default mapper uses `IMessageProvider`.
 - No DI aggregators: the `AddTars*` methods are granular.
 - No forced coupling to MVC: `Web.Http` remains usable outside controllers.

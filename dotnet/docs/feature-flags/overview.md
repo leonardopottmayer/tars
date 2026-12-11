@@ -63,7 +63,7 @@ public sealed class ImportsController : ControllerBase { … }
 ```
 
 While the flag is off the action does not run. The response is a `NotFound` error with code
-`feature.disabled`, sent through the registered `IHttpErrorMapper`, so it has the same envelope as any
+`Tars.FeatureDisabled`, sent through the registered `IHttpErrorMapper`, so it has the same Problem Details as any
 other Tars error. Several attributes on one target must all be on.
 
 ## Storing overrides

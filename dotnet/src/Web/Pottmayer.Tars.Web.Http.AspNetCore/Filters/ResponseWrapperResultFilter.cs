@@ -6,7 +6,6 @@ using Pottmayer.Tars.Web.Http.Abstractions;
 using Pottmayer.Tars.Web.Http.AspNetCore.Attributes;
 using Pottmayer.Tars.Web.Http.AspNetCore.Options;
 using Pottmayer.Tars.Web.Http.Options;
-using System.Diagnostics;
 
 namespace Pottmayer.Tars.Web.Http.AspNetCore.Filters;
 
@@ -34,7 +33,7 @@ public sealed class ResponseWrapperResultFilter : IAsyncResultFilter
     {
         var options = _optionsMonitor.CurrentValue;
 
-        if (!options.Enabled)
+        if (!options.UseEnvelope)
         {
             await next();
             return;
@@ -75,12 +74,15 @@ public sealed class ResponseWrapperResultFilter : IAsyncResultFilter
             return;
         }
 
-        var statusCode = objectResult.StatusCode ?? 200;
-        var responseTraceId = options.IncludeTraceId ? ResolveTraceId(context.HttpContext) : null;
+        // Errors are never wrapped: every error goes out as Problem Details.
+        if ((objectResult.StatusCode ?? 200) >= 400)
+        {
+            await next();
+            return;
+        }
 
-        objectResult.Value = statusCode is >= 400
-            ? BuildErrorResponse(value, responseTraceId)
-            : (object)new HttpResponse<object?> { Success = true, Data = value, TraceId = responseTraceId };
+        var responseTraceId = options.IncludeTraceId ? ResolveTraceId(context.HttpContext) : null;
+        objectResult.Value = new HttpResponse<object?> { Success = true, Data = value, TraceId = responseTraceId };
 
         await next();
     }
@@ -97,7 +99,7 @@ public sealed class ResponseWrapperResultFilter : IAsyncResultFilter
 
         return _decisionService.ShouldWrap(new WrapDecisionContext
         {
-            WrappingEnabled       = options.Enabled,
+            WrappingEnabled       = options.UseEnvelope,
             IsAlreadyWrapped      = isAlreadyWrapped,
             IsFileOrStream        = false,
             IsExplicitDisabled    = isDisabled,
@@ -107,52 +109,8 @@ public sealed class ResponseWrapperResultFilter : IAsyncResultFilter
         });
     }
 
-    private static HttpErrorResponse BuildErrorResponse(object? value, string? traceId)
-    {
-        if (value is ValidationProblemDetails validation)
-        {
-            var fieldErrors = validation.Errors?
-                .SelectMany(kv => kv.Value.Select(msg => (IHttpFieldError)new HttpFieldError(kv.Key, msg)))
-                .ToList();
-
-            return new HttpErrorResponse
-            {
-                Success      = false,
-                ErrorCode    = "VALIDATION_ERROR",
-                ErrorMessage = validation.Detail ?? validation.Title,
-                FieldErrors  = fieldErrors,
-                TraceId      = traceId
-            };
-        }
-
-        if (value is ProblemDetails pd)
-        {
-            var code = pd.Extensions is not null && pd.Extensions.TryGetValue("code", out var c)
-                ? c?.ToString()
-                : pd.Title;
-
-            return new HttpErrorResponse
-            {
-                Success      = false,
-                ErrorCode    = code,
-                ErrorMessage = pd.Detail ?? pd.Title,
-                TraceId      = traceId
-            };
-        }
-
-        return new HttpErrorResponse
-        {
-            Success      = false,
-            ErrorCode    = "ERROR",
-            ErrorMessage = value?.ToString(),
-            TraceId      = traceId
-        };
-    }
-
     internal static string ResolveTraceId(HttpContext httpContext)
-        => Activity.Current?.TraceId.ToHexString() is { Length: > 0 } id
-            ? id
-            : httpContext.TraceIdentifier;
+        => Problems.HttpProblemResult.TraceIdOf(httpContext);
 
     private static bool IsSkippedResultType(IActionResult result)
         => result is FileResult

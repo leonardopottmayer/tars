@@ -1,61 +1,56 @@
 # Result Extensions and Pagination
 
-`ResultHttpExtensions` converts `Result` / `Result<T>` into an HTTP response. Two helpers:
+`ResultHttpExtensions` converts `Result` / `Result<T>` into an HTTP response, the same way for both
+stacks:
 
 - `ToActionResult()` → `IActionResult`, for **MVC controllers**.
 - `ToHttpResult()` → `IResult`, for **Minimal APIs**.
 
-They share the same envelope shape but differ in two intentional ways — see [ToActionResult vs ToHttpResult](#toactionresult-vs-tohttpresult).
-
-## `ToActionResult()`
-
-For MVC controllers. Both overloads resolve a `traceId` from `Activity.Current` and
-include it in every response — success and failure alike.
-
-Signatures:
-
 ```csharp
-public static IActionResult ToActionResult<T>(this Result<T> result, IHttpErrorMapper mapper)
-    where T : notnull;
-
+public static IActionResult ToActionResult<T>(this Result<T> result, IHttpErrorMapper mapper) where T : notnull;
 public static IActionResult ToActionResult(this Result result, IHttpErrorMapper mapper);
+public static IResult ToHttpResult<T>(this Result<T> result, IHttpErrorMapper mapper) where T : notnull;
+public static IResult ToHttpResult(this Result result, IHttpErrorMapper mapper);
 ```
 
-### Success mapping
+## Success
 
-`Result<T>.Success(value)` produces an `OkObjectResult` wrapping `HttpResponse<T>`:
+The body is the value itself, with no envelope, as the [spec](../../../spec/http-responses.md#success) asks:
+
+| Result | Response |
+|---|---|
+| `Result<T>.Success(value)` | `200` with `value` |
+| `Result.Success()` | `204`, no body |
+
+```json
+{ "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6", "status": "pending" }
+```
+
+When the application turns the envelope on (`Tars:Web:Http:UseEnvelope`), the response wrapper
+filters add it afterwards; see [response-wrapping.md](./response-wrapping.md).
+
+## Failure
+
+The first error of `result.Errors` decides the response: its status comes from
+`mapper.MapToStatusCode(error.Type)` and its body from `mapper.Map(error)`, returned as an
+`HttpProblemResult` that writes `application/problem+json`, **401 and 403 included**:
 
 ```json
 {
-  "success": true,
-  "data": { "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6", "status": "pending" },
-  "traceId": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
+  "type": "about:blank",
+  "title": "Not Found",
+  "status": 404,
+  "detail": "Resource not found.",
+  "instance": "/api/v1/orders/3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "code": "Orders.NotFound"
 }
 ```
 
-`Result.Success()` produces `{ "success": true, "data": null, "traceId": "..." }`.
+`instance` is the request path; `traceId` is added when `Tars:Web:Http:IncludeTraceId` is on. A
+failure with no errors is answered as a `500` with `Tars.InternalServerError`. See
+[error-mapping.md](./error-mapping.md) for the mapping itself.
 
-### Failure mapping
-
-The first error is taken from `result.Errors`, the status comes from
-`mapper.MapToStatusCode(error.Type)`, and the body is the `HttpErrorResponse`
-envelope returned by `mapper.Map(error)` — always as an `ObjectResult` carrying
-that body, **including `401` and `403`**:
-
-```json
-{
-  "success": false,
-  "errorCode": "ORDER_NOT_FOUND",
-  "errorMessage": "Resource not found.",
-  "fieldErrors": null,
-  "traceId": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
-}
-```
-
-If `result.Errors` is empty on a failure, the helper returns a `500` envelope with
-`errorCode = "ERROR"`.
-
-### Controller example
+## Examples
 
 ```csharp
 [ApiController]
@@ -64,117 +59,17 @@ public sealed class OrdersController(ISender sender, IHttpErrorMapper errorMappe
 {
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> Get(Guid id, CancellationToken ct)
-    {
-        var result = await sender.Send(new GetOrderQuery(id), ct);
-        return result.ToActionResult(errorMapper);
-    }
+        => (await sender.Send(new GetOrderQuery(id), ct)).ToActionResult(errorMapper);
 }
 ```
-
-> Note: `ToActionResult()` builds the envelope itself, so the response is already
-> wrapped. The automatic `ResponseWrapperResultFilter` detects this (`IHttpResponse`)
-> and does not wrap it a second time. For middleware-level auth failures (`401`/`403`
-> raised before the action runs) the controller is never reached — see
-> [error-mapping.md](./error-mapping.md#auth-challengeforbidden-responses-401403).
-
-## `ToActionResult` vs `ToHttpResult`
-
-| Behavior | `ToActionResult` (MVC) | `ToHttpResult` (Minimal API) |
-|---|---|---|
-| `traceId` in the body | injected from `Activity.Current` | not injected |
-| `401` / `403` | carry the Tars envelope (`ObjectResult`) | `Results.Unauthorized()` / `Results.Forbid()`, no envelope |
-| Empty errors on failure | `500` envelope (`errorCode = "ERROR"`) | `Results.Problem(statusCode: 500)` |
-
-## `ToHttpResult()`
-
-`ResultHttpExtensions` converts `Result` and `Result<T>` into `IResult` for Minimal APIs.
-
-Signatures:
-
-```csharp
-public static IResult ToHttpResult<T>(this Result<T> result, IHttpErrorMapper mapper)
-    where T : notnull;
-
-public static IResult ToHttpResult(this Result result, IHttpErrorMapper mapper);
-```
-
-## Success mapping
-
-For `Result<T>.Success(value)`:
-
-```csharp
-return Results.Ok(new HttpResponse<T>
-{
-    Success = true,
-    Data = value
-});
-```
-
-Example:
-
-```csharp
-app.MapGet("/orders/{id:guid}", async (Guid id, IMediator mediator, IHttpErrorMapper mapper) =>
-{
-    var result = await mediator.Send(new GetOrderQuery(id));
-    return result.ToHttpResult(mapper);
-});
-```
-
-Response:
-
-```json
-{
-  "success": true,
-  "data": {
-    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-    "status": "pending"
-  }
-}
-```
-
-For `Result.Success()`:
-
-```json
-{
-  "success": true,
-  "data": null
-}
-```
-
-## Failure mapping
-
-`ToHttpResult()` takes the first error from `result.Errors`.
-
-| Status | Output |
-|---|---|
-| `400` | `Results.BadRequest(response)` |
-| `401` | `Results.Unauthorized()` |
-| `403` | `Results.Forbid()` |
-| `404` | `Results.NotFound(response)` |
-| `409` | `Results.Conflict(response)` |
-| `422` | `Results.UnprocessableEntity(response)` |
-| others | `Results.Problem(first.Message, statusCode: statusCode)` |
-
-Example:
 
 ```csharp
 app.MapPost("/orders", async (CreateOrderRequest request, IMediator mediator, IHttpErrorMapper mapper) =>
-{
-    var result = await mediator.Send(new CreateOrderCommand(request));
-    return result.ToHttpResult(mapper);
-});
+    (await mediator.Send(new CreateOrderCommand(request))).ToHttpResult(mapper));
 ```
 
-## Important behaviors
-
-- if `result.Errors` is empty on a failure, the helper returns `Results.Problem(statusCode: 500)`
-- `ToHttpResult()` does not inject a `traceId`
-- `ToHttpResult()` does not write pagination headers
-- `401` and `403` do not carry the Tars envelope
-
-> These last two points are where `ToHttpResult` differs from the MVC `ToActionResult`,
-> which injects `traceId` and wraps `401`/`403` in the envelope. See
-> [ToActionResult vs ToHttpResult](#toactionresult-vs-tohttpresult).
+For auth failures raised by the middleware before the action runs, see
+[error-mapping.md](./error-mapping.md#auth-challengeforbidden-responses-401403).
 
 ## HTTP pagination
 
@@ -206,14 +101,11 @@ app.MapGet("/orders", async (HttpContext http, IMediator mediator) =>
     var page = await mediator.Send(new ListOrdersQuery(page: 1, pageSize: 20));
     http.Response.WritePaginationHeaders(page);
     return page.Items;
-})
-.AddTarsResponseWrapper();
+});
 ```
 
-With this format:
-
-- the items go in the endpoint filter's normal envelope
-- the metadata goes in the headers
+The items are the body (a JSON array) and the page metadata goes in the headers. Browsers only
+expose these headers to scripts when CORS lists them in `Access-Control-Expose-Headers`.
 
 ### Controller example
 

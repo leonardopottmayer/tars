@@ -116,8 +116,8 @@ See [taxonomy.md](./taxonomy.md) for the complete definition of the levels and c
 
 | Project | Level | Classification | Role |
 |---|---|---|---|
-| `Pottmayer.Tars.Web.Http.Abstractions` | Abstractions | Optional | HTTP contracts, envelopes, wrap decision, pagination |
-| `Pottmayer.Tars.Web.Http` | Runtime | Optional | `HttpResponse`, `HttpErrorResponse`, `DefaultHttpErrorMapper`, `WrapDecisionService` |
+| `Pottmayer.Tars.Web.Http.Abstractions` | Abstractions | Optional | HTTP contracts, `HttpProblem`, `TarsErrorCodes`, envelope, wrap decision, pagination |
+| `Pottmayer.Tars.Web.Http` | Runtime | Optional | `HttpResponse`, `DefaultHttpErrorMapper`, `WrapDecisionService` |
 | `Pottmayer.Tars.Web.Http.AspNetCore` | Host Integration | Optional | MVC/Minimal API filters, exception filter, HTTP extensions, options |
 
 ## Security / Identity

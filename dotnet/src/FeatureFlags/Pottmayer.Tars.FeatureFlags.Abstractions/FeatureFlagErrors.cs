@@ -6,5 +6,5 @@ namespace Pottmayer.Tars.FeatureFlags.Abstractions;
 public static class FeatureFlagErrors
 {
     /// <summary>The requested feature is switched off in the system.</summary>
-    public const string Disabled = "feature.disabled";
+    public const string Disabled = "Tars.FeatureDisabled";
 }

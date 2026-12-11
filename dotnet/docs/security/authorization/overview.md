@@ -127,8 +127,8 @@ A `null` subject on a marked request is denied.
 
 | Situation | Error type | Code |
 |---|---|---|
-| The permission's feature is off | `NotFound` | `feature.disabled` |
-| No subject, or a permission is missing | `Forbidden` | `permission.denied` |
+| The permission's feature is off | `NotFound` | `Tars.FeatureDisabled` |
+| No subject, or a permission is missing | `Forbidden` | `Tars.PermissionDenied` |
 
 The behavior returns them as a failed `Result` / `Result<T>`, so the usual `IHttpErrorMapper` turns
 them into 404/403 and a bot can answer with a message. The filter sends them through the same mapper.

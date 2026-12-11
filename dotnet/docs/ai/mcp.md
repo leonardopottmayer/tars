@@ -58,7 +58,7 @@ their own permissions through the mediator behavior.
 both throw an `McpException` whose message lists `code: message` for each error
 (`Notes.PageNotFound: Page '…' does not exist.`). The SDK answers it with `isError: true` and that
 message, so the agent reads why the call failed and can correct it. A refused permission inside the use
-case comes back the same way, with `permission.denied`.
+case comes back the same way, with `Tars.PermissionDenied`.
 
 ## Structured content: `TarsMcpJson.SerializerOptions`
 

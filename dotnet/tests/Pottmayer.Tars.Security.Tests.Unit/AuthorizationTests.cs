@@ -19,8 +19,8 @@ using Pottmayer.Tars.Security.Authorization.AspNetCore.DI;
 using Pottmayer.Tars.Security.Authorization.AspNetCore.Filters;
 using Pottmayer.Tars.Security.Authorization.Configuration;
 using Pottmayer.Tars.Security.Authorization.DI;
-using Pottmayer.Tars.Web.Http;
 using Pottmayer.Tars.Web.Http.Abstractions;
+using Pottmayer.Tars.Web.Http.AspNetCore.Problems;
 using System.Security.Claims;
 
 namespace Pottmayer.Tars.Security.Tests.Unit;
@@ -275,7 +275,7 @@ public class AuthorizationTests
         var mapper = new Mock<IHttpErrorMapper>();
         mapper.Setup(m => m.MapToStatusCode(ErrorType.Forbidden)).Returns(403);
         mapper.Setup(m => m.Map(It.IsAny<Error>()))
-            .Returns((Error e) => new HttpErrorResponse { Success = false, ErrorCode = e.Code, ErrorMessage = e.Message });
+            .Returns((Error e) => new HttpProblem { Title = "t", Status = 403, Code = e.Code, Detail = e.Message });
         var store = new FakeStore { ["u1"] = new(["finances.cards.read"], [], []) };
         using var sp = Build(store, extra: s =>
         {
@@ -301,9 +301,9 @@ public class AuthorizationTests
         });
 
         ran.Should().BeFalse();
-        var result = context.Result.Should().BeOfType<ObjectResult>().Subject;
-        result.StatusCode.Should().Be(403);
-        result.Value.Should().BeOfType<HttpErrorResponse>().Which.ErrorCode.Should().Be(AuthorizationErrors.Denied);
+        var problem = context.Result.Should().BeOfType<HttpProblemResult>().Subject.Problem;
+        problem.Status.Should().Be(403);
+        problem.Code.Should().Be(AuthorizationErrors.Denied);
     }
 
     // ---- fakes --------------------------------------------------------------------------------
