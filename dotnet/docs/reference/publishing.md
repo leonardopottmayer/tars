@@ -10,7 +10,7 @@ The packages are published to the GitHub Packages NuGet feed by the release work
 4. The `publish` job checks out that tag, runs `dotnet pack` and pushes every package to `https://nuget.pkg.github.com/leonardopottmayer/index.json` with `GITHUB_TOKEN`.
 5. The bot opens a `main` → `dev` pull request with the version bump, merged automatically once CI passes.
 
-All packages share the one `<Version>` (lockstep). Only `feat`, `fix`, `perf` and breaking changes release; a merge with only `docs`, `ci`, `build`, `test`, `refactor` or `chore` commits releases nothing. Never edit `<Version>`, `CHANGELOG.md` or tags by hand.
+All packages share the one `<Version>` (lockstep). Only `feat`, `fix`, `perf` and breaking changes release; a merge with only `docs`, `ci`, `build`, `test`, `refactor` or `chore` commits releases nothing. While the version is `0.x`, a breaking change releases a **minor** version (a `releaseRules` entry in [`.releaserc.json`](../../.releaserc.json)); remove that rule when it is time for `1.0.0`. Never edit `<Version>`, `CHANGELOG.md` or tags by hand.
 
 ## Publishing a release again
 

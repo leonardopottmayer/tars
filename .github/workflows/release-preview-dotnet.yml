@@ -35,7 +35,8 @@ jobs:
           bump=none
           if grep -Eq '^(fix|perf)(\(.+\))?: ' <<< "$subjects"; then bump=patch; fi
           if grep -Eq '^feat(\(.+\))?: ' <<< "$subjects"; then bump=minor; fi
-          if grep -Eq '^[a-z]+(\(.+\))?!: ' <<< "$subjects" || grep -Eq '^BREAKING[ -]CHANGE: ' <<< "$bodies"; then bump=major; fi
+          # While in 0.x a breaking change releases a minor: dotnet/.releaserc.json maps breaking to minor.
+          if grep -Eq '^[a-z]+(\(.+\))?!: ' <<< "$subjects" || grep -Eq '^BREAKING[ -]CHANGE: ' <<< "$bodies"; then bump=minor; fi
 
           if [ "$bump" = none ]; then
             next=""
