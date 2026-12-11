@@ -296,10 +296,11 @@ MassTransit's default formatter derives the exchange name from namespace and cla
 record to another namespace would quietly repoint it at a new exchange and existing consumers would
 go silent. `TarsEntityNameFormatter` replaces that so the route belongs to the contract.
 
-Without the attribute the name falls back to kebab-case of the type name
-(`PasswordResetRequested` → `password-reset-requested`). That keeps things working with no ceremony,
-but it ties the wire name to an identifier: **declare the attribute on anything that crosses a
-service boundary or that you intend to version.**
+Every event registered in `IIntegrationEventTypeRegistry` (every broker and the outbox) **must**
+declare the attribute, with a name that follows the [spec](../../../spec/events.md#event-name): two or
+more dot-separated segments, the first the owning area, each lowercase letters and digits joined by
+`-` (`orders.order-placed`). A missing or invalid name is a startup failure. Only the in-process bus,
+which never serializes, still falls back to kebab-case of the type name.
 
 Two types resolving to the same name is a **startup failure**, not a runtime surprise — otherwise one
 of them silently never gets delivered and which one is undefined.

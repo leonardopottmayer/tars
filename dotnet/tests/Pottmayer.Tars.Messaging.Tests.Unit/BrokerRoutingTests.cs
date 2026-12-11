@@ -32,6 +32,9 @@ public sealed record InvoiceIssued(Guid EventId, DateTimeOffset OccurredAt, stri
 
 public sealed record MfaEnabled(Guid EventId, DateTimeOffset OccurredAt) : IIntegrationEvent;
 
+[IntegrationEventName("Orders.Placed")]
+internal sealed record BadlyNamed(Guid EventId, DateTimeOffset OccurredAt) : IIntegrationEvent;
+
 public sealed record BadlyRouted(Guid EventId, DateTimeOffset OccurredAt, string Suffix)
     : IIntegrationEvent, IRoutedIntegrationEvent
 {
@@ -162,8 +165,8 @@ public class IntegrationEventTypeRegistryTests
 
     [Fact]
     public void NameOf_returns_the_registered_name()
-        => new IntegrationEventTypeRegistry([typeof(MfaEnabled)]).NameOf(typeof(MfaEnabled))
-            .Should().Be("mfa-enabled");
+        => new IntegrationEventTypeRegistry([typeof(PasswordResetRequested)]).NameOf(typeof(PasswordResetRequested))
+            .Should().Be("identity.password-reset.v1");
 
     [Fact]
     public void NameOf_rejects_a_type_that_was_never_registered()
@@ -175,14 +178,30 @@ public class IntegrationEventTypeRegistryTests
 
     [Fact]
     public void An_unknown_name_does_not_resolve()
-        => new IntegrationEventTypeRegistry([typeof(MfaEnabled)])
+        => new IntegrationEventTypeRegistry([typeof(PasswordResetRequested)])
             .TryResolve("nope", out _).Should().BeFalse();
+
+    [Fact]
+    public void An_event_without_an_explicit_name_is_a_startup_failure()
+    {
+        // A name derived from the class would move whenever the class is renamed.
+        var act = () => new IntegrationEventTypeRegistry([typeof(MfaEnabled)]);
+
+        act.Should().Throw<InvalidOperationException>().WithMessage("*has no [IntegrationEventNameAttribute]*");
+    }
+
+    [Fact]
+    public void An_event_with_an_invalid_name_is_a_startup_failure()
+    {
+        var act = () => new IntegrationEventTypeRegistry([typeof(BadlyNamed)]);
+
+        act.Should().Throw<InvalidOperationException>().WithMessage("*'Orders.Placed', which is not a valid event name*");
+    }
 
     [Fact]
     public void Two_types_claiming_one_name_is_a_startup_failure()
     {
-        // Both fall back to convention and collide; silently dropping one is the failure mode
-        // this guards against.
+        // Silently dropping one of them is the failure mode this guards against.
         var act = () => new IntegrationEventTypeRegistry([typeof(Duplicated.Clash), typeof(AlsoDuplicated.Clash)]);
 
         act.Should().Throw<InvalidOperationException>().WithMessage("*claimed by both*");

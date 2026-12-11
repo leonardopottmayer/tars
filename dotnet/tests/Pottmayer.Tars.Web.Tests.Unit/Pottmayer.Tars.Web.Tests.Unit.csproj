@@ -24,4 +24,9 @@
     <ProjectReference Include="..\..\src\Web\Pottmayer.Tars.Web.Http.OpenApi\Pottmayer.Tars.Web.Http.OpenApi.csproj" />
   </ItemGroup>
 
+  <!-- The cross-language conformance vectors from spec/conformance, the same files every Tars implementation tests against. -->
+  <ItemGroup>
+    <None Include="..\..\..\spec\conformance\*.json" LinkBase="Conformance" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

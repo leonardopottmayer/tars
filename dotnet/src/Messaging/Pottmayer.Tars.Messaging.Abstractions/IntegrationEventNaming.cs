@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Reflection;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace Pottmayer.Tars.Messaging.Abstractions;
 
@@ -9,9 +10,19 @@ namespace Pottmayer.Tars.Messaging.Abstractions;
 /// rather than by the .NET type, which is what lets two services exchange an event without sharing
 /// the contract assembly.
 /// </summary>
-public static class IntegrationEventNaming
+public static partial class IntegrationEventNaming
 {
     private static readonly ConcurrentDictionary<Type, string> Cache = new();
+
+    /// <summary>
+    /// True when <paramref name="name"/> follows the Tars spec for event names: two or more
+    /// dot-separated segments (the first is the owning area), each lowercase letters and digits with
+    /// words joined by <c>-</c>, like <c>integrations.external-account-revoked</c>.
+    /// </summary>
+    /// <param name="name">The candidate event name.</param>
+    /// <returns><see langword="true"/> when the name is valid; otherwise <see langword="false"/>.</returns>
+    public static bool IsValidName(string? name)
+        => name is not null && ValidName().IsMatch(name);
 
     /// <summary>
     /// Returns <see cref="IntegrationEventNameAttribute.Name"/> when the type declares it, and
@@ -88,4 +99,7 @@ public static class IntegrationEventNaming
 
     private static bool IsStartOfNextWord(string name, int index)
         => index + 1 < name.Length && char.IsLower(name[index + 1]);
+
+    [GeneratedRegex(@"^[a-z0-9]+(-[a-z0-9]+)*(\.[a-z0-9]+(-[a-z0-9]+)*)+$", RegexOptions.CultureInvariant)]
+    private static partial Regex ValidName();
 }

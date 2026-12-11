@@ -87,15 +87,16 @@ public class BrokerMessagingServicesDITests
     }
 
     [Fact]
-    public void AddTarsIntegrationEventTypeRegistry_builds_the_map_from_an_assembly()
+    public void AddTarsIntegrationEventTypeRegistry_rejects_an_assembly_with_an_unnamed_event()
     {
+        // This test assembly declares events without [IntegrationEventName] on purpose.
         var services = new ServiceCollection();
         services.AddTarsIntegrationEventTypeRegistry(typeof(PasswordResetRequested).Assembly);
 
         using var provider = services.BuildServiceProvider();
 
-        provider.GetRequiredService<IIntegrationEventTypeRegistry>()
-            .TryResolve("inbound.interaction", out _).Should().BeTrue();
+        var act = () => provider.GetRequiredService<IIntegrationEventTypeRegistry>();
+        act.Should().Throw<InvalidOperationException>().WithMessage("*has no [IntegrationEventNameAttribute]*");
     }
 
     [Fact]

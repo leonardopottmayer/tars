@@ -17,4 +17,24 @@ public static class PermissionPatterns
 
         return string.Equals(pattern, key, StringComparison.Ordinal);
     }
+
+    /// <summary>
+    /// Whether <paramref name="key"/> is a valid permission key: exactly three segments,
+    /// <c>module.resource.action</c>, none of them blank or containing <c>*</c>.
+    /// </summary>
+    public static bool IsValidKey(string? key)
+    {
+        if (key is null)
+            return false;
+
+        var segments = key.Split('.');
+        return segments.Length == 3 && segments.All(s => !string.IsNullOrWhiteSpace(s) && !s.Contains('*'));
+    }
+
+    /// <summary>
+    /// Whether <paramref name="key"/> is granted: some allowed pattern covers it and no denied pattern
+    /// does. A deny wins over any allow, including <c>*</c>.
+    /// </summary>
+    public static bool IsGranted(string key, IEnumerable<string> allowed, IEnumerable<string> denied)
+        => allowed.Any(p => Matches(p, key)) && !denied.Any(p => Matches(p, key));
 }

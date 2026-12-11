@@ -8,6 +8,7 @@ namespace Pottmayer.Tars.Messaging.Broker.Registry;
 /// Immutable name-to-type map, built once at startup from the registered assemblies.
 /// </summary>
 /// <remarks>
+/// Every registered event must declare an explicit, valid name (see the Tars spec, events).
 /// Two types resolving to the same logical name is a startup failure rather than a runtime surprise:
 /// the loser would silently never be delivered, and finding that out in production means reading
 /// broker traffic to discover which of two classes won.
@@ -34,7 +35,23 @@ public sealed class IntegrationEventTypeRegistry : IIntegrationEventTypeRegistry
             if (!typeof(IIntegrationEvent).IsAssignableFrom(type) || type is { IsAbstract: true } or { IsInterface: true })
                 continue;
 
+            if (!IntegrationEventNaming.IsExplicit(type))
+            {
+                throw new InvalidOperationException(
+                    $"{type.FullName} crosses a transport but has no [{nameof(IntegrationEventNameAttribute)}]. " +
+                    "Give it an explicit name like 'orders.order-placed': a name derived from the class " +
+                    "would change whenever the class is renamed, and consumers would stop receiving it.");
+            }
+
             var name = IntegrationEventNaming.For(type);
+
+            if (!IntegrationEventNaming.IsValidName(name))
+            {
+                throw new InvalidOperationException(
+                    $"{type.FullName} is named '{name}', which is not a valid event name. Use two or more " +
+                    "dot-separated segments, the first one the owning area, each lowercase letters and " +
+                    "digits joined by '-': 'orders.order-placed'.");
+            }
 
             if (_byName.TryGetValue(name, out var existing) && existing != type)
             {

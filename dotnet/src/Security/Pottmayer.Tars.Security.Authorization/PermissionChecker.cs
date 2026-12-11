@@ -64,8 +64,7 @@ internal sealed class PermissionChecker(IPermissionCatalog catalog, IServiceScop
 
         return catalog.Definitions
             .Select(d => d.Key)
-            .Where(key => granted.Any(p => PermissionPatterns.Matches(p, key))
-                       && !grants.Denied.Any(p => PermissionPatterns.Matches(p, key)))
+            .Where(key => PermissionPatterns.IsGranted(key, granted, grants.Denied))
             .ToHashSet(StringComparer.Ordinal);
     }
 }

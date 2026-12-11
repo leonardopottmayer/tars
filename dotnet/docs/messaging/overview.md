@@ -70,7 +70,7 @@ builder.Services.AddTarsInProcessIntegrationEventBus(options =>
 ## Defining an event
 
 ```csharp
-[IntegrationEventName("identity.account-activation.v1")] // optional; used by a broker
+[IntegrationEventName("identity.account-activation.v1")] // required by brokers and the outbox
 public sealed record AccountActivationRequested(
     Guid EventId,
     DateTimeOffset OccurredAt,

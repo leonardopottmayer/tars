@@ -1,7 +1,6 @@
 using Pottmayer.Tars.Messaging.Abstractions;
 
-// Two events with the same type name in different namespaces. Neither declares
-// [IntegrationEventName], so both fall back to convention and collide on "clash" — the case the
+// Two events in different namespaces that claim the same name, "tests.clash" — the case the
 // registry has to reject at startup instead of silently dropping one of them.
 //
 // Internal on purpose: an assembly scan uses GetExportedTypes, and a public pair here would make
@@ -9,10 +8,12 @@ using Pottmayer.Tars.Messaging.Abstractions;
 
 namespace Duplicated
 {
+    [IntegrationEventName("tests.clash")]
     internal sealed record Clash(Guid EventId, DateTimeOffset OccurredAt) : IIntegrationEvent;
 }
 
 namespace AlsoDuplicated
 {
+    [IntegrationEventName("tests.clash")]
     internal sealed record Clash(Guid EventId, DateTimeOffset OccurredAt) : IIntegrationEvent;
 }

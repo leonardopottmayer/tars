@@ -23,7 +23,7 @@ internal sealed class PermissionCatalogValidation(IServiceProvider services) : I
 
         foreach (var d in options.Definitions)
         {
-            if (!IsSegment(d.Module) || !IsSegment(d.Resource) || !IsSegment(d.Action))
+            if (!PermissionPatterns.IsValidKey(d.Key) || d.Key != $"{d.Module}.{d.Resource}.{d.Action}")
                 errors.Add($"Permission '{d.Key}' has a blank segment or one containing '.' or '*'.");
             else if (!keys.Add(d.Key))
                 errors.Add($"Permission '{d.Key}' is declared more than once.");
@@ -49,9 +49,6 @@ internal sealed class PermissionCatalogValidation(IServiceProvider services) : I
 
         return errors.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(errors);
     }
-
-    private static bool IsSegment(string segment)
-        => !string.IsNullOrWhiteSpace(segment) && !segment.Contains('.') && !segment.Contains('*');
 
     private static IEnumerable<(string Target, string Permission)> Usages(Assembly assembly)
     {

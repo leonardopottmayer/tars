@@ -30,4 +30,9 @@
     <ProjectReference Include="..\..\src\FeatureFlags\Pottmayer.Tars.FeatureFlags\Pottmayer.Tars.FeatureFlags.csproj" />
   </ItemGroup>
 
+  <!-- The cross-language conformance vectors from spec/conformance, the same files every Tars implementation tests against. -->
+  <ItemGroup>
+    <None Include="..\..\..\spec\conformance\*.json" LinkBase="Conformance" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
