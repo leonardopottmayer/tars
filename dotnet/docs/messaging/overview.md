@@ -129,7 +129,8 @@ public sealed class AccountActivationRequestedHandler(INotificationEnqueuer enqu
 > Publishing after commit and swallowing failures is fire-and-forget: a crash between the commit and
 > the publish, or a throwing handler, loses the event with nothing to retry it — a **dual-write** gap.
 > To make publishing transactional (the event written in the producer's own transaction and delivered
-> by a background relay) without adopting a broker, see the [transactional outbox](./outbox.md).
+> by a background relay) without adopting a broker, see the [transactional outbox](./outbox.md). To
+> process each delivered event once per handler, see the [inbox](./inbox.md).
 
 ## Main contracts
 

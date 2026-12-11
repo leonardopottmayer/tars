@@ -372,12 +372,9 @@ old post-save block never ran (and could not have collected anything anyway).
   PostgreSQL (it throws a clear error on any other provider). Writing and reading the row is provider
   portable; only the claim is not. Another dialect's lease can be added when a non-Postgres consumer
   appears.
-- **No inbox / consumer-side dedup.** Delivery is at-least-once and dedup is the handler's job
-  (idempotent on `EventId`), not a generic inbox table. That is deliberate: the relay dispatches to
-  handlers that each open their own unit of work, often in different module databases, so there is no
-  single handler transaction to write an inbox row into atomically. Where a specific consumer needs
-  dedup, it does it locally (e.g. the notification enqueuer already skips a duplicate correlation id).
-  For true cross-service exactly-once, use the broker path — MassTransit's outbox includes an inbox.
+- **Consumer-side dedup is the [inbox](./inbox.md).** Delivery is at-least-once. The inbox wraps each
+  handler in a unit of work on its own module's database and records the event id there, so a
+  redelivery skips the handlers that already succeeded.
 - **Multitenancy.** The relay drains a fixed database key. If a key maps to a per-tenant database, the
   relay needs to iterate the tenant catalog — not solved here. Fine for a database-per-module layout;
   an open item for database-per-tenant.

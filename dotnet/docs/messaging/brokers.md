@@ -279,7 +279,7 @@ Consequences to design for:
 
 - Delivery is **at-least-once**. On a retry every handler runs again, including the ones that already
   succeeded. Handlers must be idempotent; `EventId` is the deduplication key they are given for
-  exactly that.
+  exactly that. The [inbox](./inbox.md) does it for you, per handler, in the handler's transaction.
 - An event with **no registered handler** is acknowledged and dropped, not failed. A queue can
   legitimately receive something this service does not act on. It is logged at debug, because the
   usual cause is a handler nobody registered.
