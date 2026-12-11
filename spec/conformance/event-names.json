@@ -1,0 +1,22 @@
+{
+  "description": "Event name validation. Each case: a candidate name and whether every implementation must accept it.",
+  "cases": [
+    { "name": "channels.user-channel-disabled", "valid": true },
+    { "name": "integrations.external-account-revoked", "valid": true },
+    { "name": "inbound.interaction", "valid": true },
+    { "name": "finances.statements.closed", "valid": true },
+    { "name": "orders.item-2fa-sent", "valid": true },
+    { "name": "orders", "valid": false, "reason": "one segment, no area" },
+    { "name": "Orders.Created", "valid": false, "reason": "uppercase" },
+    { "name": "orders.item_created", "valid": false, "reason": "underscore" },
+    { "name": "orders..created", "valid": false, "reason": "empty segment" },
+    { "name": ".orders.created", "valid": false, "reason": "leading dot" },
+    { "name": "orders.created.", "valid": false, "reason": "trailing dot" },
+    { "name": "orders.-created", "valid": false, "reason": "hyphen at the start of a segment" },
+    { "name": "orders.created-", "valid": false, "reason": "hyphen at the end of a segment" },
+    { "name": "orders.*", "valid": false, "reason": "wildcard" },
+    { "name": "orders.#", "valid": false, "reason": "wildcard" },
+    { "name": "orders.item created", "valid": false, "reason": "space" },
+    { "name": "", "valid": false, "reason": "empty" }
+  ]
+}

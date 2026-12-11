@@ -1,0 +1,12 @@
+{
+  "description": "Error type to HTTP status. Each case: the error type as it appears in the spec, and the status every implementation must answer with.",
+  "cases": [
+    { "type": "validation", "status": 400 },
+    { "type": "unauthorized", "status": 401 },
+    { "type": "forbidden", "status": 403 },
+    { "type": "not-found", "status": 404 },
+    { "type": "conflict", "status": 409 },
+    { "type": "business", "status": 422 },
+    { "type": "unexpected", "status": 500 }
+  ]
+}
