@@ -1,0 +1,13 @@
+{
+  "name": "tars-example-express",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@leonardopottmayer/tars-caching": "workspace:*",
+    "@leonardopottmayer/tars-context": "workspace:*",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6"
+  }
+}

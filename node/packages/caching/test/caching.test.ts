@@ -1,0 +1,64 @@
+import { createClient } from 'redis'
+import { describe, expect, it } from 'vitest'
+import { createCache, memoryBackend, redisCache, type Cache } from '../src/index.js'
+
+function behavesAsACache(make: () => Cache | Promise<Cache>) {
+  it('stores JSON values, deletes them and reports presence', async () => {
+    const cache = await make()
+    await cache.set('order:1', { total: '149.90', items: 2 })
+    expect(await cache.get('order:1')).toEqual({ total: '149.90', items: 2 })
+    expect(await cache.has('order:1')).toBe(true)
+    await cache.delete('order:1')
+    expect(await cache.get('order:1')).toBeUndefined()
+    expect(await cache.has('order:1')).toBe(false)
+  })
+
+  it('runs the factory only on a miss', async () => {
+    const cache = await make()
+    await cache.delete('answer')
+    let calls = 0
+    const factory = async () => ++calls
+    expect(await cache.getOrSet('answer', factory)).toBe(1)
+    expect(await cache.getOrSet('answer', factory)).toBe(1)
+    expect(calls).toBe(1)
+  })
+}
+
+describe('memory', () => {
+  behavesAsACache(() => createCache(memoryBackend()))
+
+  it('expires entries and applies the default ttl', async () => {
+    let now = 0
+    const cache = createCache(memoryBackend(() => now), { defaultTtlMs: 1000 })
+    await cache.set('a', 1)
+    await cache.set('b', 2, { ttlMs: 5000 })
+    now = 1000
+    expect(await cache.get('a')).toBeUndefined()
+    expect(await cache.get('b')).toBe(2)
+  })
+
+  it('prefixes keys like the .NET packages', async () => {
+    const backend = memoryBackend()
+    await createCache(backend).set('k', 'v')
+    expect(await backend.get('tars-cache:k')).toBe('"v"')
+  })
+})
+
+// Runs against a real Redis when REDIS_URL is set (CI starts one).
+describe.skipIf(!process.env.REDIS_URL)('redis', () => {
+  const connect = async () => {
+    const client = await createClient({ url: process.env.REDIS_URL }).connect()
+    clients.push(client)
+    return redisCache(client, { keyPrefix: `test-${process.pid}` })
+  }
+  const clients: { close(): Promise<void> }[] = []
+  behavesAsACache(connect)
+
+  it('lets Redis expire entries', async () => {
+    const cache = await connect()
+    await cache.set('short', 1, { ttlMs: 50 })
+    await new Promise((r) => setTimeout(r, 120))
+    expect(await cache.get('short')).toBeUndefined()
+    await Promise.all(clients.map((c) => c.close()))
+  })
+})

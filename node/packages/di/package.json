@@ -1,0 +1,54 @@
+{
+  "name": "@leonardopottmayer/tars-di",
+  "version": "0.0.0",
+  "description": "Tars registration descriptors (token, factory, dependencies, lifetime) with adapters for Awilix and NestJS.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./awilix": {
+      "types": "./dist/awilix.d.ts",
+      "default": "./dist/awilix.js"
+    },
+    "./nest": {
+      "types": "./dist/nest.d.ts",
+      "default": "./dist/nest.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "peerDependencies": {
+    "@nestjs/common": ">=11",
+    "awilix": ">=12"
+  },
+  "peerDependenciesMeta": {
+    "awilix": {
+      "optional": true
+    },
+    "@nestjs/common": {
+      "optional": true
+    }
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Leonardo Gian Pottmayer",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/leonardopottmayer/tars",
+    "directory": "node/packages/di"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "devDependencies": {
+    "@nestjs/common": "^12.6.3",
+    "awilix": "^14.0.2",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2"
+  }
+}
