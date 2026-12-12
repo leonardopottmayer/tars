@@ -1,0 +1,6 @@
+dist/
+*.tsbuildinfo
+.next/
+next-env.d.ts
+# The root .gitignore drops **/packages/* (the old NuGet folder); here it holds the packages.
+!/packages/*

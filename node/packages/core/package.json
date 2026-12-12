@@ -1,0 +1,15 @@
+{
+  "name": "@leonardopottmayer/tars-core",
+  "version": "0.0.0",
+  "description": "Tars core: error codes, error types, Problem Details and decimal strings.",
+  "type": "module",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }
+  },
+  "files": ["dist"],
+  "engines": { "node": ">=22.12" },
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Leonardo Gian Pottmayer",
+  "repository": { "type": "git", "url": "https://github.com/leonardopottmayer/tars", "directory": "node/packages/core" },
+  "publishConfig": { "registry": "https://npm.pkg.github.com" }
+}
