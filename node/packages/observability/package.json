@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-observability",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Tars observability: OpenTelemetry traces, metrics and logs over OTLP, with the request correlation id on spans and logs.",
   "type": "module",
   "exports": {

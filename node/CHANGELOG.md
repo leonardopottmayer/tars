@@ -1,3 +1,10 @@
+## [0.3.0](https://github.com/leonardopottmayer/tars/compare/node-v0.2.0...node-v0.3.0) (2026-12-12)
+
+### Features
+
+* **node/core:** TarsError and the Problem Details of an error ([64b00c6](https://github.com/leonardopottmayer/tars/commit/64b00c68384990214f5488c403891876dbf287c0))
+* **node/http:** Problem Details, validation, JSON and the envelope ([29723fa](https://github.com/leonardopottmayer/tars/commit/29723fa0eeed1ba2dd13e9d1cb76d16876ce48ec))
+
 ## [0.2.0](https://github.com/leonardopottmayer/tars/compare/node-v0.1.0...node-v0.2.0) (2026-12-12)
 
 ### Features
