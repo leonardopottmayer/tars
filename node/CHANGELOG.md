@@ -1,3 +1,14 @@
+## [0.2.0](https://github.com/leonardopottmayer/tars/compare/node-v0.1.0...node-v0.2.0) (2026-12-12)
+
+### Features
+
+* **node/context:** hooks for tracing, shared across copies ([945dd4a](https://github.com/leonardopottmayer/tars/commit/945dd4a2544414b32ca6a6e3e5573e77992ceda6))
+* **node/observability:** OpenTelemetry tied to the request context ([b604576](https://github.com/leonardopottmayer/tars/commit/b604576abf8d2681a45d704e501077c6157ccba4))
+
+### Bug Fixes
+
+* **node:** Node types in the Next.js example ([e94a67b](https://github.com/leonardopottmayer/tars/commit/e94a67b4a42fe3994b5d4f505befddb21a82bf18))
+
 ## [0.1.0](https://github.com/leonardopottmayer/tars/compare/node-v0.0.0...node-v0.1.0) (2026-12-12)
 
 ### Features
