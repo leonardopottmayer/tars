@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-context",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Tars request context on AsyncLocalStorage: correlation id and trace id, with adapters for Node HTTP (Express, NestJS), Fastify and Fetch (Next.js).",
   "type": "module",
   "exports": {
