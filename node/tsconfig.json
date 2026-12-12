@@ -12,6 +12,9 @@
     },
     {
       "path": "packages/di"
+    },
+    {
+      "path": "packages/caching"
     }
   ]
 }
