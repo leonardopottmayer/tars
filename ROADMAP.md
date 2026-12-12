@@ -7,9 +7,9 @@ Where the Tars ecosystem is going, in order. The [spec](spec/README.md) fixes wh
 | # | Stage | Status |
 |---|---|---|
 | 1 | Repository reorganized: .NET in `dotnet/`, releases per language (`dotnet-v*`), breaking changes release a minor while in `0.x` | done |
-| 2 | Spec v1: JSON, HTTP responses, events, tokens, permissions, headers, with conformance vectors | draft, decisions closed |
-| 3 | .NET adopts the spec (see below) | next |
-| 4 | Node phase 0: monorepo, core, context (AsyncLocalStorage), config, DI descriptors, and the first family (caching), each piece working in Express, Fastify, NestJS and Next.js, with and without a container (Awilix) | after 3, or alongside |
+| 2 | Spec v1: JSON, HTTP responses, events, tokens, permissions, headers, with conformance vectors | written; each contract stays `draft` until .NET and Node both pass its conformance vectors |
+| 3 | .NET adopts the spec (see below) | done (`dotnet-v0.11.0`, adopted by pandora 1.17.0) |
+| 4 | Node phase 0: monorepo, core, context (AsyncLocalStorage), config, DI descriptors, and the first family (caching), each piece working in Express, Fastify, NestJS and Next.js, with and without a container (Awilix) | next |
 | 5 | Node families, in order: observability, HTTP, user context, messaging, data, security, multitenancy, feature flags, communication, AI | |
 
 ### Stage 3: .NET adopting the spec
@@ -42,9 +42,9 @@ Tars is an OAuth **client** today (sign-in with Google and Microsoft) and issues
 
 | Standard | What it gives | Status |
 |---|---|---|
-| JWT (RFC 7519), JWS, JWK/JWKS (RFC 7517) | tokens and published keys | in (JWT), spec (JWKS) |
-| JWT access token profile (RFC 9068) | interoperable access tokens | spec |
-| OpenID Connect Discovery | verifiers configured from the issuer URL | spec |
+| JWT (RFC 7519), JWS, JWK/JWKS (RFC 7517) | tokens and published keys | in (.NET) |
+| JWT access token profile (RFC 9068) | interoperable access tokens | in (.NET) |
+| OpenID Connect Discovery | verifiers configured from the issuer URL | in (.NET) |
 | OAuth 2.1 (consolidates RFC 6749 with PKCE, RFC 7636) | authorization code flow for SPAs and mobile apps | planned |
 | OpenID Connect Core | ID tokens, userinfo: Tars as an identity provider | planned (adapters above) |
 | Client credentials | machine-to-machine tokens, beside API keys | planned |
@@ -64,8 +64,8 @@ Tars is an OAuth **client** today (sign-in with Google and Microsoft) and issues
 | Standard | What it gives | Status |
 |---|---|---|
 | OpenAPI 3.1 | HTTP contract, generated clients | in (.NET) |
-| Problem Details (RFC 9457) | one error format | spec |
-| CloudEvents 1.0 | one event format across languages and tools | spec |
+| Problem Details (RFC 9457) | one error format | in (.NET) |
+| CloudEvents 1.0 | one event format across languages and tools | in (.NET) |
 | AsyncAPI 3.0 | the event contract, documented and generated like OpenAPI | planned |
 | Standard Webhooks, HTTP Message Signatures (RFC 9421) | signed, verifiable webhooks in and out | planned |
 | Server-Sent Events, WebSocket | server push to browsers | planned |
@@ -77,7 +77,7 @@ Tars is an OAuth **client** today (sign-in with Google and Microsoft) and issues
 | Standard | What it gives | Status |
 |---|---|---|
 | Transactional outbox | no lost events | in |
-| Inbox | no duplicate processing | spec |
+| Inbox | no duplicate processing | in (.NET) |
 | Idempotency-Key (IETF draft) | safe retries of POST/PATCH | spec |
 | RateLimit fields (IETF draft) + `429`/`Retry-After` | clients slow down before being refused | spec |
 | Health checks (`/health/live`, `/health/ready`) | orchestrators and Docker know when to restart or route | planned |
