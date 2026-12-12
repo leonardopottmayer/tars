@@ -54,10 +54,11 @@ public sealed class ResponseWrapperResultFilter : IAsyncResultFilter
                 if (ShouldWrapForController(context, isAlreadyWrapped: false))
                 {
                     var traceId = options.IncludeTraceId ? ResolveTraceId(context.HttpContext) : null;
+                    // A 204 cannot carry a body (RFC 9110), so the envelope answers 200 with no data.
                     context.Result = new ObjectResult(
                         new HttpResponse<object?> { Success = true, Data = null, TraceId = traceId })
                     {
-                        StatusCode = result is NoContentResult ? 204 : 200
+                        StatusCode = 200
                     };
                 }
             }
