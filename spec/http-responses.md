@@ -1,4 +1,4 @@
-# HTTP responses and errors (v1, draft)
+# HTTP responses and errors (v1)
 
 How a Tars service answers over HTTP, so one frontend interceptor or one generated client handles every service, whatever its language. Errors follow RFC 9457 (Problem Details for HTTP APIs); values follow the [JSON](json.md) contract.
 
