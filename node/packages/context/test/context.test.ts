@@ -1,7 +1,7 @@
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { describe, expect, it } from 'vitest'
-import { contextFromHeaders, currentContext } from '../src/index.js'
+import { contextFromHeaders, currentContext, runWithContext, setContextHooks } from '../src/index.js'
 import { withTarsContext } from '../src/fetch.js'
 import { tarsContext } from '../src/node.js'
 
@@ -51,4 +51,16 @@ it('fetch wrapper runs the handler in the context and echoes the id', async () =
   expect(await response.json()).toEqual({ id: 'r1' })
   expect(response.headers.get('X-Correlation-ID')).toBe('r1')
   expect(currentContext()).toBeUndefined()
+})
+
+it('uses the hooks: trace id without traceparent, and onStart before the handler', () => {
+  const started: string[] = []
+  setContextHooks({ traceId: () => 'b'.repeat(32), onStart: (c) => started.push(c.correlationId) })
+  try {
+    const context = contextFromHeaders(() => undefined)
+    expect(context).toEqual({ correlationId: 'b'.repeat(32), traceId: 'b'.repeat(32) })
+    expect(runWithContext(context, () => started.length)).toBe(1)
+  } finally {
+    setContextHooks({})
+  }
 })
