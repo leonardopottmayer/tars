@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-di",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Tars registration descriptors (token, factory, dependencies, lifetime) with adapters for Awilix and NestJS.",
   "type": "module",
   "exports": {
