@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-caching",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Tars caching: one cache contract with memory and Redis stores, key prefixes and JSON values compatible with the .NET packages.",
   "type": "module",
   "exports": {

@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-user-context",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Tars user context: the current user from a verified access token (RFC 9068, keys from OpenID Connect Discovery), on AsyncLocalStorage, with adapters for Node HTTP (Express, NestJS), Fastify and Fetch (Next.js).",
   "type": "module",
   "exports": {

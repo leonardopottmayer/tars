@@ -1,3 +1,9 @@
+## [0.4.0](https://github.com/leonardopottmayer/tars/compare/node-v0.3.0...node-v0.4.0) (2026-12-12)
+
+### Features
+
+* **node/user-context:** the current user from a verified access token ([abaf7fb](https://github.com/leonardopottmayer/tars/commit/abaf7fbfa42c430d1d63adf42f4cc575cf98fb21))
+
 ## [0.3.0](https://github.com/leonardopottmayer/tars/compare/node-v0.2.0...node-v0.3.0) (2026-12-12)
 
 ### Features

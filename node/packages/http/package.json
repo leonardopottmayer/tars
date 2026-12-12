@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-http",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Tars HTTP: errors as Problem Details (RFC 9457), validation with any Standard Schema library, the JSON conventions, pagination headers and the optional envelope, for Express, Fastify, NestJS and Next.js.",
   "type": "module",
   "exports": {
