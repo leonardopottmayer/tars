@@ -30,6 +30,9 @@
     },
     {
       "path": "packages/messaging-rabbitmq"
+    },
+    {
+      "path": "packages/messaging-kafka"
     }
   ]
 }

@@ -5,3 +5,5 @@ packages:
 # protobufjs (from the OpenTelemetry gRPC exporters) has an install script that only checks its own CLI: not needed.
 allowBuilds:
   protobufjs: false
+  # librdkafka for tars-messaging-kafka: the install script fetches Confluent's prebuilt binary.
+  '@confluentinc/kafka-javascript': true
