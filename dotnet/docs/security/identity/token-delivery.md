@@ -160,7 +160,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 This configures JwtBearer to:
 - Read the token from the header or cookie via `ITokenInputReader`
-- Use the `SigningKey`, `Issuer` and `Audience` from the Tars options
+- Use the keys (or `Authority`), `Issuer` and `Audience` from the Tars options
 
 ---
 

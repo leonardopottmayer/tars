@@ -10,7 +10,7 @@ public sealed class SecurityIdentityOptions
 
     /// <summary>Validation error message used when options validation fails.</summary>
     public const string ValidationErrorMessage =
-        "Invalid SecurityIdentityOptions. Jwt:SigningKey is required and must be at least 32 bytes in UTF-8; Jwt:AccessTokenLifetime must be positive; RefreshToken, TokenDelivery and Revocation must not be null.";
+        "Invalid SecurityIdentityOptions. Jwt needs a signing key: for ES256 (the default) one Jwt:Keys entry with a P-256 PrivateKeyPem (`openssl ecparam -name prime256v1 -genkey -noout`), for HS256 a Jwt:SigningKey of at least 32 bytes in UTF-8, or Jwt:Authority on a service that only verifies; Jwt:AccessTokenLifetime must be positive; RefreshToken, TokenDelivery and Revocation must not be null.";
 
     /// <summary>JWT issuance and validation settings.</summary>
     public JwtOptions Jwt { get; init; } = new();

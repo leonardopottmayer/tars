@@ -16,7 +16,7 @@ public class JwtTokenTests
     {
         options ??= new SecurityIdentityOptions
         {
-            Jwt = new JwtOptions { SigningKey = SigningKey, Issuer = "tars-test", Audience = "tars-test" },
+            Jwt = new JwtOptions { Algorithm = JwtAlgorithms.HS256, SigningKey = SigningKey, Issuer = "tars-test", Audience = "tars-test" },
         };
         var monitor = new Mock<IOptionsMonitor<SecurityIdentityOptions>>();
         monitor.SetupGet(m => m.CurrentValue).Returns(options);
@@ -59,6 +59,7 @@ public class JwtTokenTests
             Issuer = "tars-test",
             Audience = "tars-test",
             Subject = new ClaimsIdentity([new Claim("sub", "user-1")]),
+            TokenType = "at+jwt",
             Expires = DateTime.UtcNow.AddMinutes(5),
             SigningCredentials = new Microsoft.IdentityModel.Tokens.SigningCredentials(key, Microsoft.IdentityModel.Tokens.SecurityAlgorithms.HmacSha512),
         }));
@@ -75,7 +76,7 @@ public class JwtTokenTests
 
         var otherValidator = new JwtTokenValidator(Options(new SecurityIdentityOptions
         {
-            Jwt = new JwtOptions { SigningKey = "a-completely-different-signing-key-0123456789-abcdefghij", Issuer = "tars-test", Audience = "tars-test" },
+            Jwt = new JwtOptions { Algorithm = JwtAlgorithms.HS256, SigningKey = "a-completely-different-signing-key-0123456789-abcdefghij", Issuer = "tars-test", Audience = "tars-test" },
         }));
 
         (await otherValidator.ValidateAsync(issued.AccessToken, TestContext.Current.CancellationToken)).Should().BeNull();
@@ -104,7 +105,7 @@ public class JwtTokenTests
     [Fact]
     public async Task Issuing_without_signing_key_throws()
     {
-        var issuer = new JwtTokenIssuer(Options(new SecurityIdentityOptions { Jwt = new JwtOptions { SigningKey = "" } }));
+        var issuer = new JwtTokenIssuer(Options(new SecurityIdentityOptions { Jwt = new JwtOptions { Algorithm = JwtAlgorithms.HS256, SigningKey = "" } }));
 
         var act = async () => await issuer.IssueAsync(Auth());
 

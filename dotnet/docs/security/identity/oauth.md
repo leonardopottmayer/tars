@@ -47,6 +47,7 @@ The module supports any OAuth 2.0 / OIDC provider (Google, GitHub, Microsoft, Fa
     "Security": {
       "Identity": {
         "Jwt": {
+          "Algorithm": "HS256",
           "SigningKey": "secret-key-of-at-least-32-chars!!",
           "Issuer": "my-app",
           "Audience": "my-app"

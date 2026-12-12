@@ -1,6 +1,5 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using System.Text;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Pottmayer.Tars.Security.Identity.Abstractions.Results;
@@ -27,11 +26,10 @@ public sealed class JwtTokenIssuer : ITokenIssuer
         ArgumentNullException.ThrowIfNull(result);
         cancellationToken.ThrowIfCancellationRequested();
 
-        var jwt = _optionsMonitor.CurrentValue.Jwt;
-        if (jwt is null || string.IsNullOrWhiteSpace(jwt.SigningKey))
-            throw new InvalidOperationException("JwtOptions.SigningKey is required.");
+        var jwt = _optionsMonitor.CurrentValue.Jwt ?? throw new InvalidOperationException("JwtOptions is required.");
+        var signing = JwtKeys.SigningCredentials(jwt)
+            ?? throw new InvalidOperationException("No JWT signing key is configured. " + JwtKeys.Problem(jwt));
 
-        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.SigningKey));
         var now = DateTime.UtcNow;
         var expires = now.Add(jwt.AccessTokenLifetime);
         var jti = Guid.NewGuid().ToString("N");
@@ -39,6 +37,7 @@ public sealed class JwtTokenIssuer : ITokenIssuer
         var claims = new List<Claim>
         {
             new(JwtRegisteredClaimNames.Sub, result.Subject),
+            new("client_id", jwt.ClientId),
             new(JwtRegisteredClaimNames.Jti, jti),
             new(JwtRegisteredClaimNames.Iat, Epoch(now).ToString(), ClaimValueTypes.Integer64),
             new(JwtRegisteredClaimNames.Exp, Epoch(expires).ToString(), ClaimValueTypes.Integer64)
@@ -57,7 +56,8 @@ public sealed class JwtTokenIssuer : ITokenIssuer
             Subject = new ClaimsIdentity(claims),
             NotBefore = now,
             Expires = expires,
-            SigningCredentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256)
+            TokenType = JwtKeys.AccessTokenType,
+            SigningCredentials = signing
         };
 
         var token = _handler.CreateToken(descriptor);

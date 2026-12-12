@@ -15,6 +15,7 @@ public class IdentityOptionsValidationTests
         var builder = Host.CreateApplicationBuilder();
         builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
         {
+            [$"{SecurityIdentityOptions.SectionName}:Jwt:Algorithm"] = "HS256",
             [$"{SecurityIdentityOptions.SectionName}:Jwt:SigningKey"] = signingKey,
         });
         builder.AddTarsIdentityOptions();

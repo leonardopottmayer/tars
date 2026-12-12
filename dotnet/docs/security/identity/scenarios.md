@@ -46,6 +46,7 @@ app.Run();
     "Security": {
       "Identity": {
         "Jwt": {
+          "Algorithm": "HS256",
           "SigningKey": "secret-key-of-at-least-32-chars!!",
           "Issuer": "my-api",
           "Audience": "my-api"
@@ -133,6 +134,7 @@ app.Run();
     "Security": {
       "Identity": {
         "Jwt": {
+          "Algorithm": "HS256",
           "SigningKey": "secret-key-of-at-least-32-chars!!",
           "Issuer": "my-api",
           "Audience": "my-api",

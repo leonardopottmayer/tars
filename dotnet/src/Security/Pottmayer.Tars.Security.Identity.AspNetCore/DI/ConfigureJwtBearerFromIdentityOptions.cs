@@ -2,11 +2,10 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Microsoft.IdentityModel.Tokens;
 using Pottmayer.Tars.Security.Identity.Abstractions.Contracts;
 using Pottmayer.Tars.Security.Identity.AspNetCore.Options;
+using Pottmayer.Tars.Security.Identity.Jwt;
 using Pottmayer.Tars.Security.Identity.Options;
-using System.Text;
 
 namespace Pottmayer.Tars.Security.Identity.AspNetCore.DI;
 
@@ -32,23 +31,20 @@ internal sealed class ConfigureJwtBearerFromIdentityOptions : IConfigureNamedOpt
             return;
 
         var jwt = _identityOptionsMonitor.CurrentValue.Jwt;
-        if (jwt is null || string.IsNullOrWhiteSpace(jwt.SigningKey))
+        if (jwt is null)
             return;
 
-        options.TokenValidationParameters = new TokenValidationParameters
+        options.TokenValidationParameters = JwtKeys.ValidationParameters(jwt);
+
+        // A service that only verifies: the handler reads the issuer's discovery document and JWKS,
+        // caches them and refetches on an unknown kid.
+        if (!JwtKeys.HasLocalKeys(jwt))
         {
-            ValidateIssuerSigningKey = true,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.SigningKey)),
-            ValidIssuer = jwt.Issuer,
-            ValidAudience = jwt.Audience,
-            ValidateIssuer = true,
-            ValidateAudience = true,
-            ValidateLifetime = true,
-            ClockSkew = jwt.ClockSkew,
-            RequireExpirationTime = true,
-            // Only the algorithm the issuer signs with; anything else is rejected.
-            ValidAlgorithms = [SecurityAlgorithms.HmacSha256]
-        };
+            if (string.IsNullOrWhiteSpace(jwt.Authority))
+                return;
+            options.Authority = jwt.Authority;
+        }
+
         options.RequireHttpsMetadata = _identityAspNetCoreOptionsMonitor.CurrentValue.Jwt.RequireHttpsMetadata;
 
         options.Events ??= new JwtBearerEvents();

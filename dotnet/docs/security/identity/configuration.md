@@ -28,11 +28,17 @@ builder.AddTarsIdentityAspNetCoreOptions();
 
 ### `Jwt`
 
+Access tokens follow the [token spec](../../../../spec/tokens.md): RFC 9068 (`typ: at+jwt`, with
+`client_id`), signed with **ES256** by default.
+
 ```json
 "Jwt": {
-  "SigningKey": "secret-key-of-at-least-32-characters!!",
-  "Issuer": "my-api",
+  "Issuer": "https://id.example.com",
   "Audience": "my-api",
+  "ClientId": "my-web",
+  "Keys": [
+    { "KeyId": "2026-12", "PrivateKeyPem": "-----BEGIN EC PRIVATE KEY-----\n...\n-----END EC PRIVATE KEY-----" }
+  ],
   "AccessTokenLifetime": "00:15:00",
   "ClockSkew": "00:01:00"
 }
@@ -40,6 +46,35 @@ builder.AddTarsIdentityAspNetCoreOptions();
 
 | Field | Type | Default | Description |
 |---|---|---|---|
+| `Algorithm` | string | `ES256` | `ES256` or `HS256`. Any other value stops the host at startup. |
+| `Keys` | list | — | ES256 keys (P-256, PEM). **Exactly one** has a `PrivateKeyPem` and signs; the others have only a `PublicKeyPem` and are still accepted and published. Each needs a unique `KeyId`, written as the token's `kid`. |
+| `SigningKey` | string | — | HS256 only: the shared secret, at least 32 bytes in UTF-8. |
+| `Authority` | string | — | A service that only verifies: the issuer URL. The JWT bearer handler reads its discovery document and JWKS, so no key is configured here. |
+| `Issuer` | string | `tars` | The `iss` claim. Must be an absolute URL to serve discovery. |
+| `Audience` | string | `tars` | The `aud` claim. |
+| `ClientId` | string | `tars` | The `client_id` claim (RFC 9068). |
+| `AccessTokenLifetime` | TimeSpan | `00:15:00` | Access token lifetime. |
+| `ClockSkew` | TimeSpan | `00:01:00` | Expiration tolerance margin. |
+
+Without a usable key the host stops at startup and says what to configure. Generate a key with:
+
+```bash
+openssl ecparam -name prime256v1 -genkey -noout
+```
+
+**HS256** stays available for one service that issues and verifies its own tokens:
+`"Algorithm": "HS256", "SigningKey": "..."`. It cannot serve discovery, since whoever verifies could
+also issue.
+
+**Discovery.** `app.MapTarsIdentityDiscoveryEndpoints()` serves `{Issuer}/.well-known/openid-configuration`
+and `{Issuer}/.well-known/jwks.json`, under the issuer URL's path. It throws at startup with HS256 or an
+issuer that is not an absolute URL.
+
+**Rotation.** Add the new key with only its `PublicKeyPem`, wait for verifiers' caches to refresh, then
+move the `PrivateKeyPem` to it and leave the old key with only its `PublicKeyPem` until the last token it
+signed has expired. A verifier meeting an unknown `kid` refetches the JWKS.
+
+---|---|---|---|
 | `SigningKey` | string | — | **Required.** HMAC-SHA256 key, at least 32 bytes in UTF-8. A shorter key stops the host at startup. |
 | `Issuer` | string | — | The JWT `iss` claim. |
 | `Audience` | string | — | The JWT `aud` claim. |
@@ -253,6 +288,7 @@ The link sent to the user will be: `https://my-app.example/sign-in/magic-link?to
     "Security": {
       "Identity": {
         "Jwt": {
+          "Algorithm": "HS256",
           "SigningKey": "secret-key-of-at-least-32-chars!!",
           "Issuer": "my-api",
           "Audience": "my-api",
@@ -288,6 +324,7 @@ The link sent to the user will be: `https://my-app.example/sign-in/magic-link?to
     "Security": {
       "Identity": {
         "Jwt": {
+          "Algorithm": "HS256",
           "SigningKey": "secret-key-of-at-least-32-chars!!",
           "Issuer": "my-app",
           "Audience": "my-app",
@@ -331,6 +368,7 @@ The link sent to the user will be: `https://my-app.example/sign-in/magic-link?to
     "Security": {
       "Identity": {
         "Jwt": {
+          "Algorithm": "HS256",
           "SigningKey": "secret-key-of-at-least-32-chars!!",
           "Issuer": "my-app",
           "Audience": "my-app",
@@ -374,6 +412,7 @@ The link sent to the user will be: `https://my-app.example/sign-in/magic-link?to
     "Security": {
       "Identity": {
         "Jwt": {
+          "Algorithm": "HS256",
           "SigningKey": "secret-key-of-at-least-32-chars!!",
           "Issuer": "my-app",
           "Audience": "my-app",
@@ -411,6 +450,7 @@ Useful when you want to invalidate all of a user's tokens without keeping a grow
     "Security": {
       "Identity": {
         "Jwt": {
+          "Algorithm": "HS256",
           "SigningKey": "secret-key-of-at-least-32-chars!!",
           "Issuer": "my-app",
           "Audience": "my-app",

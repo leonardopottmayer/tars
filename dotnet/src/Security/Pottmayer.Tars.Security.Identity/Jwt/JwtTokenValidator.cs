@@ -6,7 +6,6 @@ using Pottmayer.Tars.Security.Identity.Abstractions.Token;
 using Pottmayer.Tars.Security.Identity.Options;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using System.Text;
 
 namespace Pottmayer.Tars.Security.Identity.Jwt;
 
@@ -44,27 +43,16 @@ public sealed class JwtTokenValidator : ITokenValidator
         cancellationToken.ThrowIfCancellationRequested();
 
         var jwt = _optionsMonitor.CurrentValue.Jwt;
-        if (jwt is null || string.IsNullOrWhiteSpace(jwt.SigningKey))
+        if (jwt is null)
             return null;
-
-        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.SigningKey));
-        var validationParameters = new TokenValidationParameters
-        {
-            ValidateIssuerSigningKey = true,
-            IssuerSigningKey = key,
-            ValidIssuer = jwt.Issuer,
-            ValidAudience = jwt.Audience,
-            ValidateIssuer = true,
-            ValidateAudience = true,
-            ValidateLifetime = true,
-            ClockSkew = jwt.ClockSkew,
-            RequireExpirationTime = true,
-            // Only the algorithm the issuer signs with; anything else is rejected.
-            ValidAlgorithms = [SecurityAlgorithms.HmacSha256]
-        };
 
         try
         {
+            // Local keys only; a verifier-only service validates through the JWT bearer handler.
+            if (!JwtKeys.HasLocalKeys(jwt))
+                return null;
+
+            var validationParameters = JwtKeys.ValidationParameters(jwt);
             var handler = new JwtSecurityTokenHandler();
             var principal = handler.ValidateToken(token, validationParameters, out var validatedToken);
 
