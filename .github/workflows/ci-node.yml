@@ -1,0 +1,64 @@
+name: CI (Node)
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+
+# CI only reads the repository.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-node-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build & Test (Node)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: node
+
+    # A real Redis for the caching store's tests (they skip without REDIS_URL).
+    services:
+      redis:
+        image: redis:8-alpine
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 2s --health-timeout 2s --health-retries 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: node/.nvmrc
+
+      # pnpm at the version package.json pins in `packageManager`.
+      - name: Setup pnpm
+        run: corepack enable
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
+
+      # Packages and examples, which aren't part of the build.
+      - name: Type check
+        run: pnpm lint
+
+      # Next.js bundles the packages its own way; the example's build proves they load there.
+      - name: Build the Next.js example
+        run: pnpm --filter tars-example-next build
+
+      - name: Test
+        run: pnpm test
+        env:
+          REDIS_URL: redis://localhost:6379

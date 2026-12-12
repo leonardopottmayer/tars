@@ -1,0 +1,62 @@
+{
+  "branches": [
+    "main"
+  ],
+  "tagFormat": "node-v${version}",
+  "plugins": [
+    [
+      "@semantic-release/commit-analyzer",
+      {
+        "preset": "conventionalcommits",
+        "releaseRules": [
+          {
+            "scope": "{dotnet,dotnet/**}",
+            "release": false
+          },
+          {
+            "breaking": true,
+            "scope": "!{dotnet,dotnet/**}",
+            "release": "minor"
+          },
+          {
+            "breaking": true,
+            "scope": null,
+            "release": "minor"
+          }
+        ]
+      }
+    ],
+    [
+      "@semantic-release/release-notes-generator",
+      {
+        "preset": "conventionalcommits"
+      }
+    ],
+    "@semantic-release/changelog",
+    [
+      "@semantic-release/exec",
+      {
+        "prepareCmd": "sed -i -E '0,/\"version\": \"[^\"]*\"/s//\"version\": \"${nextRelease.version}\"/' packages/*/package.json",
+        "successCmd": "echo \"version=${nextRelease.version}\" >> \"$GITHUB_OUTPUT\""
+      }
+    ],
+    [
+      "@semantic-release/git",
+      {
+        "assets": [
+          "CHANGELOG.md",
+          "packages/*/package.json"
+        ],
+        "message": "chore(release): node-v${nextRelease.version}"
+      }
+    ],
+    [
+      "@semantic-release/github",
+      {
+        "successComment": false,
+        "failComment": false,
+        "releasedLabels": false
+      }
+    ]
+  ]
+}

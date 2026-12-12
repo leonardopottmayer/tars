@@ -1,0 +1,116 @@
+import { singleton, token, type Descriptor, type Token } from '@leonardopottmayer/tars-di'
+
+export interface CacheEntryOptions {
+  /** How long the entry lives, in milliseconds. Without it the store's default applies, or the entry never expires. */
+  ttlMs?: number
+}
+
+/** The cache every family and application uses, whatever the store behind it. */
+export interface Cache {
+  get<T>(key: string): Promise<T | undefined>
+  set<T>(key: string, value: T, options?: CacheEntryOptions): Promise<void>
+  delete(key: string): Promise<void>
+  has(key: string): Promise<boolean>
+  /** Returns the cached value, or runs `factory`, caches its result and returns it. */
+  getOrSet<T>(key: string, factory: () => Promise<T>, options?: CacheEntryOptions): Promise<T>
+}
+
+/** Where entries live, as strings. A store only moves bytes; the cache builds keys and (de)serializes. */
+export interface CacheBackend {
+  get(key: string): Promise<string | undefined>
+  set(key: string, value: string, ttlMs: number | undefined): Promise<void>
+  delete(key: string): Promise<void>
+}
+
+export interface CacheOptions {
+  /** Prefix of every key, as in .NET (`CachingOptions.KeyPrefix`). Default `tars-cache`. */
+  keyPrefix?: string
+  /** Between the prefix and the key. Default `:`. */
+  keySeparator?: string
+  /** Applied when an entry gives no `ttlMs`. Without it such entries never expire. */
+  defaultTtlMs?: number
+}
+
+/** A cache over any backend. Values are JSON, keys `<prefix><separator><key>`: the same as the .NET packages. */
+export function createCache(backend: CacheBackend, options: CacheOptions = {}): Cache {
+  const { keyPrefix = 'tars-cache', keySeparator = ':', defaultTtlMs } = options
+  const k = (key: string): string => {
+    if (!key.trim()) throw new TypeError('Cache key cannot be empty.')
+    return `${keyPrefix}${keySeparator}${key}`
+  }
+  const cache: Cache = {
+    async get<T>(key: string) {
+      const raw = await backend.get(k(key))
+      return raw === undefined ? undefined : (JSON.parse(raw) as T)
+    },
+    set: (key, value, entry) => backend.set(k(key), JSON.stringify(value), entry?.ttlMs ?? defaultTtlMs),
+    delete: (key) => backend.delete(k(key)),
+    has: async (key) => (await backend.get(k(key))) !== undefined,
+    // ponytail: no single-flight; concurrent misses on one key each run the factory. Add a per-key promise map if a
+    // factory turns out expensive under load.
+    async getOrSet<T>(key: string, factory: () => Promise<T>, entry?: CacheEntryOptions) {
+      const cached = await cache.get<T>(key)
+      if (cached !== undefined) return cached
+      const value = await factory()
+      await cache.set(key, value, entry)
+      return value
+    },
+  }
+  return cache
+}
+
+/** In-process store: a `Map` with expiry checked on read. For one instance, tests and development. */
+export function memoryBackend(now: () => number = Date.now): CacheBackend {
+  const entries = new Map<string, { value: string; expiresAt: number }>()
+  return {
+    async get(key) {
+      const entry = entries.get(key)
+      if (!entry) return undefined
+      if (entry.expiresAt <= now()) {
+        entries.delete(key)
+        return undefined
+      }
+      return entry.value
+    },
+    async set(key, value, ttlMs) {
+      entries.set(key, { value, expiresAt: ttlMs === undefined ? Infinity : now() + ttlMs })
+    },
+    async delete(key) {
+      entries.delete(key)
+    },
+  }
+}
+
+/** The one method the Redis store needs: `sendCommand` of the `redis` package (node-redis 4 and later). */
+export interface RedisCommandClient {
+  sendCommand(args: string[]): Promise<unknown>
+}
+
+/** Redis store over a connected client the application owns (and closes). */
+export function redisBackend(client: RedisCommandClient): CacheBackend {
+  return {
+    async get(key) {
+      const value = await client.sendCommand(['GET', key])
+      return value == null ? undefined : String(value)
+    },
+    async set(key, value, ttlMs) {
+      await client.sendCommand(ttlMs === undefined ? ['SET', key, value] : ['SET', key, value, 'PX', String(Math.max(1, ttlMs))])
+    },
+    async delete(key) {
+      await client.sendCommand(['DEL', key])
+    },
+  }
+}
+
+export const memoryCache = (options?: CacheOptions): Cache => createCache(memoryBackend(), options)
+export const redisCache = (client: RedisCommandClient, options?: CacheOptions): Cache => createCache(redisBackend(client), options)
+
+/** The token of the application's cache. */
+export const CACHE: Token<Cache> = token<Cache>('cache')
+
+export const memoryCacheDescriptors = (options?: CacheOptions): Descriptor[] => [singleton(CACHE, () => memoryCache(options))]
+
+/** Registers the cache over the Redis client registered under `client`. */
+export const redisCacheDescriptors = (client: Token<RedisCommandClient>, options?: CacheOptions): Descriptor[] => [
+  singleton(CACHE, (redis: RedisCommandClient) => redisCache(redis, options), [client]),
+]
