@@ -1,4 +1,4 @@
-# JSON (v1, draft)
+# JSON (v1)
 
 How values are written in every JSON a Tars service produces: HTTP bodies, event payloads, anything another process reads. The point is that every language reads the same value back, exactly.
 
