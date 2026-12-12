@@ -1,4 +1,9 @@
-const DECIMAL = /^-?(0|[1-9][0-9]*)(\.[0-9]+)?$/
+/** The decimal string format (spec/json.md), for validators: `z.string().regex(DECIMAL_PATTERN)`. */
+export const DECIMAL_PATTERN = /^-?(0|[1-9][0-9]*)(\.[0-9]+)?$/
+const DECIMAL = DECIMAL_PATTERN
+
+/** A decimal as JSON carries it: a string matching `DECIMAL_PATTERN` (`"149.90"`). Names the intent in types. */
+export type DecimalString = string
 
 /**
  * Whether a string is a decimal as the spec writes it (spec/json.md, "Decimal strings"): optional minus, no leading
