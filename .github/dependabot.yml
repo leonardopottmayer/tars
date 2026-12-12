@@ -17,7 +17,7 @@ updates:
 
   # NuGet doesn't tell dev dependencies apart, so every update is a fix(deps).
   - package-ecosystem: nuget
-    directory: /
+    directory: /dotnet
     target-branch: dev
     # Major versions need their own review: MassTransit 9 is commercially licensed, StackExchange.Redis 3 has breaking changes.
     ignore:

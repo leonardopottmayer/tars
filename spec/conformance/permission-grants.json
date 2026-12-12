@@ -1,0 +1,47 @@
+{
+  "description": "Pattern matching and grant combination. 'matches' cases: whether a grant pattern covers a key. 'grants' cases: role patterns, direct allows and direct denies of one subject, and whether each listed key is granted.",
+  "matches": [
+    { "pattern": "*", "key": "finances.cards.delete", "covers": true },
+    { "pattern": "finances.*", "key": "finances.cards.delete", "covers": true },
+    { "pattern": "finances.cards.*", "key": "finances.cards.delete", "covers": true },
+    { "pattern": "finances.cards.delete", "key": "finances.cards.delete", "covers": true },
+    { "pattern": "finances.cards.*", "key": "finances.imports.run", "covers": false },
+    { "pattern": "finances.*", "key": "agenda.tasks.create", "covers": false },
+    { "pattern": "finances.cards.delete", "key": "finances.cards.create", "covers": false },
+    { "pattern": "Finances.*", "key": "finances.cards.delete", "covers": false, "reason": "case-sensitive" },
+    { "pattern": "finances.ca*", "key": "finances.cards.delete", "covers": false, "reason": "* only counts as a whole last segment" },
+    { "pattern": "finances", "key": "finances.cards.delete", "covers": false, "reason": "no implicit prefix" }
+  ],
+  "grants": [
+    {
+      "roles": ["finances.*"],
+      "allow": [],
+      "deny": [],
+      "expect": { "finances.cards.delete": true, "agenda.tasks.create": false }
+    },
+    {
+      "roles": ["finances.*"],
+      "allow": ["agenda.tasks.create"],
+      "deny": ["finances.cards.delete"],
+      "expect": { "finances.cards.delete": false, "finances.cards.create": true, "agenda.tasks.create": true, "agenda.tasks.delete": false }
+    },
+    {
+      "roles": ["*"],
+      "allow": [],
+      "deny": ["finances.cards.*"],
+      "expect": { "finances.cards.delete": false, "finances.imports.run": true, "agenda.tasks.create": true }
+    },
+    {
+      "roles": [],
+      "allow": ["finances.cards.delete"],
+      "deny": ["finances.cards.delete"],
+      "expect": { "finances.cards.delete": false }
+    },
+    {
+      "roles": [],
+      "allow": [],
+      "deny": [],
+      "expect": { "finances.cards.delete": false }
+    }
+  ]
+}

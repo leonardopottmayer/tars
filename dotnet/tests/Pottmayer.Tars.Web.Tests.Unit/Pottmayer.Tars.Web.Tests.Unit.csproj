@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- xUnit v3 test projects are executables, run by Microsoft.Testing.Platform (see global.json). -->
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>Pottmayer.Tars.Web.Tests.Unit</RootNamespace>
+    <!-- AddOpenApi() is intercepted by the generator of Microsoft.AspNetCore.OpenApi; the Web SDK enables this by itself. -->
+    <InterceptorsNamespaces>$(InterceptorsNamespaces);Microsoft.AspNetCore.OpenApi.Generated</InterceptorsNamespaces>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AwesomeAssertions" />
+    <PackageReference Include="Microsoft.AspNetCore.TestHost" />
+    <PackageReference Include="Moq" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Web\Pottmayer.Tars.Web.Http.Abstractions\Pottmayer.Tars.Web.Http.Abstractions.csproj" />
+    <ProjectReference Include="..\..\src\Web\Pottmayer.Tars.Web.Http\Pottmayer.Tars.Web.Http.csproj" />
+    <ProjectReference Include="..\..\src\Web\Pottmayer.Tars.Web.Http.AspNetCore\Pottmayer.Tars.Web.Http.AspNetCore.csproj" />
+    <ProjectReference Include="..\..\src\Web\Pottmayer.Tars.Web.Http.OpenApi\Pottmayer.Tars.Web.Http.OpenApi.csproj" />
+  </ItemGroup>
+
+  <!-- The cross-language conformance vectors from spec/conformance, the same files every Tars implementation tests against. -->
+  <ItemGroup>
+    <None Include="..\..\..\spec\conformance\*.json" LinkBase="Conformance" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

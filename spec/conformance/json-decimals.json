@@ -1,0 +1,27 @@
+{
+  "description": "Decimal strings. 'parse' cases: a JSON string and whether a reader must accept it as a decimal. 'equal' cases: two valid decimal strings and whether they are the same value.",
+  "parse": [
+    { "value": "0", "valid": true },
+    { "value": "149.90", "valid": true },
+    { "value": "-0.5", "valid": true },
+    { "value": "1000000000000000000000.000000000000000000001", "valid": true },
+    { "value": "0.10", "valid": true },
+    { "value": "01.5", "valid": false, "reason": "leading zero" },
+    { "value": "+1.5", "valid": false, "reason": "plus sign" },
+    { "value": "1,5", "valid": false, "reason": "comma separator" },
+    { "value": "1.000,50", "valid": false, "reason": "thousands separator" },
+    { "value": "1e3", "valid": false, "reason": "exponent" },
+    { "value": ".5", "valid": false, "reason": "no integer part" },
+    { "value": "5.", "valid": false, "reason": "no fraction digits" },
+    { "value": " 1.5", "valid": false, "reason": "whitespace" },
+    { "value": "NaN", "valid": false, "reason": "not a number" },
+    { "value": "", "valid": false, "reason": "empty" }
+  ],
+  "equal": [
+    { "a": "149.90", "b": "149.9", "equal": true },
+    { "a": "0.10", "b": "0.1", "equal": true },
+    { "a": "-0", "b": "0", "equal": true },
+    { "a": "0.30000000000000004", "b": "0.3", "equal": false },
+    { "a": "9007199254740993", "b": "9007199254740992", "equal": false }
+  ]
+}

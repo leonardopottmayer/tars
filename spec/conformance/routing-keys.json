@@ -1,0 +1,12 @@
+{
+  "description": "Published routing key. Each case: the event name, the routing suffix (null for a broadcast event), and either the expected key or error: true when publishing must be refused.",
+  "cases": [
+    { "name": "identity.password-reset", "suffix": null, "key": "identity.password-reset" },
+    { "name": "inbound.interaction", "suffix": "agenda.task_done", "key": "inbound.interaction.agenda.task_done" },
+    { "name": "inbound.interaction", "suffix": ".agenda.task_done.", "key": "inbound.interaction.agenda.task_done" },
+    { "name": "inbound.interaction", "suffix": "", "error": true, "reason": "a keyed event with an empty suffix" },
+    { "name": "inbound.interaction", "suffix": "   ", "error": true, "reason": "a keyed event with a blank suffix" },
+    { "name": "inbound.interaction", "suffix": "agenda.*", "error": true, "reason": "wildcard in a published key" },
+    { "name": "inbound.interaction", "suffix": "agenda.#", "error": true, "reason": "wildcard in a published key" }
+  ]
+}

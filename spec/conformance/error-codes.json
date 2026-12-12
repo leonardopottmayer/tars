@@ -1,0 +1,18 @@
+{
+  "description": "Error code validation. Each case: a candidate code and whether it follows the Area.PascalCase format.",
+  "cases": [
+    { "code": "Accounts.NotFound", "valid": true },
+    { "code": "Auth.NotAuthenticated", "valid": true },
+    { "code": "Tars.InternalServerError", "valid": true },
+    { "code": "Finances.Statements.AlreadyClosed", "valid": true },
+    { "code": "Orders.Item2FaRequired", "valid": true },
+    { "code": "NotFound", "valid": false, "reason": "one segment, no area" },
+    { "code": "accounts.NotFound", "valid": false, "reason": "segment starts lowercase" },
+    { "code": "Accounts.not-found", "valid": false, "reason": "kebab-case segment" },
+    { "code": "ORDER_NOT_FOUND", "valid": false, "reason": "SCREAMING_SNAKE_CASE" },
+    { "code": "Accounts..NotFound", "valid": false, "reason": "empty segment" },
+    { "code": "Accounts.NotFound.", "valid": false, "reason": "trailing dot" },
+    { "code": "Accounts.Not Found", "valid": false, "reason": "space" },
+    { "code": "", "valid": false, "reason": "empty" }
+  ]
+}

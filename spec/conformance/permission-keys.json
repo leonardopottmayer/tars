@@ -1,0 +1,15 @@
+{
+  "description": "Permission key validation. Each case: a candidate key and whether every implementation must accept it in a permission declaration.",
+  "cases": [
+    { "key": "finances.cards.delete", "valid": true },
+    { "key": "finances.imports.run", "valid": true },
+    { "key": "agenda.task-lists.create", "valid": true },
+    { "key": "finances.cards", "valid": false, "reason": "two segments" },
+    { "key": "finances.cards.items.delete", "valid": false, "reason": "four segments" },
+    { "key": "finances..delete", "valid": false, "reason": "blank segment" },
+    { "key": "finances. .delete", "valid": false, "reason": "blank segment" },
+    { "key": "finances.cards.*", "valid": false, "reason": "wildcard in a declared key" },
+    { "key": "finances.ca*.delete", "valid": false, "reason": "wildcard in a declared key" },
+    { "key": "", "valid": false, "reason": "empty" }
+  ]
+}
