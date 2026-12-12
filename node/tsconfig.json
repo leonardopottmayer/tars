@@ -24,6 +24,9 @@
     },
     {
       "path": "packages/user-context"
+    },
+    {
+      "path": "packages/messaging"
     }
   ]
 }
