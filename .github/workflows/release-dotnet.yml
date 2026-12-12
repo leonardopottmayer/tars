@@ -14,11 +14,6 @@ on:
 permissions:
   contents: read
 
-# One release at a time across the whole repository: every language's release commits to main.
-concurrency:
-  group: release
-  cancel-in-progress: false
-
 # Actions are pinned to commit hashes: these jobs handle the release bot's key and publish packages.
 jobs:
   release:
@@ -26,6 +21,12 @@ jobs:
     # The bot's own release commit triggers this workflow again; there's nothing to release in it.
     if: github.event_name == 'push' && !startsWith(github.event.head_commit.message, 'chore(release):')
     runs-on: ubuntu-latest
+    # One release at a time across the whole repository: every language's release commits to main. On the job, not
+    # the workflow: GitHub keeps one pending run per group, and the runs a release commit triggers (skipped by the
+    # if above) would otherwise replace the other language's pending release.
+    concurrency:
+      group: release
+      cancel-in-progress: false
     outputs:
       version: ${{ steps.semantic-release.outputs.version }}
 

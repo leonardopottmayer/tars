@@ -67,4 +67,11 @@ jobs:
             sed 's/^/- /' <<< "$subjects"
           } > preview.md
 
-          gh pr comment "$PR" --body-file preview.md --edit-last --create-if-none
+          # Each language's preview keeps its own comment, found by its heading.
+          id=$(gh api "repos/{owner}/{repo}/issues/$PR/comments" --paginate \
+            --jq '[.[] | select(.body | startswith("### Release preview (Node)"))][0].id // empty')
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/{owner}/{repo}/issues/comments/$id" -F body=@preview.md > /dev/null
+          else
+            gh pr comment "$PR" --body-file preview.md
+          fi
