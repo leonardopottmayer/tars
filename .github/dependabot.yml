@@ -25,6 +25,14 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "StackExchange.Redis"
         update-types: ["version-update:semver-major"]
+      # Microsoft's framework packages follow the target framework (net10.0): their next major comes with
+      # the move to the next .NET, not as a package bump.
+      - dependency-name: "Microsoft.Extensions.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.AspNetCore.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.EntityFrameworkCore*"
+        update-types: ["version-update:semver-major"]
     schedule:
       interval: weekly
     commit-message:
