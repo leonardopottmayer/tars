@@ -46,6 +46,17 @@ public sealed class TarsJsonTests
     }
 
     [Fact]
+    public void Reads_a_duration_written_before_the_conventions()
+        => JsonSerializer.Deserialize<TimeSpan>("\"00:00:12.5\"", Options).Should().Be(TimeSpan.FromSeconds(12.5));
+
+    [Fact]
+    public void Rejects_a_duration_that_is_neither_format()
+    {
+        var read = () => JsonSerializer.Deserialize<TimeSpan>("\"soon\"", Options);
+        read.Should().Throw<JsonException>();
+    }
+
+    [Fact]
     public void Rejects_an_integer_string_that_is_not_one()
     {
         var read = () => JsonSerializer.Deserialize<long>("\"1.5\"", Options);
