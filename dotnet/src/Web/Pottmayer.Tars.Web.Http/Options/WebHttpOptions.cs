@@ -15,10 +15,25 @@ public sealed class WebHttpOptions
     /// the spec answers a success with the resource itself. Errors are always Problem Details.
     /// </summary>
     public bool UseEnvelope { get; set; } = false;
+    /// <summary>
+    /// How errors are written: <see cref="HttpErrorFormat.ProblemDetails"/> (RFC 9457, the default) or
+    /// <see cref="HttpErrorFormat.Envelope"/>, the Tars error envelope
+    /// <c>{ success, errorCode, errorMessage, fieldErrors, traceId }</c>.
+    /// </summary>
+    public HttpErrorFormat ErrorFormat { get; set; } = HttpErrorFormat.ProblemDetails;
     /// <summary>Gets whether envelopes and Problem Details include the request's trace ID.</summary>
     public bool IncludeTraceId { get; set; } = false;
 
     /// <summary>Determines whether the options are valid.</summary>
-    /// <returns><c>true</c> because all current values are valid.</returns>
-    public bool IsValid() => true;
+    public bool IsValid() => Enum.IsDefined(ErrorFormat);
+}
+
+/// <summary>How error responses are written.</summary>
+public enum HttpErrorFormat
+{
+    /// <summary>RFC 9457 Problem Details as <c>application/problem+json</c>. The spec's format.</summary>
+    ProblemDetails,
+
+    /// <summary>The Tars error envelope as <c>application/json</c>, for clients that still read it.</summary>
+    Envelope
 }

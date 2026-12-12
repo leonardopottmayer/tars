@@ -120,6 +120,7 @@ Core HTTP options use `Tars:Web:Http`; ASP.NET Core-specific options use
     "Web": {
       "Http": {
         "UseEnvelope": false,
+        "ErrorFormat": "ProblemDetails",
         "IncludeTraceId": false,
         "AspNetCore": {
           "ControllersDefaultMode": "WrapAll",
@@ -134,6 +135,7 @@ Core HTTP options use `Tars:Web:Http`; ASP.NET Core-specific options use
 | Key | Type | Default | Description |
 |---|---|---|---|
 | `UseEnvelope` | `bool` | `false` | wraps successful responses in the envelope; errors are always Problem Details |
+| `ErrorFormat` | `string` | `"ProblemDetails"` | `ProblemDetails` writes errors as RFC 9457 `application/problem+json`; `Envelope` writes the Tars error envelope (below) |
 | `IncludeTraceId` | `bool` | `false` | includes `traceId` in envelopes and Problem Details |
 | `AspNetCore:ControllersDefaultMode` | `string` | `"WrapAll"` | `WrapAll` wraps controllers by default; `WrapNone` requires `[EnableResponseWrapper]` |
 | `AspNetCore:MinimalApisEnabledByDefault` | `bool` | `false` | endpoints without explicit metadata can be wrapped by the endpoint filter |
@@ -234,6 +236,23 @@ app.MapGet("/problem", () =>
 ```
 
 Error responses are never wrapped, even with `UseEnvelope` on.
+
+With `"ErrorFormat": "Envelope"` the same error, same status, same code and message, is written as the
+Tars error envelope instead of Problem Details, for clients that still read it:
+
+```json
+{
+  "success": false,
+  "errorCode": "Admin.RoleNameRequired",
+  "errorMessage": "Name is required.",
+  "fieldErrors": [{ "code": "items.0.name", "message": "Name is required." }],
+  "traceId": null
+}
+```
+
+A field error's JSON Pointer (`#/items/0/name`) becomes the dotted `code`. The OpenAPI document and
+ASP.NET Core's own problem details service (`UseExceptionHandler`, `UseStatusCodePages`) still describe
+and write Problem Details; the spec's format is Problem Details, so prefer it for new clients.
 
 ### 6. Custom mapper
 
