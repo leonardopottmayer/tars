@@ -1,3 +1,43 @@
+## [0.11.0](https://github.com/leonardopottmayer/tars/compare/dotnet-v0.10.1...dotnet-v0.11.0) (2026-12-12)
+
+### ⚠ BREAKING CHANGES
+
+* **dotnet:** the default algorithm is ES256. An application configured
+with only Jwt:SigningKey must set Jwt:Algorithm to HS256 or configure an
+ES256 key in Jwt:Keys; otherwise startup fails. Validation now requires
+typ at+jwt, so tokens issued before the upgrade are rejected.
+* **dotnet:** RabbitMQ and Kafka now publish the Tars envelope instead
+of MassTransit's by default (set DefaultFormat to
+IntegrationEventContentTypes.MassTransit to keep it).
+MassTransitIntegrationEventBus takes an IntegrationEventFormats. The Kafka
+routing-key header is now tars-routing-key.
+* **dotnet:** HttpErrorResponse and HttpFieldError are replaced by
+HttpProblem and HttpProblemError, and IHttpErrorMapper returns HttpProblem.
+Success responses are no longer wrapped by default: WebHttpOptions.Enabled
+is now UseEnvelope (default false), and errors are never wrapped.
+Validation errors answer 400 and business errors 422. The codes
+permission.denied and feature.disabled become Tars.PermissionDenied and
+Tars.FeatureDisabled.
+* **dotnet:** every event registered in IIntegrationEventTypeRegistry
+(brokers and the outbox) must declare [IntegrationEventName] with a name
+that follows the spec (area.event-name, lowercase, words joined by '-').
+A missing or invalid name fails at startup.
+
+### Features
+
+* **dotnet:** add the inbox for effectively-once event processing per handler ([681d770](https://github.com/leonardopottmayer/tars/commit/681d7707f4c09a92311ea1028032d3bd8e9f9749))
+* **dotnet:** answer every error with RFC 9457 Problem Details and drop the default envelope ([9ae1076](https://github.com/leonardopottmayer/tars/commit/9ae1076e3d43135435e611a81a7b9c43e2fd6645))
+* **dotnet:** apply the spec's JSON conventions (decimal and long as strings, kebab-case enums) ([e593bd9](https://github.com/leonardopottmayer/tars/commit/e593bd94348e25485ead4e00219d1162b485965c))
+* **dotnet:** choose between Problem Details and the Tars error envelope ([7b0e52e](https://github.com/leonardopottmayer/tars/commit/7b0e52ea2d641d3c6bb46e2e4bf03fa1f1bbd801))
+* **dotnet:** configurable event wire formats (Tars envelope by default, CloudEvents, MassTransit) ([dc56c71](https://github.com/leonardopottmayer/tars/commit/dc56c7126168d507f8d987e3518dd13ce70ccad2))
+* **dotnet:** enforce the spec's event names and permission keys, with conformance tests ([500d0d9](https://github.com/leonardopottmayer/tars/commit/500d0d947e11ac74f3a308609e9aae7b8f83f490))
+* **dotnet:** sign access tokens with ES256 and publish JWKS and OIDC discovery ([c8ee764](https://github.com/leonardopottmayer/tars/commit/c8ee764b1bb67af9b367d78a8ba59df5162e7ead))
+
+### Bug Fixes
+
+* **dotnet:** read .NET TimeSpan strings written before the JSON conventions ([1e1dcb3](https://github.com/leonardopottmayer/tars/commit/1e1dcb38e9202c3e648f1d8ae931d6e0c7c818b7))
+* **dotnet:** wrap an empty success as 200, since a 204 cannot carry a body ([5911a18](https://github.com/leonardopottmayer/tars/commit/5911a18e4b93e61d8439030cb79aa80c2ebef512))
+
 ## [0.10.1](https://github.com/leonardopottmayer/tars/compare/v0.10.0...v0.10.1) (2026-12-06)
 
 ### Bug Fixes
