@@ -5,11 +5,13 @@
   "dependencies": {
     "@leonardopottmayer/tars-caching": "workspace:*",
     "@leonardopottmayer/tars-context": "workspace:*",
+    "@leonardopottmayer/tars-observability": "workspace:*",
     "next": "^16.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@types/node": "^24.19.5",
     "@types/react": "^19.3.3"
   },
   "scripts": {

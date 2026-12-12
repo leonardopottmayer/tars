@@ -6,6 +6,11 @@
     "@leonardopottmayer/tars-caching": "workspace:*",
     "@leonardopottmayer/tars-context": "workspace:*",
     "@leonardopottmayer/tars-di": "workspace:*",
-    "awilix": "^14.0.2"
+    "@leonardopottmayer/tars-observability": "workspace:*",
+    "awilix": "^14.0.2",
+    "pino": "^10.4.0"
+  },
+  "devDependencies": {
+    "@opentelemetry/instrumentation-pino": "^0.72.1"
   }
 }

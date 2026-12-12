@@ -15,7 +15,7 @@ updates:
         patterns: ["*"]
         update-types: ["minor", "patch"]
 
-  # NuGet doesn't tell dev dependencies apart, so every update is a fix(deps).
+  # NuGet doesn't tell dev dependencies apart, so every update is a fix(dotnet). The scope keeps it a .NET release only.
   - package-ecosystem: nuget
     directory: /dotnet
     target-branch: dev
@@ -36,22 +36,27 @@ updates:
     schedule:
       interval: weekly
     commit-message:
-      prefix: fix
-      include: scope
+      prefix: fix(dotnet)
     groups:
       nuget:
         patterns: ["*"]
         update-types: ["minor", "patch"]
 
+  # The node scope keeps these a Node release only.
   - package-ecosystem: npm
     directory: /node
     target-branch: dev
+    # TypeScript follows devkit (6.x) and @types/node the Node in node/.nvmrc (24): both move by decision, not by bump.
+    ignore:
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     schedule:
       interval: weekly
     commit-message:
-      prefix: fix
-      prefix-development: chore
-      include: scope
+      prefix: fix(node)
+      prefix-development: chore(node)
     groups:
       npm:
         patterns: ["*"]

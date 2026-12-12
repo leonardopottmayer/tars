@@ -6,3 +6,6 @@ next-env.d.ts
 !/packages/*
 # The root .gitignore drops Express/ (an old Visual Studio folder); here it is the Express example.
 !/examples/express/
+
+# Transpiled example apps the observability tests run.
+.observe/

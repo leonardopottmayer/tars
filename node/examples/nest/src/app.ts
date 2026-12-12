@@ -5,6 +5,10 @@ import { tarsContext } from '@leonardopottmayer/tars-context/node'
 import { toProviders } from '@leonardopottmayer/tars-di/nest'
 import { Controller, Get, Inject, type MiddlewareConsumer, Module, type NestModule } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
+import { correlationFields } from '@leonardopottmayer/tars-observability'
+import { pino } from 'pino'
+
+const log = pino({ mixin: correlationFields })
 
 @Controller()
 class HelloController {
@@ -14,6 +18,7 @@ class HelloController {
   async hello() {
     const correlationId = currentContext()?.correlationId
     const greeting = await this.cache.getOrSet('greeting', async () => `hello from ${correlationId}`)
+    log.info({ greeting }, 'said hello')
     return { correlationId, greeting }
   }
 }
