@@ -16,9 +16,39 @@ written for one framework only: the core is plain TypeScript, and each framework
 | `tars-config` | typed configuration from environment variables, validated at startup with Zod |
 | `tars-di` | registration descriptors (token, factory, dependencies, lifetime); adapters for Awilix and NestJS. Without a container, call a family's factories directly |
 | `tars-caching` | a cache contract with memory and Redis providers |
+| `tars-observability` | OpenTelemetry traces, metrics and logs over OTLP, with the correlation id on the request span and on every log line |
 
-Families after phase 0, in order: observability, HTTP, user context, messaging, data, security, multitenancy,
+Families after phase 0, in order: observability (done), HTTP, user context, messaging, data, security, multitenancy,
 feature flags, communication, AI ([roadmap](../ROADMAP.md)).
+
+## Observability
+
+`tars-observability` starts the official OpenTelemetry SDK and ties it to `tars-context`: a request without
+`traceparent` takes its trace id from the trace started here, its correlation id goes on the HTTP server span as
+`CorrelationId` (the name the .NET packages use), and `correlationFields` adds it to every log line.
+
+Configuration is the standard `OTEL_*` variables, which the .NET SDK reads too: `OTEL_SERVICE_NAME`,
+`OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_PROTOCOL`, `OTEL_TRACES_EXPORTER` / `OTEL_METRICS_EXPORTER` /
+`OTEL_LOGS_EXPORTER` (`none` turns a signal off), `OTEL_SDK_DISABLED`.
+
+It has to start before the app imports what it instruments. Three ways:
+
+- **No code**: `node --import @leonardopottmayer/tars-observability/register app.js`. It instruments what
+  `TARS__OBSERVABILITY__INSTRUMENTATIONS` lists (default `http,undici`): `http`, `undici`, `express`, `fastify`,
+  `nestjs`, `redis`, `pg`, `pino`. Install the package of each one you list besides `http` and `undici`
+  (`@opentelemetry/instrumentation-express`, `@fastify/otel`, `@opentelemetry/instrumentation-nestjs-core`,
+  `@opentelemetry/instrumentation-redis`, `@opentelemetry/instrumentation-pg`, `@opentelemetry/instrumentation-pino`).
+- **Your own file**, for other instrumentations or options: call `startObservability({ instrumentations: [...] })` in
+  it and load it with `node --import ./observability.js app.js`. Call `shutdown()` before exit to send what is buffered.
+- **Next.js**: call `startObservability()` from `register()` in `instrumentation.ts` (see `examples/next`). Next.js
+  creates its own spans; the correlation id goes on the route handler's span.
+
+Logs: pino is the default (Fastify's own logger, and usable in NestJS). `pino({ mixin: correlationFields })` adds the
+correlation id; the `pino` instrumentation adds `trace_id` and `span_id` and sends the logs over OTLP.
+
+The example apps' observability tests run each app in its own Node with the register and a fake OTLP collector (Vitest's
+module loader bypasses the instrumentation hooks), and check that the server span and the log line share the
+correlation id and the trace id.
 
 ## Decisions
 

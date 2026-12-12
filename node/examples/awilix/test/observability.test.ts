@@ -1,0 +1,15 @@
+import { it } from 'vitest'
+import { expectCorrelated, helloRequest, observe } from '../../../test-support/otlp.js'
+
+it('awilix: the server span and the log carry the correlation id and one trace id', async () => {
+  const result = await observe(
+    import.meta.dirname + '/..',
+    'http,pino',
+    `const { createApp } = await import('./.observe/app.mjs')
+     const server = createApp().listen(0, async () => {
+       ${helloRequest('server.address().port', 'req-obs')}
+       server.close()
+     })`,
+  )
+  expectCorrelated(result, 'req-obs')
+})

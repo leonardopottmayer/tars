@@ -1,3 +1,7 @@
 packages:
   - packages/*
   - examples/*
+
+# protobufjs (from the OpenTelemetry gRPC exporters) has an install script that only checks its own CLI: not needed.
+allowBuilds:
+  protobufjs: false
