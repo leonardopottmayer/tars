@@ -14,7 +14,7 @@ written for one framework only: the core is plain TypeScript, and each framework
 | `tars-core` | error codes (`Area.PascalCase`), error types and their status codes, Problem Details (RFC 9457), decimal strings |
 | `tars-context` | the request context on `AsyncLocalStorage`: correlation id (`X-Correlation-ID`) and trace id (`traceparent`); adapters for Express, Fastify, NestJS and Next.js |
 | `tars-config` | typed configuration from environment variables, validated at startup with Zod |
-| `tars-di` | registration descriptors (token, factory, lifetime) and a tiny container; adapters for Awilix and NestJS |
+| `tars-di` | registration descriptors (token, factory, dependencies, lifetime); adapters for Awilix and NestJS. Without a container, call a family's factories directly |
 | `tars-caching` | a cache contract with memory and Redis providers |
 
 Families after phase 0, in order: observability, HTTP, user context, messaging, data, security, multitenancy,
