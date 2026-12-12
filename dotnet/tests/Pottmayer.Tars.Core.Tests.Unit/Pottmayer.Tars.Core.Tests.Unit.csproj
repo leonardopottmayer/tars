@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- xUnit v3 test projects are executables, run by Microsoft.Testing.Platform (see global.json). -->
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>Pottmayer.Tars.Core.Tests.Unit</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AwesomeAssertions" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Core\Pottmayer.Tars.Core.Primitives\Pottmayer.Tars.Core.Primitives.csproj" />
+    <ProjectReference Include="..\..\src\Core\Pottmayer.Tars.Core.Mediator.Abstractions\Pottmayer.Tars.Core.Mediator.Abstractions.csproj" />
+    <ProjectReference Include="..\..\src\Core\Pottmayer.Tars.Core.Mediator\Pottmayer.Tars.Core.Mediator.csproj" />
+    <ProjectReference Include="..\..\src\Core\Pottmayer.Tars.Core.Cqrs\Pottmayer.Tars.Core.Cqrs.csproj" />
+    <ProjectReference Include="..\..\src\Core\Pottmayer.Tars.Core.Localization.Abstractions\Pottmayer.Tars.Core.Localization.Abstractions.csproj" />
+    <ProjectReference Include="..\..\src\Core\Pottmayer.Tars.Core.Localization\Pottmayer.Tars.Core.Localization.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\..\spec\conformance\*.json" LinkBase="Conformance" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

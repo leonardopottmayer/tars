@@ -1,0 +1,82 @@
+{
+  "description": "Event serialization. Each case: the event as Tars knows it ('event'), and the exact JSON every implementation must write for each format. Readers must turn each expected JSON back into the same 'event'. Members with no value are omitted. Member order does not matter, and times compare by instant (18:31:05.250Z and 18:31:05.25Z are the same).",
+  "cases": [
+    {
+      "title": "broadcast event with correlation",
+      "event": {
+        "id": "0193b2a4-7c1e-7a3f-9d2e-5f6a7b8c9d0e",
+        "name": "orders.order-placed",
+        "version": 1,
+        "occurredAt": "2026-12-11T18:30:00Z",
+        "source": "pandora/orders",
+        "correlationId": "4bf92f3577b34da6a3ce929d0e0e4736",
+        "tenantKey": null,
+        "routingKey": "orders.order-placed",
+        "headers": {},
+        "data": { "orderId": "6f1c2d3e-4b5a-7c6d-8e9f-0a1b2c3d4e5f", "total": "149.90" }
+      },
+      "cloudevents": {
+        "specversion": "1.0",
+        "id": "0193b2a4-7c1e-7a3f-9d2e-5f6a7b8c9d0e",
+        "type": "orders.order-placed",
+        "source": "pandora/orders",
+        "time": "2026-12-11T18:30:00Z",
+        "datacontenttype": "application/json",
+        "eventversion": 1,
+        "correlationid": "4bf92f3577b34da6a3ce929d0e0e4736",
+        "routingkey": "orders.order-placed",
+        "data": { "orderId": "6f1c2d3e-4b5a-7c6d-8e9f-0a1b2c3d4e5f", "total": "149.90" }
+      },
+      "tars": {
+        "id": "0193b2a4-7c1e-7a3f-9d2e-5f6a7b8c9d0e",
+        "name": "orders.order-placed",
+        "version": 1,
+        "occurredAt": "2026-12-11T18:30:00Z",
+        "source": "pandora/orders",
+        "correlationId": "4bf92f3577b34da6a3ce929d0e0e4736",
+        "routingKey": "orders.order-placed",
+        "headers": {},
+        "data": { "orderId": "6f1c2d3e-4b5a-7c6d-8e9f-0a1b2c3d4e5f", "total": "149.90" }
+      }
+    },
+    {
+      "title": "keyed multitenant event, version 2, no correlation",
+      "event": {
+        "id": "0193b2a5-0000-7000-8000-000000000001",
+        "name": "inbound.interaction",
+        "version": 2,
+        "occurredAt": "2026-12-11T18:31:05.250Z",
+        "source": "pandora/channels",
+        "correlationId": null,
+        "tenantKey": "acme",
+        "routingKey": "inbound.interaction.agenda.task_done",
+        "headers": { "channel": "telegram" },
+        "data": { "chatId": "123456789", "text": "done" }
+      },
+      "cloudevents": {
+        "specversion": "1.0",
+        "id": "0193b2a5-0000-7000-8000-000000000001",
+        "type": "inbound.interaction",
+        "source": "pandora/channels",
+        "time": "2026-12-11T18:31:05.250Z",
+        "datacontenttype": "application/json",
+        "eventversion": 2,
+        "tenantkey": "acme",
+        "routingkey": "inbound.interaction.agenda.task_done",
+        "channel": "telegram",
+        "data": { "chatId": "123456789", "text": "done" }
+      },
+      "tars": {
+        "id": "0193b2a5-0000-7000-8000-000000000001",
+        "name": "inbound.interaction",
+        "version": 2,
+        "occurredAt": "2026-12-11T18:31:05.250Z",
+        "source": "pandora/channels",
+        "tenantKey": "acme",
+        "routingKey": "inbound.interaction.agenda.task_done",
+        "headers": { "channel": "telegram" },
+        "data": { "chatId": "123456789", "text": "done" }
+      }
+    }
+  ]
+}
