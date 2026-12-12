@@ -15,6 +15,9 @@
     },
     {
       "path": "packages/caching"
+    },
+    {
+      "path": "packages/observability"
     }
   ]
 }
