@@ -8,6 +8,7 @@
     "@leonardopottmayer/tars-core": "workspace:*",
     "@leonardopottmayer/tars-http": "workspace:*",
     "@leonardopottmayer/tars-observability": "workspace:*",
+    "@leonardopottmayer/tars-user-context": "workspace:*",
     "fastify": "^5.12.9"
   },
   "devDependencies": {

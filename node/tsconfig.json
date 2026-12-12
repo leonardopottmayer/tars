@@ -21,6 +21,9 @@
     },
     {
       "path": "packages/http"
+    },
+    {
+      "path": "packages/user-context"
     }
   ]
 }

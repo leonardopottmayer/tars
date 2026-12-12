@@ -4,6 +4,8 @@ import { tarsContext } from '@leonardopottmayer/tars-context/fastify'
 import { correlationFields } from '@leonardopottmayer/tars-observability'
 import { notFound } from '@leonardopottmayer/tars-core'
 import { tarsHttp } from '@leonardopottmayer/tars-http/fastify'
+import { bearer, requireUser } from '@leonardopottmayer/tars-user-context'
+import { tarsUser } from '@leonardopottmayer/tars-user-context/fastify'
 import Fastify from 'fastify'
 
 export async function createApp() {
@@ -12,6 +14,11 @@ export async function createApp() {
   const app = Fastify({ logger: { mixin: correlationFields } })
   await app.register(tarsContext)
   await app.register(tarsHttp)
+  await app.register(tarsUser, { authenticate: bearer({ issuer: process.env.AUTH_ISSUER ?? 'http://localhost:4000', audience: 'orders-api' }) })
+  app.get('/me', async () => {
+    const { id, clientId } = requireUser()
+    return { id, clientId }
+  })
   app.get('/hello', async (req) => {
     const correlationId = currentContext()?.correlationId
     const greeting = await cache.getOrSet('greeting', async () => `hello from ${correlationId}`)

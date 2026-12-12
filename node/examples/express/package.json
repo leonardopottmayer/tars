@@ -8,6 +8,7 @@
     "@leonardopottmayer/tars-core": "workspace:*",
     "@leonardopottmayer/tars-http": "workspace:*",
     "@leonardopottmayer/tars-observability": "workspace:*",
+    "@leonardopottmayer/tars-user-context": "workspace:*",
     "express": "^5.3.0",
     "pino": "^10.4.0"
   },

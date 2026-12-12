@@ -8,6 +8,8 @@ import { TarsExceptionFilter } from '@leonardopottmayer/tars-http/nest'
 import { Controller, Get, Inject, type MiddlewareConsumer, Module, type NestModule, Param } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
 import { correlationFields } from '@leonardopottmayer/tars-observability'
+import { bearer, requireUser } from '@leonardopottmayer/tars-user-context'
+import { tarsUser } from '@leonardopottmayer/tars-user-context/node'
 import { pino } from 'pino'
 
 const log = pino({ mixin: correlationFields })
@@ -24,6 +26,12 @@ class HelloController {
     return { correlationId, greeting }
   }
 
+  @Get('me')
+  me() {
+    const { id, clientId } = requireUser()
+    return { id, clientId }
+  }
+
   @Get('orders/:id')
   order(@Param('id') id: string) {
     throw notFound('Orders.NotFound', `Order ${id} not found.`)
@@ -33,7 +41,7 @@ class HelloController {
 @Module({ controllers: [HelloController], providers: toProviders(memoryCacheDescriptors()) })
 class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
-    consumer.apply(tarsContext()).forRoutes(HelloController)
+    consumer.apply(tarsContext(), tarsUser(bearer({ issuer: process.env.AUTH_ISSUER ?? 'http://localhost:4000', audience: 'orders-api' }))).forRoutes(HelloController)
   }
 }
 
