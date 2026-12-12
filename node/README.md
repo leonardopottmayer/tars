@@ -53,3 +53,20 @@ Run from `node/`:
 | build every package | `pnpm build` |
 | test every package and example | `pnpm test` |
 | lint (type check) | `pnpm lint` |
+
+## Release
+
+`release-node.yml` runs on every push to `main`: semantic-release (`node/.releaserc.json`) reads the commits since the
+last `node-v*` tag, writes one version into every `packages/*/package.json` and `node/CHANGELOG.md`, tags `node-vX.Y.Z`,
+and the packages go to GitHub Packages with the repository's `LICENSE`. Commits scoped `dotnet` or `dotnet/...` release
+nothing here, and `node` or `node/...` nothing for .NET; unscoped and `spec` commits release both. While in 0.x a
+breaking change releases a minor.
+
+Before the first release a `node-v0.0.0` tag must exist on `main`, otherwise semantic-release starts at 1.0.0.
+
+To install, point the scope at GitHub Packages (`.npmrc`):
+
+```
+@leonardopottmayer:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+```

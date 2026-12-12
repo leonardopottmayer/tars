@@ -6,7 +6,7 @@
       "@semantic-release/commit-analyzer",
       {
         "preset": "conventionalcommits",
-        "releaseRules": [{ "breaking": true, "release": "minor" }]
+        "releaseRules": [{"scope": "{node,node/**}", "release": false}, {"breaking": true, "scope": "!{node,node/**}", "release": "minor"}, {"breaking": true, "scope": null, "release": "minor"}]
       }
     ],
     ["@semantic-release/release-notes-generator", { "preset": "conventionalcommits" }],

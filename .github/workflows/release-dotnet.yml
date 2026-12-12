@@ -41,6 +41,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # The tip of main, not the pushed commit: the other language's release may have committed after the push.
+          ref: main
           fetch-depth: 0
           token: ${{ steps.app-token.outputs.token }}
 
