@@ -17,7 +17,7 @@ export async function expectHello(call: (headers: Record<string, string>) => Pro
 export const httpCall = (port: number) => (headers: Record<string, string>) => fetch(`http://localhost:${port}/hello`, { headers })
 
 /** GETs `path` on a server listening on `port`. */
-export const httpGet = (port: number) => (path: string) => fetch(`http://localhost:${port}${path}`)
+export const httpGet = (port: number) => (path: string, headers?: Record<string, string>) => fetch(`http://localhost:${port}${path}`, { headers })
 
 /**
  * What every example answers for errors (tars-http): an order that doesn't exist is a 404 Problem Details with the
@@ -39,4 +39,21 @@ export async function expectProblems(get: (path: string) => Promise<Response>, {
   const route = await get('/nowhere')
   expect(route.status).toBe(404)
   expect(await route.json()).toMatchObject({ code: 'Tars.NotFound', instance: '/nowhere' })
+}
+
+/**
+ * What every example answers on GET /me (tars-user-context): the user of a valid token, a 401 Problem Details without
+ * one (`requireUser`), and a 401 with `WWW-Authenticate` for a refused token.
+ */
+export async function expectUser(get: (path: string, headers?: Record<string, string>) => Promise<Response>, sign: () => Promise<string>) {
+  const ok = await get('/me', { authorization: `Bearer ${await sign()}` })
+  expect(await ok.json()).toEqual({ id: 'user-1', clientId: 'orders-web' })
+
+  const anonymous = await get('/me')
+  expect(anonymous.status).toBe(401)
+  expect(await anonymous.json()).toMatchObject({ code: 'Tars.Unauthorized', instance: '/me' })
+
+  const refused = await get('/me', { authorization: 'Bearer not-a-token' })
+  expect(refused.status).toBe(401)
+  expect(refused.headers.get('www-authenticate')).toBe('Bearer error="invalid_token"')
 }
