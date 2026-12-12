@@ -17,9 +17,10 @@ written for one framework only: the core is plain TypeScript, and each framework
 | `tars-di` | registration descriptors (token, factory, dependencies, lifetime); adapters for Awilix and NestJS. Without a container, call a family's factories directly |
 | `tars-caching` | a cache contract with memory and Redis providers |
 | `tars-http` | errors as Problem Details (RFC 9457), validation with any Standard Schema library, the JSON conventions, pagination headers and the optional envelope; adapters for Express, Fastify, NestJS and Next.js |
+| `tars-user-context` | the current user from a verified access token (RFC 9068, keys from OpenID Connect Discovery), on AsyncLocalStorage; adapters for Node HTTP (Express, NestJS), Fastify and Next.js |
 | `tars-observability` | OpenTelemetry traces, metrics and logs over OTLP, with the correlation id on the request span and on every log line |
 
-Families after phase 0, in order: observability (done), HTTP (done), user context, messaging, data, security, multitenancy,
+Families after phase 0, in order: observability (done), HTTP (done), user context (done), messaging, data, security, multitenancy,
 feature flags, communication, AI ([roadmap](../ROADMAP.md)).
 
 ## Observability
@@ -76,6 +77,27 @@ reveals nothing; an error a library raises with a 4xx `status` (a malformed body
   `details` replaces the default English `detail` per error type.
 - **Pagination**: `paginationHeaders({ page, pageSize, totalCount })` gives the four `X-Pagination-*` headers.
 - Next.js answers a route that doesn't exist with its own HTML page, not Problem Details.
+
+## User context
+
+```ts
+const authenticate = bearer({ issuer: 'https://auth.example.com', audience: 'orders-api' })
+app.use(tarsUser(authenticate)) // Express; Fastify: app.register(tarsUser, { authenticate }); Next: withTarsUser(handler, authenticate)
+
+const user = requireUser() // or currentUser(), undefined when anonymous
+user.id; user.clientId; user.tenantKey; user.scopes; user.claims
+```
+
+- `bearer` verifies as spec/tokens.md says: keys found through `{issuer}/.well-known/openid-configuration` and the
+  JWKS (cached; an unknown `kid` refetches it, at most every 30 s), `typ: at+jwt`, `iss`, `aud`, `nbf`, `exp` with 60 s
+  of skew, and `sub`, `client_id`, `jti`, `iat`, `exp` required. `ES256` by default; `algorithms` changes the list;
+  `none` is always refused. `secret` switches to HS256 without discovery, for a single service that issues its own
+  tokens.
+- No token: the request is anonymous, and `requireUser()` answers a 401 `Tars.Unauthorized`. A refused token: a 401
+  with `WWW-Authenticate: Bearer error="invalid_token"`. An issuer that can't be reached: a 500.
+- Another library verified the token (`@fastify/jwt`, Passport)? Write an `Authenticator` that returns
+  `userFromClaims(claims)`.
+- Issuing tokens (login, key rotation) is the security family.
 
 ## Decisions
 

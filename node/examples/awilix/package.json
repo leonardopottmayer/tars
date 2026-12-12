@@ -9,6 +9,7 @@
     "@leonardopottmayer/tars-di": "workspace:*",
     "@leonardopottmayer/tars-http": "workspace:*",
     "@leonardopottmayer/tars-observability": "workspace:*",
+    "@leonardopottmayer/tars-user-context": "workspace:*",
     "awilix": "^14.0.2",
     "pino": "^10.4.0"
   },
