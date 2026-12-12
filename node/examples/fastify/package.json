@@ -1,0 +1,10 @@
+{
+  "name": "tars-example-fastify",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@leonardopottmayer/tars-caching": "workspace:*",
+    "@leonardopottmayer/tars-context": "workspace:*",
+    "fastify": "^5.12.9"
+  }
+}

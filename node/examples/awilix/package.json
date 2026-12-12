@@ -1,0 +1,11 @@
+{
+  "name": "tars-example-awilix",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@leonardopottmayer/tars-caching": "workspace:*",
+    "@leonardopottmayer/tars-context": "workspace:*",
+    "@leonardopottmayer/tars-di": "workspace:*",
+    "awilix": "^14.0.2"
+  }
+}

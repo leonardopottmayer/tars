@@ -50,6 +50,14 @@ jobs:
       - name: Build
         run: pnpm build
 
+      # Packages and examples, which aren't part of the build.
+      - name: Type check
+        run: pnpm lint
+
+      # Next.js bundles the packages its own way; the example's build proves they load there.
+      - name: Build the Next.js example
+        run: pnpm --filter tars-example-next build
+
       - name: Test
         run: pnpm test
         env:

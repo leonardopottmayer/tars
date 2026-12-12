@@ -8,7 +8,7 @@
   },
   "scripts": {
     "build": "tsc -b",
-    "lint": "tsc -b",
+    "lint": "tsc -b && pnpm -r --filter \"./examples/*\" exec tsc --noEmit -p .",
     "test": "vitest run",
     "test:watch": "vitest"
   },

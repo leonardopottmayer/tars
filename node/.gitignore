@@ -4,3 +4,5 @@ dist/
 next-env.d.ts
 # The root .gitignore drops **/packages/* (the old NuGet folder); here it holds the packages.
 !/packages/*
+# The root .gitignore drops Express/ (an old Visual Studio folder); here it is the Express example.
+!/examples/express/
