@@ -12,4 +12,4 @@ it('express: the server span and the log carry the correlation id and one trace 
      })`,
   )
   expectCorrelated(result, 'req-obs')
-})
+}, 30_000) // a new Node per test: slow on a cold start

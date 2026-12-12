@@ -5,7 +5,9 @@
   "dependencies": {
     "@leonardopottmayer/tars-caching": "workspace:*",
     "@leonardopottmayer/tars-context": "workspace:*",
+    "@leonardopottmayer/tars-core": "workspace:*",
     "@leonardopottmayer/tars-di": "workspace:*",
+    "@leonardopottmayer/tars-http": "workspace:*",
     "@leonardopottmayer/tars-observability": "workspace:*",
     "awilix": "^14.0.2",
     "pino": "^10.4.0"

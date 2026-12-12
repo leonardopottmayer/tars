@@ -3,7 +3,9 @@ import { CACHE, memoryCacheDescriptors, type Cache } from '@leonardopottmayer/ta
 import { currentContext } from '@leonardopottmayer/tars-context'
 import { tarsContext } from '@leonardopottmayer/tars-context/node'
 import { toProviders } from '@leonardopottmayer/tars-di/nest'
-import { Controller, Get, Inject, type MiddlewareConsumer, Module, type NestModule } from '@nestjs/common'
+import { notFound } from '@leonardopottmayer/tars-core'
+import { TarsExceptionFilter } from '@leonardopottmayer/tars-http/nest'
+import { Controller, Get, Inject, type MiddlewareConsumer, Module, type NestModule, Param } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
 import { correlationFields } from '@leonardopottmayer/tars-observability'
 import { pino } from 'pino'
@@ -21,6 +23,11 @@ class HelloController {
     log.info({ greeting }, 'said hello')
     return { correlationId, greeting }
   }
+
+  @Get('orders/:id')
+  order(@Param('id') id: string) {
+    throw notFound('Orders.NotFound', `Order ${id} not found.`)
+  }
 }
 
 @Module({ controllers: [HelloController], providers: toProviders(memoryCacheDescriptors()) })
@@ -30,4 +37,8 @@ class AppModule implements NestModule {
   }
 }
 
-export const createApp = () => NestFactory.create(AppModule, { logger: false })
+export async function createApp() {
+  const app = await NestFactory.create(AppModule, { logger: false })
+  app.useGlobalFilters(new TarsExceptionFilter())
+  return app
+}

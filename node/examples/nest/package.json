@@ -5,7 +5,9 @@
   "dependencies": {
     "@leonardopottmayer/tars-caching": "workspace:*",
     "@leonardopottmayer/tars-context": "workspace:*",
+    "@leonardopottmayer/tars-core": "workspace:*",
     "@leonardopottmayer/tars-di": "workspace:*",
+    "@leonardopottmayer/tars-http": "workspace:*",
     "@leonardopottmayer/tars-observability": "workspace:*",
     "@nestjs/common": "^12.6.3",
     "@nestjs/core": "^12.6.3",

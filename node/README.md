@@ -16,9 +16,10 @@ written for one framework only: the core is plain TypeScript, and each framework
 | `tars-config` | typed configuration from environment variables, validated at startup with Zod |
 | `tars-di` | registration descriptors (token, factory, dependencies, lifetime); adapters for Awilix and NestJS. Without a container, call a family's factories directly |
 | `tars-caching` | a cache contract with memory and Redis providers |
+| `tars-http` | errors as Problem Details (RFC 9457), validation with any Standard Schema library, the JSON conventions, pagination headers and the optional envelope; adapters for Express, Fastify, NestJS and Next.js |
 | `tars-observability` | OpenTelemetry traces, metrics and logs over OTLP, with the correlation id on the request span and on every log line |
 
-Families after phase 0, in order: observability (done), HTTP, user context, messaging, data, security, multitenancy,
+Families after phase 0, in order: observability (done), HTTP (done), user context, messaging, data, security, multitenancy,
 feature flags, communication, AI ([roadmap](../ROADMAP.md)).
 
 ## Observability
@@ -49,6 +50,32 @@ correlation id; the `pino` instrumentation adds `trace_id` and `span_id` and sen
 The example apps' observability tests run each app in its own Node with the register and a fake OTLP collector (Vitest's
 module loader bypasses the instrumentation hooks), and check that the server span and the log line share the
 correlation id and the trace id.
+
+## HTTP
+
+Errors are thrown, not returned: `throw notFound('Orders.NotFound', 'Order not found.')` (from `tars-core`; also
+`conflict`, `businessError`, `unauthorized`, `forbidden`, `validationError`, or `new TarsError(type, { code, detail, errors })`).
+The type decides the status (spec/http-responses.md). Anything else thrown is a 500 `Tars.InternalServerError` that
+reveals nothing; an error a library raises with a 4xx `status` (a malformed body) gets the code of that status.
+
+| Framework | Errors | Envelope (optional) | JSON conventions |
+|---|---|---|---|
+| Express (`/express`) | `app.use(tarsNotFound())` then `app.use(tarsErrors())`, after the routes | `tarsEnvelope()` on the app or a router | `useTarsJson(app)` |
+| Fastify (`/fastify`) | `await app.register(tarsHttp)`; schema validation errors keep a pointer per field | `register(tarsEnvelope)` in the scope to wrap | included in `tarsHttp` |
+| NestJS (`/nest`) | `app.useGlobalFilters(new TarsExceptionFilter())` | `new TarsEnvelopeInterceptor()`, global or `@UseInterceptors` | `useTarsJson(app)` |
+| Next.js (`/fetch`) | `withTarsHttp(handler)` per route handler, inside `withTarsContext` | `withTarsHttp(handler, { envelope: true })` | answer with `json(body)` |
+| none | `problemForError(error, path)` gives the body | `envelope(data)` | `stringify(value)` |
+
+- **Validation**: `await parse(schema, body)` takes any Standard Schema validator (Zod 4, Valibot, ArkType) and throws a
+  400 whose `errors` point at each field: `#/items/0/sku`.
+- **JSON**: a `bigint` is written as a string; decimals stay strings (`DecimalString`, validate with `DECIMAL_PATTERN`);
+  dates already serialize as RFC 3339 UTC.
+- **Envelope**: `{ success: true, data, traceId? }`, as in .NET; a 204 becomes a 200 with `data: null`; errors are never
+  wrapped.
+- **Options**: `includeTraceId` puts the request's trace id in error bodies and envelopes (off by default, as in .NET);
+  `details` replaces the default English `detail` per error type.
+- **Pagination**: `paginationHeaders({ page, pageSize, totalCount })` gives the four `X-Pagination-*` headers.
+- Next.js answers a route that doesn't exist with its own HTML page, not Problem Details.
 
 ## Decisions
 

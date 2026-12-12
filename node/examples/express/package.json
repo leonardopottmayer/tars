@@ -5,6 +5,8 @@
   "dependencies": {
     "@leonardopottmayer/tars-caching": "workspace:*",
     "@leonardopottmayer/tars-context": "workspace:*",
+    "@leonardopottmayer/tars-core": "workspace:*",
+    "@leonardopottmayer/tars-http": "workspace:*",
     "@leonardopottmayer/tars-observability": "workspace:*",
     "express": "^5.3.0",
     "pino": "^10.4.0"
