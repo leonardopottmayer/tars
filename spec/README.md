@@ -22,7 +22,7 @@ Everything else (DI, mediator, repositories, options) is **not** spec: each impl
 | [Permissions](permissions.md) | permission keys, grant patterns, how grants combine |
 | [Headers](headers.md) | correlation, tracing, tenant, credentials, idempotency, rate limits |
 
-Every contract is `v1, draft` until both implementations pass its conformance vectors.
+Every contract is `v1, draft` until both implementations pass its conformance vectors. Final: JSON and HTTP responses (`dotnet-v0.11.0`, `node-v0.3.0`).
 
 ## Decisions
 

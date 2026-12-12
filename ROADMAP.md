@@ -7,7 +7,7 @@ Where the Tars ecosystem is going, in order. The [spec](spec/README.md) fixes wh
 | # | Stage | Status |
 |---|---|---|
 | 1 | Repository reorganized: .NET in `dotnet/`, releases per language (`dotnet-v*`), breaking changes release a minor while in `0.x` | done |
-| 2 | Spec v1: JSON, HTTP responses, events, tokens, permissions, headers, with conformance vectors | written; each contract stays `draft` until .NET and Node both pass its conformance vectors |
+| 2 | Spec v1: JSON, HTTP responses, events, tokens, permissions, headers, with conformance vectors | written; each contract stays `draft` until .NET and Node both pass its conformance vectors; JSON and HTTP responses are final |
 | 3 | .NET adopts the spec (see below) | done (`dotnet-v0.11.0`, adopted by pandora 1.17.0) |
 | 4 | Node phase 0: monorepo, core, context (AsyncLocalStorage), config, DI descriptors, and the first family (caching), each piece working in Express, Fastify, NestJS and Next.js, with and without a container (Awilix) | next |
 | 5 | Node families, in order: observability, HTTP, user context, messaging, data, security, multitenancy, feature flags, communication, AI | |
