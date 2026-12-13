@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-messaging-kafka",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Kafka transport for tars-messaging, on the Confluent client (librdkafka): a topic per event, a consumer group per service, the content-type header, and a dead-letter topic. Broadcast events only, as the spec says for Kafka.",
   "type": "module",
   "exports": {

@@ -1,3 +1,11 @@
+## [0.5.0](https://github.com/leonardopottmayer/tars/compare/node-v0.4.0...node-v0.5.0) (2026-12-13)
+
+### Features
+
+* **node/messaging-kafka:** the Kafka transport ([c287023](https://github.com/leonardopottmayer/tars/commit/c287023b0bf2c058c2a392b50b2135e9894dfeb7))
+* **node/messaging-rabbitmq:** the RabbitMQ transport ([42453db](https://github.com/leonardopottmayer/tars/commit/42453db8bb8e41a6682621cdc6ff02cbf88166cb))
+* **node/messaging:** integration events, wire formats and the bus ([51fc1f9](https://github.com/leonardopottmayer/tars/commit/51fc1f952a17a079c0efb43b2bbe8e2116604da3))
+
 ## [0.4.0](https://github.com/leonardopottmayer/tars/compare/node-v0.3.0...node-v0.4.0) (2026-12-12)
 
 ### Features
