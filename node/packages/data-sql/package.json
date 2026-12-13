@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-data-sql",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Tars data for SQL databases: the outbox and inbox in tables shared with Tars for .NET, dialects for PostgreSQL, MySQL, SQL Server, SQLite and Oracle, and connectors for pg, Postgres.js, mysql2, mssql, oracledb, node:sqlite, better-sqlite3, Prisma, Drizzle, Kysely, TypeORM, Knex (Objection), MikroORM and Sequelize.",
   "type": "module",
   "exports": {

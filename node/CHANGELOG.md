@@ -1,3 +1,13 @@
+## [0.6.0](https://github.com/leonardopottmayer/tars/compare/node-v0.5.0...node-v0.6.0) (2026-12-13)
+
+### Features
+
+* **dotnet/messaging:** the outbox relay on five databases ([a247e3b](https://github.com/leonardopottmayer/tars/commit/a247e3b99daa1dbcbf7c8b78de5063f5ce38d99d))
+* **node/data-mongodb:** the unit of work and the outbox and inbox on MongoDB ([7230e47](https://github.com/leonardopottmayer/tars/commit/7230e47be0a25cb701dca7784ea53005ca48ae88))
+* **node/data-sql:** connectors for the Node drivers and ORMs ([9b00fae](https://github.com/leonardopottmayer/tars/commit/9b00fae5ac07c75713f8395ff867312a23187cfc))
+* **node/data-sql:** the outbox and inbox in SQL, for five databases ([486530c](https://github.com/leonardopottmayer/tars/commit/486530c576f662bd5b2b76e29bdaddd5e0b55342))
+* **node/data:** the unit of work, the outbox and the inbox as ports ([021dac8](https://github.com/leonardopottmayer/tars/commit/021dac827789e796def6ebfd47489a7065ec279e))
+
 ## [0.5.0](https://github.com/leonardopottmayer/tars/compare/node-v0.4.0...node-v0.5.0) (2026-12-13)
 
 ### Features
