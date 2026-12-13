@@ -390,6 +390,12 @@ importers:
 
   packages/core: {}
 
+  packages/data:
+    dependencies:
+      '@leonardopottmayer/tars-messaging':
+        specifier: workspace:*
+        version: link:../messaging
+
   packages/di:
     devDependencies:
       '@nestjs/common':

@@ -33,6 +33,9 @@
     },
     {
       "path": "packages/messaging-kafka"
+    },
+    {
+      "path": "packages/data"
     }
   ]
 }
