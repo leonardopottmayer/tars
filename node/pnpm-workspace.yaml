@@ -7,3 +7,10 @@ allowBuilds:
   protobufjs: false
   # librdkafka for tars-messaging-kafka: the install script fetches Confluent's prebuilt binary.
   '@confluentinc/kafka-javascript': true
+  # oracledb's install script only checks the Thick mode binaries; tars-data-sql uses Thin mode, pure JavaScript.
+  oracledb: false
+  # Prisma (tars-data-sql's tests) generates its client with driver adapters: it needs no engine download.
+  '@prisma/engines': false
+  prisma: false
+  # esbuild (from Vitest) ships its binary as an optional dependency; the install script only checks it.
+  esbuild: false
