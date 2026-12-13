@@ -21,9 +21,12 @@ written for one framework only: the core is plain TypeScript, and each framework
 | `tars-messaging` | integration events (names, versions, routing keys from the spec), the Tars envelope and CloudEvents formats, retries and dead letters, and an in-process transport |
 | `tars-messaging-rabbitmq` | the RabbitMQ transport (rabbitmq-client), with the topology of the .NET packages |
 | `tars-messaging-kafka` | the Kafka transport (Confluent's client, librdkafka), broadcast events only |
+| `tars-data` | the unit of work on AsyncLocalStorage for any database or ORM, the transactional outbox and its relay, and the inbox, as ports |
+| `tars-data-sql` | the outbox and inbox in SQL tables shared with .NET; dialects for PostgreSQL, MySQL, SQL Server, SQLite and Oracle; connectors for pg, Postgres.js, mysql2, mssql, oracledb, node:sqlite, better-sqlite3, Prisma, Drizzle, Kysely, TypeORM, Knex (and Objection), MikroORM and Sequelize |
+| `tars-data-mongodb` | the unit of work on MongoDB sessions and the outbox and inbox in collections; Mongoose models join it |
 | `tars-observability` | OpenTelemetry traces, metrics and logs over OTLP, with the correlation id on the request span and on every log line |
 
-Families after phase 0, in order: observability (done), HTTP (done), user context (done), messaging (done), data, security, multitenancy,
+Families after phase 0, in order: observability (done), HTTP (done), user context (done), messaging (done), data (done), security, multitenancy,
 feature flags, communication, AI ([roadmap](../ROADMAP.md)).
 
 ## Observability
@@ -128,9 +131,61 @@ await bus.publish(Interaction, { text: 'done' }, { key: 'agenda.task_done' })
   Keyed events are refused at startup and at publish (spec/events.md). The client is native: pnpm needs
   `allowBuilds: '@confluentinc/kafka-javascript': true`.
 - `memoryTransport()` delivers inside the process: tests, and modules of one process.
-- Not yet: the outbox and the inbox (they write in the application's transaction: the data family), the MassTransit
-  envelope (only to talk to MassTransit services), and OpenTelemetry spans for the brokers (OpenTelemetry's own
+- The outbox and the inbox are in the data family (below). Not yet: the MassTransit envelope (only to talk to MassTransit services), and OpenTelemetry spans for the brokers (OpenTelemetry's own
   instrumentations cover amqplib and kafkajs, not these two clients; community ones exist for the Kafka client).
+
+## Data
+
+The domain and the use cases depend on ports; databases and ORMs are adapters. Tars gives the unit of work, the
+outbox and the inbox; repositories stay the application's own ports, written with its ORM.
+
+```ts
+// adapters: one connector per database (subpath of tars-data-sql, or tars-data-mongodb)
+const database = prismaDatabase(prisma, postgres) // or pgDatabase(pool), knexDatabase(knex, mysql), mongoDatabase(client, db)...
+const bus = createBus({
+  transport: outboxTransport({ transport: rabbitMqTransport({ connection, queue: 'orders' }), outbox: sqlOutbox(database), unitOfWork: database.unitOfWork }),
+  source: 'shop/orders',
+})
+outboxRelay({ outbox: sqlOutbox(database), transport: rabbitMqTransport({ connection, queue: 'orders' }) }).start()
+
+// a repository (adapter) writes in the open transaction
+class PrismaOrders implements Orders {
+  save(order: Order) { return database.unitOfWork.transaction()!.order.create({ data: order }) }
+}
+
+// the use case sees only ports: UnitOfWork, Orders, EventBus
+await unitOfWork.run(async () => {
+  await orders.save(order)
+  await bus.publish(OrderPlaced, { orderId: order.id }) // committed with the order, or not at all
+})
+
+// a consumer handles each event once
+const once = withInbox({ unitOfWork: database.unitOfWork, inbox: sqlInbox(database), consumer: 'billing.charge-order' })
+bus.subscribe(OrderPlaced, once(async (data) => { /* its writes commit with the inbox record */ }))
+```
+
+- **Unit of work**: `run` opens a transaction the way the database does and keeps it on AsyncLocalStorage; a `run`
+  inside a `run` joins it. Any database is one function away: `unitOfWork((work) => db.transaction(work))`.
+- **Tables**: `tars_outbox_message` and `tars_inbox_message`, with the table and column names of Tars for .NET; on
+  PostgreSQL the script is the same as .NET's, so a Node and a .NET service can share the table. The scripts are in
+  `tars-data-sql/sql/{outbox,inbox}.{postgres,mysql,sqlserver,sqlite,oracle}.sql`: run them as migrations (migris or
+  any other tool). On MongoDB, the collections take the same names; `createOutboxIndexes` creates the indexes.
+- **Relay**: every `pollingIntervalMs` (5 s) it claims `batchSize` (100) due messages, hidden from other relays for
+  `leaseMs` (5 min), so any number of instances can run. A failed delivery waits 2^n s (at most 5 min); after
+  `maxAttempts` (8) it is dead. Dispatched messages are purged after `retentionMs` (7 days). The same defaults as .NET.
+- **Claiming**: `FOR UPDATE SKIP LOCKED` on PostgreSQL, MySQL and Oracle; on SQL Server one `UPDATE` over a CTE with
+  `UPDLOCK, READPAST` (a locking SELECT then an UPDATE deadlocks between relays there); SQLite has one writer, so
+  its connectors start every transaction with `BEGIN IMMEDIATE`. Another database is a `SqlDialect` more;
+  another driver or ORM is a `SqlDatabase` more (`dialect`, `unitOfWork`, `executor`).
+- **Inbox**: the handler and the record commit together; a redelivery finds the record and is skipped. Tars never
+  deletes inbox rows: purge them past the longest redelivery you expect (a TTL index on MongoDB).
+- **ORMs**: an ORM can sit on any database, so its connector takes the dialect. Prisma ends interactive
+  transactions after 5 s (`prismaDatabase(prisma, dialect, { timeout })`); Drizzle on better-sqlite3 can't run async
+  transactions (use `betterSqlite3Database`); SQLite through an ORM starts transactions as the ORM does, not
+  `BEGIN IMMEDIATE`. MongoDB needs a replica set for transactions, and the driver retries a unit of work on
+  transient errors.
+- Not yet: a generic repository port (repositories are the application's own), and Cassandra or other databases
+  without transactions.
 
 ## Decisions
 

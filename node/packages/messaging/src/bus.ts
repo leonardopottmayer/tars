@@ -5,8 +5,13 @@ import { cloudEventsFormat, type EventEnvelope, type EventFormat, tarsFormat } f
 
 /** What a transport puts on the broker. */
 export interface OutgoingMessage {
+  /** The event id, unique per event: an outbox or a broker can deduplicate by it. */
+  readonly eventId: string
   /** The event name: the exchange (RabbitMQ) or topic (Kafka). */
   readonly name: string
+  readonly version: number
+  /** When the event happened (ISO 8601). */
+  readonly occurredAt: string
   readonly keyed: boolean
   readonly routingKey: string
   readonly contentType: string
@@ -137,7 +142,10 @@ export function createBus(options: BusOptions): EventBus {
       }
       const writer = definition.format ?? format
       await transport.publish({
+        eventId: event.id,
         name: definition.name,
+        version: definition.version,
+        occurredAt: event.occurredAt,
         keyed: definition.keyed,
         routingKey: event.routingKey,
         contentType: writer.contentType,

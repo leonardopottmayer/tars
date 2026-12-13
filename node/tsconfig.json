@@ -33,6 +33,15 @@
     },
     {
       "path": "packages/messaging-kafka"
+    },
+    {
+      "path": "packages/data"
+    },
+    {
+      "path": "packages/data-sql"
+    },
+    {
+      "path": "packages/data-mongodb"
     }
   ]
 }

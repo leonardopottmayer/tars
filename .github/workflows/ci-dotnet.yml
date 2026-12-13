@@ -23,6 +23,37 @@ jobs:
       run:
         working-directory: dotnet
 
+    # Real databases for the outbox claim tests, which skip without them. The passwords only open these containers.
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: tars
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 2s --health-retries 30
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: tars
+          MYSQL_DATABASE: tars
+        ports: ["3306:3306"]
+        options: --health-cmd "mysqladmin ping -h localhost -ptars" --health-interval 5s --health-timeout 5s --health-retries 30
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: Tars-test-1
+        ports: ["1433:1433"]
+        options: --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P Tars-test-1 -Q 'select 1'" --health-interval 5s --health-timeout 5s --health-retries 30
+      oracle:
+        image: gvenzl/oracle-free:23-slim-faststart
+        env:
+          ORACLE_PASSWORD: tars
+          APP_USER: tars
+          APP_USER_PASSWORD: tars
+        ports: ["1521:1521"]
+        options: --health-cmd healthcheck.sh --health-interval 10s --health-timeout 5s --health-retries 30
+
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -42,3 +73,8 @@ jobs:
 
       - name: Test
         run: dotnet test --no-build --configuration Release
+        env:
+          POSTGRES_CONNECTION: Host=localhost;Port=5432;Username=postgres;Password=tars
+          MYSQL_CONNECTION: Server=localhost;Port=3306;User=root;Password=tars;Database=tars
+          SQLSERVER_CONNECTION: Server=localhost,1433;User Id=sa;Password=Tars-test-1;Encrypt=true;TrustServerCertificate=true
+          ORACLE_CONNECTION: User Id=tars;Password=tars;Data Source=localhost:1521/FREEPDB1
