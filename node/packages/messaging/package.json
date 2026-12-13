@@ -1,0 +1,35 @@
+{
+  "name": "@leonardopottmayer/tars-messaging",
+  "version": "0.4.0",
+  "description": "Tars messaging: integration events with names, versions and routing keys from the spec, the Tars envelope and CloudEvents formats, retries and dead letters, and an in-process transport. Brokers come in tars-messaging-rabbitmq and tars-messaging-kafka.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Leonardo Gian Pottmayer",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/leonardopottmayer/tars",
+    "directory": "node/packages/messaging"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "dependencies": {
+    "@leonardopottmayer/tars-context": "workspace:*",
+    "@standard-schema/spec": "^1.1.0"
+  },
+  "devDependencies": {
+    "zod": "^4.6.7"
+  }
+}

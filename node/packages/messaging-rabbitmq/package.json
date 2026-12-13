@@ -1,0 +1,36 @@
+{
+  "name": "@leonardopottmayer/tars-messaging-rabbitmq",
+  "version": "0.4.0",
+  "description": "RabbitMQ transport for tars-messaging, on rabbitmq-client: an exchange per event (fanout for broadcast, topic for keyed), one durable queue per service, publisher confirms, reconnection and a dead-letter queue. The topology the .NET packages use.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Leonardo Gian Pottmayer",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/leonardopottmayer/tars",
+    "directory": "node/packages/messaging-rabbitmq"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "dependencies": {
+    "@leonardopottmayer/tars-messaging": "workspace:*",
+    "rabbitmq-client": "^5.2.0"
+  },
+  "devDependencies": {
+    "@leonardopottmayer/tars-context": "workspace:*",
+    "zod": "^4.6.7"
+  }
+}

@@ -24,6 +24,15 @@
     },
     {
       "path": "packages/user-context"
+    },
+    {
+      "path": "packages/messaging"
+    },
+    {
+      "path": "packages/messaging-rabbitmq"
+    },
+    {
+      "path": "packages/messaging-kafka"
     }
   ]
 }
