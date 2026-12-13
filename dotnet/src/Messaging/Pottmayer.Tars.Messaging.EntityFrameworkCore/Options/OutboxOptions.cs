@@ -27,7 +27,7 @@ public class OutboxOptions
 
     /// <summary>
     /// How long a claimed message stays invisible to other relays while it is being delivered. The relay
-    /// claims a batch with <c>FOR UPDATE SKIP LOCKED</c> and pushes <c>next_attempt_at</c> this far into
+    /// claims a batch with a lock that skips held rows (<c>FOR UPDATE SKIP LOCKED</c>, <c>READPAST</c>) and pushes <c>next_attempt_at</c> this far into
     /// the future, so a second instance never picks the same rows. If a relay crashes mid-delivery, the
     /// message reappears once the lease expires (redelivery — hence idempotent handlers). Keep it
     /// comfortably above the slowest handler.

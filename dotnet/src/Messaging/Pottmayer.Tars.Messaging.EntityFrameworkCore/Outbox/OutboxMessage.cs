@@ -96,6 +96,9 @@ public sealed class OutboxMessage
         };
     }
 
+    /// <summary>Hides the message from other relays until <paramref name="until"/>, while one delivers it.</summary>
+    internal void Lease(DateTimeOffset until) => NextAttemptAt = until;
+
     /// <summary>Marks a successful delivery. Terminal: the relay never looks at it again (until purge).</summary>
     public void MarkDispatched(TimeProvider clock)
     {

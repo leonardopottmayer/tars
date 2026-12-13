@@ -15,12 +15,13 @@ public interface IOutboxRepository : IRepository
 
     /// <summary>
     /// Atomically claims a batch of due pending messages (<c>NextAttemptAt &lt;= now</c>, oldest first)
-    /// and returns them. The claim takes a row lock with <c>FOR UPDATE SKIP LOCKED</c> and pushes each
+    /// and returns them. The claim takes a row lock that skips rows another relay holds (the database's
+    /// <see cref="IOutboxDialect"/>: <c>FOR UPDATE SKIP LOCKED</c>, <c>READPAST</c>…) and pushes each
     /// row's <c>NextAttemptAt</c> to <paramref name="leaseUntil"/>, so a second relay skips them while
     /// this one delivers — the lock is held only for the claim, not across delivery. The relay delivers
     /// the returned snapshots, then records each outcome with <see cref="GetByIdsAsync"/>.
     /// </summary>
-    /// <remarks>Requires PostgreSQL (uses <c>FOR UPDATE SKIP LOCKED</c>).</remarks>
+    /// <remarks>PostgreSQL, SQL Server, MySQL, SQLite and Oracle out of the box; another database through <see cref="IOutboxDialectResolver"/>.</remarks>
     Task<IReadOnlyList<LeasedOutboxMessage>> LeaseDueAsync(
         DateTimeOffset now, DateTimeOffset leaseUntil, int batchSize, CancellationToken cancellationToken = default);
 

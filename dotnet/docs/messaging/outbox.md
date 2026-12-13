@@ -196,12 +196,12 @@ breaks) or adding a **header** — never this table.
 One background loop per producing database. Each pass drains due messages in **three phases** so a
 transaction is never held open while a handler runs:
 
-1. **Claim** — one statement locks a batch of due rows (`status = Pending AND next_attempt_at <= now`,
-   oldest first) with `FOR UPDATE SKIP LOCKED` and pushes their `next_attempt_at` `LeaseDuration` into
-   the future, then returns them. The lock is held only for that statement; the pushed timestamp is what
-   keeps the rows invisible to other relays during delivery. `SKIP LOCKED` means a second relay instance
-   simply claims a different batch — so the loop is safe to run on many instances of a scaled-out
-   monolith. (This requires PostgreSQL.)
+1. **Claim** — a short transaction locks a batch of due rows (`status = Pending AND next_attempt_at <= now`,
+   oldest first), skipping rows another relay holds, pushes their `next_attempt_at` `LeaseDuration` into
+   the future, and commits. The lock is held only for that transaction; the pushed timestamp is what
+   keeps the rows invisible to other relays during delivery. Skipping held rows means a second relay
+   instance simply claims a different batch — so the loop is safe to run on many instances of a
+   scaled-out monolith. How a database locks and skips is its `IOutboxDialect` (below).
 2. **Deliver** — dispatch each event through the shared last-mile dispatcher (fresh DI scope, failures propagate), recording each outcome.
 3. **Record** — reopen a short transaction and stamp each row `Dispatched` or failed-with-backoff (dead-lettered once `MaxAttempts` is spent).
 
@@ -368,10 +368,14 @@ old post-save block never ran (and could not have collected anything anyway).
 
 ## Caveats
 
-- **PostgreSQL only.** The claim uses `FOR UPDATE SKIP LOCKED`, so the relay currently requires
-  PostgreSQL (it throws a clear error on any other provider). Writing and reading the row is provider
-  portable; only the claim is not. Another dialect's lease can be added when a non-Postgres consumer
-  appears.
+- **Databases.** Writing and reading the row is provider portable; only the claim's lock is not. Tars
+  knows five, by EF Core provider (`OutboxDialects`): PostgreSQL and MySQL/MariaDB (`FOR UPDATE SKIP
+  LOCKED`), Oracle (the same, with the limit in a subquery), SQL Server (`UPDLOCK, READPAST`), and SQLite
+  (no lock clause: one writer at a time, and Microsoft.Data.Sqlite begins transactions `IMMEDIATE`). For
+  another database, implement `IOutboxDialect` and register an `IOutboxDialectResolver` that returns it
+  (before `AddTarsOutboxStore`, which only adds the default when none is registered); any other provider
+  gets a clear error. The shipped DDL is PostgreSQL's; on the others, create the table with an EF Core
+  migration from `AddTarsOutbox`.
 - **Consumer-side dedup is the [inbox](./inbox.md).** Delivery is at-least-once. The inbox wraps each
   handler in a unit of work on its own module's database and records the event id there, so a
   redelivery skips the handlers that already succeeded.
