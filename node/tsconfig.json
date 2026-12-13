@@ -42,6 +42,9 @@
     },
     {
       "path": "packages/data-mongodb"
+    },
+    {
+      "path": "packages/data-protection"
     }
   ]
 }
