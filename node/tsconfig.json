@@ -36,6 +36,9 @@
     },
     {
       "path": "packages/data"
+    },
+    {
+      "path": "packages/data-sql"
     }
   ]
 }

@@ -396,6 +396,16 @@ importers:
         specifier: workspace:*
         version: link:../messaging
 
+  packages/data-sql:
+    dependencies:
+      '@leonardopottmayer/tars-data':
+        specifier: workspace:*
+        version: link:../data
+    devDependencies:
+      '@leonardopottmayer/tars-messaging':
+        specifier: workspace:*
+        version: link:../messaging
+
   packages/di:
     devDependencies:
       '@nestjs/common':
