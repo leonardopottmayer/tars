@@ -39,6 +39,9 @@
     },
     {
       "path": "packages/data-sql"
+    },
+    {
+      "path": "packages/data-mongodb"
     }
   ]
 }
