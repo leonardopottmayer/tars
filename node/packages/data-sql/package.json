@@ -1,7 +1,7 @@
 {
   "name": "@leonardopottmayer/tars-data-sql",
   "version": "0.5.0",
-  "description": "Tars data for SQL databases: the outbox and inbox in tables shared with Tars for .NET, dialects for PostgreSQL, MySQL, SQL Server, SQLite and Oracle, and connectors for the Node drivers and ORMs.",
+  "description": "Tars data for SQL databases: the outbox and inbox in tables shared with Tars for .NET, dialects for PostgreSQL, MySQL, SQL Server, SQLite and Oracle, and connectors for pg, Postgres.js, mysql2, mssql, oracledb, node:sqlite, better-sqlite3, Prisma, Drizzle, Kysely, TypeORM, Knex (Objection), MikroORM and Sequelize.",
   "type": "module",
   "exports": {
     ".": {
@@ -11,6 +11,58 @@
     "./sqlite": {
       "types": "./dist/sqlite.d.ts",
       "default": "./dist/sqlite.js"
+    },
+    "./pg": {
+      "types": "./dist/pg.d.ts",
+      "default": "./dist/pg.js"
+    },
+    "./postgres-js": {
+      "types": "./dist/postgres-js.d.ts",
+      "default": "./dist/postgres-js.js"
+    },
+    "./mysql2": {
+      "types": "./dist/mysql2.d.ts",
+      "default": "./dist/mysql2.js"
+    },
+    "./mssql": {
+      "types": "./dist/mssql.d.ts",
+      "default": "./dist/mssql.js"
+    },
+    "./oracledb": {
+      "types": "./dist/oracledb.d.ts",
+      "default": "./dist/oracledb.js"
+    },
+    "./better-sqlite3": {
+      "types": "./dist/better-sqlite3.d.ts",
+      "default": "./dist/better-sqlite3.js"
+    },
+    "./prisma": {
+      "types": "./dist/prisma.d.ts",
+      "default": "./dist/prisma.js"
+    },
+    "./drizzle": {
+      "types": "./dist/drizzle.d.ts",
+      "default": "./dist/drizzle.js"
+    },
+    "./kysely": {
+      "types": "./dist/kysely.d.ts",
+      "default": "./dist/kysely.js"
+    },
+    "./typeorm": {
+      "types": "./dist/typeorm.d.ts",
+      "default": "./dist/typeorm.js"
+    },
+    "./knex": {
+      "types": "./dist/knex.d.ts",
+      "default": "./dist/knex.js"
+    },
+    "./mikro-orm": {
+      "types": "./dist/mikro-orm.d.ts",
+      "default": "./dist/mikro-orm.js"
+    },
+    "./sequelize": {
+      "types": "./dist/sequelize.d.ts",
+      "default": "./dist/sequelize.js"
     }
   },
   "files": [
@@ -34,6 +86,80 @@
     "@leonardopottmayer/tars-data": "workspace:*"
   },
   "devDependencies": {
-    "@leonardopottmayer/tars-messaging": "workspace:*"
+    "@leonardopottmayer/tars-messaging": "workspace:*",
+    "@mikro-orm/core": "^7.2.13",
+    "@mikro-orm/postgresql": "^7.2.13",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/mssql": "^12.3.2",
+    "@types/oracledb": "^26.0.1",
+    "@types/pg": "^8.23.1",
+    "better-sqlite3": "^13.2.0",
+    "drizzle-orm": "^0.45.4",
+    "knex": "^3.3.0",
+    "kysely": "^0.29.9",
+    "mssql": "^12.8.4",
+    "mysql2": "^3.26.6",
+    "objection": "^4.4.6",
+    "oracledb": "^26.1.0",
+    "pg": "^8.23.1",
+    "postgres": "^4.3.0",
+    "prisma": "7.10.1",
+    "reflect-metadata": "^0.2.2",
+    "sequelize": "^6.37.8",
+    "typeorm": "^1.1.4"
+  },
+  "peerDependencies": {
+    "pg": ">=8",
+    "postgres": ">=3",
+    "mysql2": ">=3",
+    "mssql": ">=10",
+    "oracledb": ">=6",
+    "better-sqlite3": ">=11",
+    "drizzle-orm": ">=0.40",
+    "kysely": ">=0.27",
+    "typeorm": ">=0.3",
+    "knex": ">=3",
+    "@mikro-orm/core": ">=6",
+    "sequelize": ">=6"
+  },
+  "peerDependenciesMeta": {
+    "pg": {
+      "optional": true
+    },
+    "postgres": {
+      "optional": true
+    },
+    "mysql2": {
+      "optional": true
+    },
+    "mssql": {
+      "optional": true
+    },
+    "oracledb": {
+      "optional": true
+    },
+    "better-sqlite3": {
+      "optional": true
+    },
+    "drizzle-orm": {
+      "optional": true
+    },
+    "kysely": {
+      "optional": true
+    },
+    "typeorm": {
+      "optional": true
+    },
+    "knex": {
+      "optional": true
+    },
+    "@mikro-orm/core": {
+      "optional": true
+    },
+    "sequelize": {
+      "optional": true
+    }
   }
 }

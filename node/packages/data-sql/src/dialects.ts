@@ -8,8 +8,15 @@ export interface SqlDialect {
    * for the transaction and rows another transaction holds are skipped, so two relays never claim the same message.
    */
   select(query: SelectQuery): string
+  /**
+   * Optional: claiming in one statement that locks, updates `set` and returns the rows, for databases where a
+   * locking SELECT followed by an UPDATE deadlocks between relays (SQL Server). Without it, the store does both.
+   */
+  claim?(query: SelectQuery & { set: string }): string
   /** How a time is passed in and stored. */
   time(date: Date): unknown
+  /** A UUID parameter: `?`, or a cast where a text parameter would not compare as a UUID (or not use the index). */
+  readonly uuid: string
 }
 
 export interface SelectQuery {
@@ -30,6 +37,7 @@ export const postgres: SqlDialect = {
   placeholder: (n) => '$' + n,
   select: (q) => withLimit(q, q.lock ? ' FOR UPDATE SKIP LOCKED' : ''),
   time: (date) => date,
+  uuid: 'CAST(? AS uuid)',
 }
 
 /** MySQL 8 and MariaDB 10.6 or later. */
@@ -38,6 +46,7 @@ export const mysql: SqlDialect = {
   placeholder: () => '?',
   select: (q) => withLimit(q, q.lock ? ' FOR UPDATE SKIP LOCKED' : ''),
   time: (date) => date,
+  uuid: '?',
 }
 
 /**
@@ -49,6 +58,7 @@ export const sqlite: SqlDialect = {
   placeholder: () => '?',
   select: (q) => withLimit(q, ''),
   time: (date) => date.toISOString(),
+  uuid: '?',
 }
 
 /** SQL Server and Azure SQL. */
@@ -58,6 +68,14 @@ export const sqlServer: SqlDialect = {
   select: (q) =>
     `SELECT TOP (${positive(q.limit)}) ${q.columns} FROM ${q.table}${q.lock ? ' WITH (UPDLOCK, READPAST, ROWLOCK)' : ''} WHERE ${q.where} ORDER BY ${q.order}`,
   time: (date) => date,
+  // A text parameter against a uniqueidentifier column scans the table, and scans collide with another relay's locks.
+  uuid: 'CAST(? AS uniqueidentifier)',
+  // A locking SELECT then an UPDATE deadlocks between relays: SQL Server's queue pattern is one UPDATE over a CTE.
+  claim: (q) =>
+    `WITH due AS (SELECT TOP (${positive(q.limit)}) * FROM ${q.table} WITH (UPDLOCK, READPAST, ROWLOCK) WHERE ${q.where} ORDER BY ${q.order}) UPDATE due SET ${q.set} OUTPUT ${q.columns
+      .split(',')
+      .map((c) => `inserted.${c.trim()}`)
+      .join(', ')}`,
 }
 
 /** Oracle 12c or later. */
@@ -70,6 +88,7 @@ export const oracle: SqlDialect = {
       ? `SELECT ${q.columns} FROM ${q.table} WHERE id IN (SELECT id FROM (SELECT id FROM ${q.table} WHERE ${q.where} ORDER BY ${q.order}) WHERE ROWNUM <= ${positive(q.limit)}) FOR UPDATE SKIP LOCKED`
       : `SELECT ${q.columns} FROM ${q.table} WHERE ${q.where} ORDER BY ${q.order} FETCH FIRST ${positive(q.limit)} ROWS ONLY`,
   time: (date) => date,
+  uuid: '?',
 }
 
 function positive(n: number) {

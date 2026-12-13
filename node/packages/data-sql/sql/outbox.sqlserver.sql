@@ -16,7 +16,7 @@ create table {schema}.tars_outbox_message (
     next_attempt_at datetime2(3)     null,
     processed_at    datetime2(3)     null,
     error           nvarchar(max)    null,
-    constraint pk_tars_outbox_message primary key nonclustered (id)
+    constraint pk_tars_outbox_message primary key (id)
 );
 
 create unique index ux_tars_outbox_message_event_id on {schema}.tars_outbox_message (event_id);
