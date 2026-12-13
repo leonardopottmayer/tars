@@ -1,0 +1,71 @@
+{
+  "description": "AES-256-GCM protected values. 'keys': the key ring, by version label, as base64 32-byte keys. 'unprotect' cases: a protected value and the context it was bound to; each must give 'plaintext', or fail when 'fails' is true. Protect uses a random nonce, so implementations test it by a round trip and by checking the format.",
+  "keys": {
+    "v1": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "v2": "//79/Pv6+fj39vX08/Lx8O/u7ezr6uno5+bl5OPi4eA="
+  },
+  "unprotect": [
+    {
+      "protected": "v1.BwcHBwcHBwcHBwcHfQ/ALgp8v9my8njl7nzFqZLRCz/wMNZoRZMG0bpm0SrG",
+      "context": "identity.refresh_tokens.token",
+      "plaintext": "refresh-token-123"
+    },
+    {
+      "protected": "v1.AQEBAQEBAQEBAQEBBPCGR1vxY/qhNG8eoTZFDe2KQmWV9A==",
+      "context": "",
+      "plaintext": "s3cr3t"
+    },
+    {
+      "protected": "v1.AgICAgICAgICAgICEgKVJS/Qr9uQJMHPb2rxUQ==",
+      "context": "ctx",
+      "plaintext": ""
+    },
+    {
+      "protected": "v1.AwMDAwMDAwMDAwMDgSf/dyeyM9V5nqUR7UjIlA6zJzwhmRvQTLBJaLEMkx0=",
+      "context": "integrations.credentials.42",
+      "plaintext": "olá, ação ✓"
+    },
+    {
+      "protected": "v2.BAQEBAQEBAQEBAQEGwHersDEI7H22J04iu+LYzSxzfvtZl4=",
+      "context": "ctx",
+      "plaintext": "rotated",
+      "reason": "an older key still decrypts what it encrypted"
+    },
+    {
+      "protected": "v1.BwcHBwcHBwcHBwcHfQ/ALgp8v9my8njl7nzFqZLRCz/wMNZoRZMG0bpm0SrG",
+      "context": "identity.refresh_tokens.other",
+      "fails": true,
+      "reason": "wrong context"
+    },
+    {
+      "protected": "v1.BwcHBwcHBwcHBwcHfQ/BLgp8v9my8njl7nzFqZLRCz/wMNZoRZMG0bpm0SrG",
+      "context": "identity.refresh_tokens.token",
+      "fails": true,
+      "reason": "tampered ciphertext"
+    },
+    {
+      "protected": "v9.BwcHBwcHBwcHBwcHfQ/ALgp8v9my8njl7nzFqZLRCz/wMNZoRZMG0bpm0SrG",
+      "context": "identity.refresh_tokens.token",
+      "fails": true,
+      "reason": "unknown key version"
+    },
+    {
+      "protected": "BwcHBwcHBwcHBwcHfQ/ALgp8v9my8njl7nzFqZLRCz/wMNZoRZMG0bpm0SrG",
+      "context": "identity.refresh_tokens.token",
+      "fails": true,
+      "reason": "no key version prefix"
+    },
+    {
+      "protected": "v1.not*base64",
+      "context": "",
+      "fails": true,
+      "reason": "payload is not base64"
+    },
+    {
+      "protected": "v1.AAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+      "context": "",
+      "fails": true,
+      "reason": "shorter than nonce and tag"
+    }
+  ]
+}

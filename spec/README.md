@@ -21,6 +21,7 @@ Everything else (DI, mediator, repositories, options) is **not** spec: each impl
 | [Tokens](tokens.md) | access token claims, signing, discovery |
 | [Permissions](permissions.md) | permission keys, grant patterns, how grants combine |
 | [Headers](headers.md) | correlation, tracing, tenant, credentials, idempotency, rate limits |
+| [Protected data](protected-data.md) | secrets encrypted at rest: format, context, keys |
 
 Every contract is `v1, draft` until both implementations pass its conformance vectors. Final: JSON and HTTP responses (`dotnet-v0.11.0`, `node-v0.3.0`).
 
