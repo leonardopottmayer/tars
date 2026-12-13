@@ -22,12 +22,21 @@ jobs:
       run:
         working-directory: node
 
-    # A real Redis for the caching store's tests (they skip without REDIS_URL).
+    # Real brokers and stores for the tests that skip without them (REDIS_URL, RABBITMQ_URL, KAFKA_BROKERS).
     services:
       redis:
         image: redis:8-alpine
         ports: ["6379:6379"]
         options: --health-cmd "redis-cli ping" --health-interval 2s --health-timeout 2s --health-retries 15
+      rabbitmq:
+        image: rabbitmq:4-alpine
+        ports: ["5672:5672"]
+        options: --health-cmd "rabbitmq-diagnostics -q ping" --health-interval 5s --health-timeout 5s --health-retries 20
+      # Single-node KRaft; it advertises localhost:9092, which the job reaches through the port.
+      kafka:
+        image: apache/kafka:4.1.0
+        ports: ["9092:9092"]
+        options: --health-cmd "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list" --health-interval 5s --health-timeout 10s --health-retries 20
 
     steps:
       - name: Checkout
@@ -62,3 +71,5 @@ jobs:
         run: pnpm test
         env:
           REDIS_URL: redis://localhost:6379
+          RABBITMQ_URL: amqp://guest:guest@localhost:5672
+          KAFKA_BROKERS: localhost:9092

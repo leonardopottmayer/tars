@@ -18,9 +18,12 @@ written for one framework only: the core is plain TypeScript, and each framework
 | `tars-caching` | a cache contract with memory and Redis providers |
 | `tars-http` | errors as Problem Details (RFC 9457), validation with any Standard Schema library, the JSON conventions, pagination headers and the optional envelope; adapters for Express, Fastify, NestJS and Next.js |
 | `tars-user-context` | the current user from a verified access token (RFC 9068, keys from OpenID Connect Discovery), on AsyncLocalStorage; adapters for Node HTTP (Express, NestJS), Fastify and Next.js |
+| `tars-messaging` | integration events (names, versions, routing keys from the spec), the Tars envelope and CloudEvents formats, retries and dead letters, and an in-process transport |
+| `tars-messaging-rabbitmq` | the RabbitMQ transport (rabbitmq-client), with the topology of the .NET packages |
+| `tars-messaging-kafka` | the Kafka transport (Confluent's client, librdkafka), broadcast events only |
 | `tars-observability` | OpenTelemetry traces, metrics and logs over OTLP, with the correlation id on the request span and on every log line |
 
-Families after phase 0, in order: observability (done), HTTP (done), user context (done), messaging, data, security, multitenancy,
+Families after phase 0, in order: observability (done), HTTP (done), user context (done), messaging (done), data, security, multitenancy,
 feature flags, communication, AI ([roadmap](../ROADMAP.md)).
 
 ## Observability
@@ -98,6 +101,36 @@ user.id; user.clientId; user.tenantKey; user.scopes; user.claims
 - Another library verified the token (`@fastify/jwt`, Passport)? Write an `Authenticator` that returns
   `userFromClaims(claims)`.
 - Issuing tokens (login, key rotation) is the security family.
+
+## Messaging
+
+```ts
+const OrderPlaced = defineEvent({ name: 'orders.order-placed', schema: z.object({ orderId: z.string() }) })
+const Interaction = defineEvent<{ text: string }>({ name: 'inbound.interaction', version: 2, keyed: true })
+
+const bus = createBus({ transport: rabbitMqTransport({ connection: 'amqp://localhost', queue: 'agenda-worker' }), source: 'shop/orders' })
+bus.subscribe(OrderPlaced, async (data, event) => { /* runs with the event's correlation id */ })
+bus.subscribe(Interaction, handler, { pattern: 'agenda.#' }) // keyed: relative to the name
+await bus.start()
+
+await bus.publish(OrderPlaced, { orderId: 'o-1' })
+await bus.publish(Interaction, { text: 'done' }, { key: 'agenda.task_done' })
+```
+
+- **Formats**: the Tars envelope by default (`format` on the bus, or per event); consumers read every format in
+  `formats` (Tars and CloudEvents) by `content-type`, so a producer can switch without a coordinated deploy.
+- **Failures**: a handler that throws (or a payload its `schema` refuses) is retried `retries` times (3) with
+  backoff from `retryDelayMs` (200 ms, doubled), then dead-lettered: `{queue}.dlq` on RabbitMQ, `{group}.dlq` on
+  Kafka (with the original topic in `tars-dead-letter-topic`).
+- **RabbitMQ**: an exchange per event name (`fanout` broadcast, `topic` keyed), one durable queue per service,
+  publisher confirms, reconnection. The same topology as the .NET packages.
+- **Kafka**: a topic per event name, a consumer group per service, offsets from the beginning for a new group.
+  Keyed events are refused at startup and at publish (spec/events.md). The client is native: pnpm needs
+  `allowBuilds: '@confluentinc/kafka-javascript': true`.
+- `memoryTransport()` delivers inside the process: tests, and modules of one process.
+- Not yet: the outbox and the inbox (they write in the application's transaction: the data family), the MassTransit
+  envelope (only to talk to MassTransit services), and OpenTelemetry spans for the brokers (OpenTelemetry's own
+  instrumentations cover amqplib and kafkajs, not these two clients; community ones exist for the Kafka client).
 
 ## Decisions
 
