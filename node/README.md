@@ -28,10 +28,11 @@ written for one framework only: the core is plain TypeScript, and each framework
 | `tars-identity` | access tokens as spec/tokens.md says (ES256, JWKS, OpenID Connect Discovery), refresh tokens with rotation and reuse detection, revocation, magic links, and the sign-in endpoints of .NET with header, cookie or body delivery |
 | `tars-data-protection` | secrets encrypted at rest with AES-256-GCM, bound to a context, with versioned keys: the format of .NET (spec/protected-data.md) |
 | `tars-multitenancy` | the current tenant on AsyncLocalStorage, resolved from the token, `X-Tenant-Key`, the subdomain or your own source, refused when sources disagree (spec/headers.md); one instance per tenant and work per tenant; adapters for Express, Fastify, NestJS and Next.js |
+| `tars-feature-flags` | global switches declared in code with a default and a parent, overrides from your store cached in tars-caching, a 404 `Tars.FeatureDisabled`; plugs into tars-authorization; adapters for Express, Fastify, NestJS and Next.js |
 | `tars-observability` | OpenTelemetry traces, metrics and logs over OTLP, with the correlation id on the request span and on every log line |
 
 Families after phase 0, in order: observability (done), HTTP (done), user context (done), messaging (done), data (done), security (done), multitenancy (done),
-feature flags, communication, AI ([roadmap](../ROADMAP.md)).
+feature flags (done), communication, AI ([roadmap](../ROADMAP.md)).
 
 ## Observability
 
@@ -230,7 +231,7 @@ const stored = protector.protect(oauthRefreshToken, `integrations.credentials.${
 - **Permissions**: `module.resource.action`, declared in code and checked when the catalog is built. Grants come from
   your store (roles ∪ allows − denies, deny wins) and are cached for 5 minutes per user; call `invalidate(userId)`
   after a user's grants change and `invalidateAll()` after a role does. With a shared cache (Redis) it reaches every
-  instance. A permission with a feature needs `features` (the feature flags family will plug in there).
+  instance. A permission with a feature needs `features`: `flags.isEnabled` from tars-feature-flags.
 - **API keys**: a user whose claims carry `api_key_id` and `api_key_access: 'listed'` does only what the owner holds
   and `api_key_permission` lists.
 - **Protected data**: `{version}.{base64(nonce ‖ ciphertext ‖ tag)}`, the context as authenticated data: a value
@@ -264,6 +265,29 @@ await forEachTenant(await tenants.list(), () => outboxRelay({ outbox, transport 
   `tenantHeaders()` gives `X-Tenant-Key` for an outgoing call.
 - **Isolation**: a database or a schema per tenant is `forTenant`; a shared table with a tenant column stays in your
   repositories, filtered by `requireTenant().key`.
+
+## Feature flags
+
+```ts
+const flags = featureFlags({
+  catalog: featureFlagCatalog(
+    [{ key: 'finances' }, { key: 'finances.import', parent: 'finances' }, { key: 'finances.open-banking', defaultOn: false, parent: 'finances' }],
+    notesFlags, // each module declares its own
+  ),
+  store: { overrides: () => db.featureFlagOverrides() }, // Record<key, boolean>; or memoryFeatureFlagStore()
+  cache: redisCache(redis), // optional: shared, so invalidate() reaches every instance
+})
+app.post('/imports', requireFeature(flags, 'finances.import'), handler) // Fastify: featureHook; NestJS: featureGuard; Next.js: withFeature
+authorization({ catalog, store, features: flags.isEnabled })
+```
+
+- **Global, not per user**: a flag turns a module or a capability off for everyone; per-user rules are permissions.
+- **Parents**: a flag is on when its override (or default) is on and so is every ancestor's: `finances` off turns
+  `finances.import` off. The catalog refuses blank or duplicate keys, unknown parents and cycles when it is built, and
+  an undeclared key throws: it is a typo, not a disabled feature.
+- **Overrides**: the store only reads them; write them in your own unit of work (with an audit entry), then call
+  `invalidate()`. They are cached for 5 minutes (`ttlMs`); overrides of keys no longer declared are ignored.
+- **Off**: a 404 `Tars.FeatureDisabled`, answered by tars-http's error handler like any other Tars error.
 
 ## Decisions
 

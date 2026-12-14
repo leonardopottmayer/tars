@@ -47,6 +47,9 @@
       "path": "packages/data-protection"
     },
     {
+      "path": "packages/feature-flags"
+    },
+    {
       "path": "packages/authorization"
     },
     {

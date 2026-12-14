@@ -533,6 +533,34 @@ importers:
         specifier: ^7.8.2
         version: 7.8.2
 
+  packages/feature-flags:
+    dependencies:
+      '@leonardopottmayer/tars-caching':
+        specifier: workspace:*
+        version: link:../caching
+      '@leonardopottmayer/tars-core':
+        specifier: workspace:*
+        version: link:../core
+    devDependencies:
+      '@leonardopottmayer/tars-authorization':
+        specifier: workspace:*
+        version: link:../authorization
+      '@leonardopottmayer/tars-http':
+        specifier: workspace:*
+        version: link:../http
+      '@leonardopottmayer/tars-user-context':
+        specifier: workspace:*
+        version: link:../user-context
+      '@types/express':
+        specifier: ^5.0.6
+        version: 5.0.6
+      express:
+        specifier: ^5.3.0
+        version: 5.3.0
+      fastify:
+        specifier: ^5.12.9
+        version: 5.12.9
+
   packages/http:
     dependencies:
       '@leonardopottmayer/tars-context':
