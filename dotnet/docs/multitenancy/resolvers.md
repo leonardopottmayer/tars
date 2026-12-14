@@ -2,7 +2,7 @@
 
 ## How resolution works
 
-The framework tries the registered resolvers in order, one by one. The first one that returns `IsResolved = true` ends the chain. If no resolver identifies the tenant, the context ends up with `IsResolved = false`.
+The framework reads every registered resolver, in order. Every one that names a tenant must name the same one (spec/headers.md): the first resolved result is the tenant, and when two disagree (the token says `acme`, `X-Tenant-Key` says `globex`) the result is a mismatch and the middleware answers `403` with code `Tars.TenantMismatch`, so a signed-in user can't reach another tenant by changing a header. If no resolver identifies the tenant, the context ends up with `IsResolved = false`; an endpoint marked `[RequiresTenant]` (or `.RequireTenant()`) then answers `400` with code `Tars.TenantRequired`.
 
 The registration order in `AddTarsTenantResolution` is the attempt order.
 
@@ -43,16 +43,14 @@ X-Tenant-Key: acme
 
 ### `SubdomainTenantResolver` *(requires `Multitenancy.AspNetCore`)*
 
-Resolves the tenant from the first segment of the subdomain. E.g. `acme.app.com` → tenant key `acme`.
-
-It only works when the host has three or more segments (e.g. `acme.app.com`). On hosts without a subdomain (`app.com`) it returns unresolved.
+Resolves the tenant from the one label in front of the application's base domain, the host in lowercase: with `app.example.com`, `acme.app.example.com` → `acme`; `app.example.com` and `x.acme.app.example.com` → unresolved. Without a base domain it takes the first label of a host with three or more, the earlier rule, which reads `app.example.com` as tenant `app`: set the base domain.
 
 ```csharp
 builder.Services.AddTarsTenantResolution(options =>
 {
     options.AddResolver<SubdomainTenantResolver>();
 });
-builder.Services.AddTarsSubdomainTenantResolver();
+builder.Services.AddTarsSubdomainTenantResolver("app.example.com");
 ```
 
 ---
@@ -99,7 +97,7 @@ Always returns unresolved. Useful as a sentinel or an explicit no-op in composit
 
 ## Combining resolvers
 
-Resolvers are tried in registration order. Example of a real pipeline with fallback:
+Every resolver is read; they must agree when more than one names a tenant. Example of a real pipeline:
 
 ```csharp
 builder.Services.AddTarsTenantResolution(options =>
