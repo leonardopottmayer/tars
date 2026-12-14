@@ -25,6 +25,15 @@ describe('bearer', () => {
     expect(await withToken(undefined)).toBeUndefined()
   })
 
+  it('reads the token from a cookie when told to, the header still first', async () => {
+    const fromCookie = bearer({ issuer: issuer.issuer, audience: AUDIENCE, cookie: 'tars.at' })
+    const cookie = `theme=dark; tars.at=${await issuer.sign({ sub: 'u-cookie' })}`
+    expect(await fromCookie((name) => (name === 'cookie' ? cookie : undefined))).toMatchObject({ id: 'u-cookie' })
+    const header = `Bearer ${await issuer.sign({ sub: 'u-header' })}`
+    expect(await fromCookie((name) => (name === 'cookie' ? cookie : name === 'authorization' ? header : undefined))).toMatchObject({ id: 'u-header' })
+    expect(await authenticate((name) => (name === 'cookie' ? cookie : undefined))).toBeUndefined()
+  })
+
   it('refuses another scheme', async () => {
     await expect(authenticate(() => 'Basic dXNlcjpwYXNz')).rejects.toBeInstanceOf(InvalidTokenError)
   })
