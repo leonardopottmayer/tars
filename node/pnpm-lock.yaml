@@ -448,6 +448,9 @@ importers:
       '@leonardopottmayer/tars-messaging':
         specifier: workspace:*
         version: link:../messaging
+      '@leonardopottmayer/tars-multitenancy':
+        specifier: workspace:*
+        version: link:../multitenancy
       '@mikro-orm/core':
         specifier: ^7.2.13
         version: 7.2.13
