@@ -1,4 +1,4 @@
-# Protected data (v1, draft)
+# Protected data (v1)
 
 How a secret kept at rest (a refresh token, an OAuth credential, an API key's material) is encrypted, so a value one service stores is read by another, whatever its language. The key lives in configuration, never in the database: a dump of the database alone yields nothing usable.
 

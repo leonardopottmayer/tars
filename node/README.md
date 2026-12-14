@@ -24,9 +24,12 @@ written for one framework only: the core is plain TypeScript, and each framework
 | `tars-data` | the unit of work on AsyncLocalStorage for any database or ORM, the transactional outbox and its relay, and the inbox, as ports |
 | `tars-data-sql` | the outbox and inbox in SQL tables shared with .NET; dialects for PostgreSQL, MySQL, SQL Server, SQLite and Oracle; connectors for pg, Postgres.js, mysql2, mssql, oracledb, node:sqlite, better-sqlite3, Prisma, Drizzle, Kysely, TypeORM, Knex (and Objection), MikroORM and Sequelize |
 | `tars-data-mongodb` | the unit of work on MongoDB sessions and the outbox and inbox in collections; Mongoose models join it |
+| `tars-authorization` | permissions per action declared in code, roles with allow and deny (spec/permissions.md), a cached check, a feature flag per permission, API keys bounded by what they list; adapters for Express, Fastify, NestJS and Next.js |
+| `tars-identity` | access tokens as spec/tokens.md says (ES256, JWKS, OpenID Connect Discovery), refresh tokens with rotation and reuse detection, revocation, magic links, and the sign-in endpoints of .NET with header, cookie or body delivery |
+| `tars-data-protection` | secrets encrypted at rest with AES-256-GCM, bound to a context, with versioned keys: the format of .NET (spec/protected-data.md) |
 | `tars-observability` | OpenTelemetry traces, metrics and logs over OTLP, with the correlation id on the request span and on every log line |
 
-Families after phase 0, in order: observability (done), HTTP (done), user context (done), messaging (done), data (done), security, multitenancy,
+Families after phase 0, in order: observability (done), HTTP (done), user context (done), messaging (done), data (done), security (done), multitenancy,
 feature flags, communication, AI ([roadmap](../ROADMAP.md)).
 
 ## Observability
@@ -186,6 +189,52 @@ bus.subscribe(OrderPlaced, once(async (data) => { /* its writes commit with the 
   transient errors.
 - Not yet: a generic repository port (repositories are the application's own), and Cassandra or other databases
   without transactions.
+
+## Security
+
+```ts
+// the service that signs users in
+const issuer = await tokenIssuer({ issuer: 'https://auth.example.com', audience: 'orders-api', keys: [{ kid: '2026-12', privateKeyPem }] })
+const identity = identityEndpoints({
+  issuer,
+  refresh: refreshTokens({ store: myRefreshTokenStore }),
+  password: async ({ username, password }) => {
+    const user = await users.check(username, password) // your own hashing (argon2id, scrypt...)
+    return user && { subject: user.id }
+  },
+  revocation: { store: myRevocationStore },
+})
+app.use(tarsUser(revocationCheck(bearer({ issuer: issuer.discovery().issuer, audience: 'orders-api' }), myRevocationStore)))
+app.use(identityMiddleware(identity)) // Fastify: app.register(tarsIdentity, { identity }); Next.js: identity.handle(request)
+
+// every service: who may do what
+const catalog = permissionCatalog((p) => p.module('finances').resource('cards').crud().resource('imports').actions('run'))
+const authz = authorization({ catalog, store: { grants: (userId) => myGrants(userId) }, cache: redisCache(redis) })
+app.delete('/cards/:id', requirePermission(authz, 'finances.cards.delete'), handler) // or await authz.authorize('...') anywhere
+
+// secrets at rest
+const protector = secretProtector({ keys: { '2026-12': keyBase64 }, activeKeyVersion: '2026-12' })
+const stored = protector.protect(oauthRefreshToken, `integrations.credentials.${id}`)
+```
+
+- **Tokens**: `tokenIssuer` signs ES256 with one key and keeps older public keys in the JWKS while their tokens
+  expire; `HS256` with a `secret` is for a single service, without discovery. Keys are checked when it is built.
+- **Endpoints**: the same paths and bodies as .NET (`/identity/sign-in/password`, `/sign-in/api-key`,
+  `/sign-in/magic-link/request` and `/consume`, `/refresh`, `/sign-out`), each only when its flow is configured, plus
+  discovery and the JWKS. Delivery `header` (default), `cookie` (HttpOnly `tars.at` and `tars.rt`; read them back with
+  `bearer({ cookie: 'tars.at' })`), `body`, or `hybrid` (`X-Client-Type: web` or `api`). Rate-limit the paths with
+  your framework.
+- **Stores**: refresh tokens, revocations and magic links are ports with in-memory implementations; keep them in your
+  database. They hold only SHA-256 hashes, in the same format as .NET.
+- **Permissions**: `module.resource.action`, declared in code and checked when the catalog is built. Grants come from
+  your store (roles ∪ allows − denies, deny wins) and are cached for 5 minutes per user; call `invalidate(userId)`
+  after a user's grants change and `invalidateAll()` after a role does. With a shared cache (Redis) it reaches every
+  instance. A permission with a feature needs `features` (the feature flags family will plug in there).
+- **API keys**: a user whose claims carry `api_key_id` and `api_key_access: 'listed'` does only what the owner holds
+  and `api_key_permission` lists.
+- **Protected data**: `{version}.{base64(nonce ‖ ciphertext ‖ tag)}`, the context as authenticated data: a value
+  stored by a .NET service opens in Node. Keep old keys until nothing they encrypted is left.
+- Not yet: signing in with Google or Microsoft (OAuth client) and Tars as an OAuth/OIDC provider ([roadmap](../ROADMAP.md)).
 
 ## Decisions
 
