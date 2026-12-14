@@ -50,6 +50,9 @@
       "path": "packages/authorization"
     },
     {
+      "path": "packages/multitenancy"
+    },
+    {
       "path": "packages/identity"
     }
   ]

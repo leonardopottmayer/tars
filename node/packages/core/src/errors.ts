@@ -27,6 +27,8 @@ export const TarsErrorCodes = {
   PermissionDenied: 'Tars.PermissionDenied',
   FeatureDisabled: 'Tars.FeatureDisabled',
   RateLimited: 'Tars.RateLimited',
+  TenantRequired: 'Tars.TenantRequired',
+  TenantMismatch: 'Tars.TenantMismatch',
   IdempotencyKeyMissing: 'Tars.IdempotencyKeyMissing',
   IdempotencyKeyReused: 'Tars.IdempotencyKeyReused',
   IdempotencyInProgress: 'Tars.IdempotencyInProgress',

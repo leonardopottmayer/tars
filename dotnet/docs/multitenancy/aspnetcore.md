@@ -10,6 +10,8 @@
 
 `UseTarsTenantResolution()` adds the middleware that runs the resolution pipeline on each request and populates `ITenantContextAccessor.Current`.
 
+It refuses a request whose sources name different tenants with `403` (`Tars.TenantMismatch`), and answers `400` (`Tars.TenantRequired`) on an endpoint that needs a tenant and gets none. Mark those with `[RequiresTenant]` on a controller or action, or `.RequireTenant()` on a minimal API endpoint or group. The answers are Problem Details from the registered `IHttpErrorMapper` (`AddTarsDefaultHttpErrorMapper`).
+
 The middleware:
 1. Builds a `TenantResolutionRequest` with data from the `HttpContext` (host, headers, `ClaimsPrincipal`, `RequestServices`)
 2. Deposits `TenantHttpRequestData` (host + headers) into `Items[TenantResolutionHttpKeys.HttpRequestData]`
@@ -56,17 +58,18 @@ X-Tenant-Key: acme
 
 ### `SubdomainTenantResolver`
 
-Extracts the first segment of the subdomain as the tenant key.
+Takes the one label in front of the base domain as the tenant key.
 
-| Host | Tenant key |
+| Host (base domain `app.example.com`) | Tenant key |
 |---|---|
-| `acme.app.com` | `acme` |
-| `globex.app.com` | `globex` |
-| `app.com` | unresolved (no subdomain) |
+| `acme.app.example.com` | `acme` |
+| `ACME.app.example.com` | `acme` |
+| `app.example.com` | unresolved (no subdomain) |
+| `x.acme.app.example.com` | unresolved |
 | `localhost` | unresolved |
 
 ```csharp
-builder.Services.AddTarsSubdomainTenantResolver();
+builder.Services.AddTarsSubdomainTenantResolver("app.example.com");
 builder.Services.AddTarsTenantResolution(options =>
 {
     options.AddResolver<SubdomainTenantResolver>();

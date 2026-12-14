@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <PackageReference Include="AwesomeAssertions" />
+    <PackageReference Include="Microsoft.AspNetCore.TestHost" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <PackageReference Include="xunit.v3" />
   </ItemGroup>
@@ -17,6 +18,12 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Multitenancy\Pottmayer.Tars.Multitenancy.Abstractions\Pottmayer.Tars.Multitenancy.Abstractions.csproj" />
     <ProjectReference Include="..\..\src\Multitenancy\Pottmayer.Tars.Multitenancy\Pottmayer.Tars.Multitenancy.csproj" />
+    <ProjectReference Include="..\..\src\Multitenancy\Pottmayer.Tars.Multitenancy.AspNetCore\Pottmayer.Tars.Multitenancy.AspNetCore.csproj" />
+  </ItemGroup>
+
+  <!-- The cross-language conformance vectors from spec/conformance, the same files every Tars implementation tests against. -->
+  <ItemGroup>
+    <None Include="..\..\..\spec\conformance\*.json" LinkBase="Conformance" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
