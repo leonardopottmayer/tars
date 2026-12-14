@@ -578,12 +578,28 @@ importers:
 
   packages/identity:
     dependencies:
+      '@leonardopottmayer/tars-core':
+        specifier: workspace:*
+        version: link:../core
       '@leonardopottmayer/tars-user-context':
         specifier: workspace:*
         version: link:../user-context
       jose:
         specifier: ^6.3.1
         version: 6.3.1
+    devDependencies:
+      '@leonardopottmayer/tars-http':
+        specifier: workspace:*
+        version: link:../http
+      '@types/express':
+        specifier: ^5.0.6
+        version: 5.0.6
+      express:
+        specifier: ^5.3.0
+        version: 5.3.0
+      fastify:
+        specifier: ^5.12.9
+        version: 5.12.9
 
   packages/messaging:
     dependencies:

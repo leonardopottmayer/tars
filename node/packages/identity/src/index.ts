@@ -2,6 +2,7 @@ import { createHash, createPrivateKey, createPublicKey, type KeyObject, randomBy
 import { InvalidTokenError, type Authenticator } from '@leonardopottmayer/tars-user-context'
 import { exportJWK, type JWK, SignJWT } from 'jose'
 
+export * from './endpoints.js'
 export * from './stores.js'
 
 /** Who signed in, as a sign-in flow resolves it; the issuer turns it into an access token. */
