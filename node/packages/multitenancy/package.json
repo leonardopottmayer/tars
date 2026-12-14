@@ -1,0 +1,50 @@
+{
+  "name": "@leonardopottmayer/tars-multitenancy",
+  "version": "0.7.0",
+  "description": "Tars multitenancy: the current tenant on AsyncLocalStorage, resolved from the token, a header, the subdomain or your own source (spec/headers.md), refused when sources disagree; per-tenant resources and work; adapters for Express, Fastify, NestJS and Next.js.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "default": "./dist/node.js"
+    },
+    "./fastify": {
+      "types": "./dist/fastify.d.ts",
+      "default": "./dist/fastify.js"
+    },
+    "./fetch": {
+      "types": "./dist/fetch.d.ts",
+      "default": "./dist/fetch.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Leonardo Gian Pottmayer",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/leonardopottmayer/tars",
+    "directory": "node/packages/multitenancy"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "dependencies": {
+    "@leonardopottmayer/tars-core": "workspace:*",
+    "@leonardopottmayer/tars-user-context": "workspace:*"
+  },
+  "devDependencies": {
+    "@leonardopottmayer/tars-http": "workspace:*",
+    "@types/express": "^5.0.6",
+    "express": "^5.3.0",
+    "fastify": "^5.12.9"
+  }
+}
