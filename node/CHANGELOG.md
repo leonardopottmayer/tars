@@ -1,3 +1,16 @@
+## [0.8.0](https://github.com/leonardopottmayer/tars/compare/node-v0.7.0...node-v0.8.0) (2026-12-14)
+
+### ⚠ BREAKING CHANGES
+
+* **dotnet/multitenancy:** resolvers no longer stop at the first that resolves; sources that disagree are
+refused. The tenant middleware needs an IHttpErrorMapper registered.
+
+### Features
+
+* **dotnet/multitenancy:** sources must agree on the tenant, and endpoints can require one ([26c84ae](https://github.com/leonardopottmayer/tars/commit/26c84aee0635a7b2a5becb919f7259442c33bbf3))
+* **node/messaging:** events carry the current tenant, and handlers run as theirs ([e09928a](https://github.com/leonardopottmayer/tars/commit/e09928a9572c14b13268aa7a6eceb277ba8e73e7))
+* **node/multitenancy:** the current tenant, resolved as spec/headers.md says ([88ea9b7](https://github.com/leonardopottmayer/tars/commit/88ea9b71a81d6247516e4686aeab54d06fd37ca9))
+
 ## [0.7.0](https://github.com/leonardopottmayer/tars/compare/node-v0.6.0...node-v0.7.0) (2026-12-14)
 
 ### Features
