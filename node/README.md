@@ -27,9 +27,10 @@ written for one framework only: the core is plain TypeScript, and each framework
 | `tars-authorization` | permissions per action declared in code, roles with allow and deny (spec/permissions.md), a cached check, a feature flag per permission, API keys bounded by what they list; adapters for Express, Fastify, NestJS and Next.js |
 | `tars-identity` | access tokens as spec/tokens.md says (ES256, JWKS, OpenID Connect Discovery), refresh tokens with rotation and reuse detection, revocation, magic links, and the sign-in endpoints of .NET with header, cookie or body delivery |
 | `tars-data-protection` | secrets encrypted at rest with AES-256-GCM, bound to a context, with versioned keys: the format of .NET (spec/protected-data.md) |
+| `tars-multitenancy` | the current tenant on AsyncLocalStorage, resolved from the token, `X-Tenant-Key`, the subdomain or your own source, refused when sources disagree (spec/headers.md); one instance per tenant and work per tenant; adapters for Express, Fastify, NestJS and Next.js |
 | `tars-observability` | OpenTelemetry traces, metrics and logs over OTLP, with the correlation id on the request span and on every log line |
 
-Families after phase 0, in order: observability (done), HTTP (done), user context (done), messaging (done), data (done), security (done), multitenancy,
+Families after phase 0, in order: observability (done), HTTP (done), user context (done), messaging (done), data (done), security (done), multitenancy (done),
 feature flags, communication, AI ([roadmap](../ROADMAP.md)).
 
 ## Observability
@@ -235,6 +236,34 @@ const stored = protector.protect(oauthRefreshToken, `integrations.credentials.${
 - **Protected data**: `{version}.{base64(nonce ‖ ciphertext ‖ tag)}`, the context as authenticated data: a value
   stored by a .NET service opens in Node. Keep old keys until nothing they encrypted is left.
 - Not yet: signing in with Google or Microsoft (OAuth client) and Tars as an OAuth/OIDC provider ([roadmap](../ROADMAP.md)).
+
+## Multitenancy
+
+```ts
+const resolution = { sources: [claimSource(), headerSource(), subdomainSource('app.example.com')] }
+app.use(tarsUser(bearer({ issuer, audience })))
+app.use(tarsTenant(resolution)) // Fastify: app.register(tarsTenant, resolution); Next.js: withTarsTenant(handler, resolution)
+app.get('/cards', tenantRequired, handler) // a 400 without a tenant; or requireTenant() anywhere
+
+// a database per tenant (or a schema, a client, anything): created once per tenant, reached through the current one
+const tenantDb = forTenant((key) => { const database = pgDatabase(pools.for(key)); return { unitOfWork: database.unitOfWork, outbox: sqlOutbox(database) } })
+const unitOfWork = forTenant(() => tenantDb.unitOfWork)
+const outbox = forTenant(() => tenantDb.outbox)
+
+// jobs and relays per tenant: each runs as its tenant, timers included
+await forEachTenant(await tenants.list(), () => outboxRelay({ outbox, transport }).start())
+```
+
+- **Resolution**: every source is read, and those that name a tenant must name the same one: the token says `acme`
+  and `X-Tenant-Key` says `globex` is a 403 `Tars.TenantMismatch`, so a header can't move a signed-in user to another
+  tenant. Without a tenant the request runs without one; `tenantRequired`, `tenantRequiredHook`, `tenantGuard`
+  (NestJS) or `{ required: true }` answer a 400 `Tars.TenantRequired`. `load` builds the tenant (code, properties)
+  from your store.
+- **Subdomain**: the one label in front of the base domain, so the base domain itself names no tenant.
+- **Propagation**: events carry the current tenant and handlers run as the event's tenant (through the outbox too);
+  `tenantHeaders()` gives `X-Tenant-Key` for an outgoing call.
+- **Isolation**: a database or a schema per tenant is `forTenant`; a shared table with a tenant column stays in your
+  repositories, filtered by `requireTenant().key`.
 
 ## Decisions
 

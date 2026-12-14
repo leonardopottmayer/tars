@@ -4,7 +4,8 @@ namespace Pottmayer.Tars.Multitenancy.Resolvers;
 
 /// <summary>
 /// Default implementation of <see cref="ITenantResolverPipeline"/>.
-/// Tries registered resolvers in registration order; returns first resolved result.
+/// Reads every registered resolver: the first resolved result wins when all that resolve agree,
+/// and sources that name different tenants give <see cref="TenantResolutionResult.Mismatch"/>.
 /// </summary>
 public sealed class TenantResolverPipeline : ITenantResolverPipeline
 {
@@ -20,12 +21,27 @@ public sealed class TenantResolverPipeline : ITenantResolverPipeline
         TenantResolutionRequest request,
         CancellationToken cancellationToken = default)
     {
-        foreach (var resolver in _resolvers)
+        return await ResolveAllAsync(_resolvers, request, cancellationToken).ConfigureAwait(false);
+    }
+
+    internal static async ValueTask<TenantResolutionResult> ResolveAllAsync(
+        IReadOnlyList<ITenantResolver> resolvers,
+        TenantResolutionRequest request,
+        CancellationToken cancellationToken)
+    {
+        TenantResolutionResult? first = null;
+        foreach (var resolver in resolvers)
         {
             var result = await resolver.ResolveAsync(request, cancellationToken).ConfigureAwait(false);
-            if (result.IsResolved)
+            if (result.IsMismatch)
                 return result;
+            if (!result.IsResolved)
+                continue;
+            if (first is null)
+                first = result;
+            else if (!string.Equals(first.TenantKey, result.TenantKey, StringComparison.Ordinal))
+                return TenantResolutionResult.Mismatch();
         }
-        return TenantResolutionResult.Unresolved();
+        return first ?? TenantResolutionResult.Unresolved();
     }
 }

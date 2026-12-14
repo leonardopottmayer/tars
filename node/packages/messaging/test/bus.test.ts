@@ -1,4 +1,5 @@
 import { currentContext, runWithContext } from '@leonardopottmayer/tars-context'
+import { currentTenant, runWithTenant } from '@leonardopottmayer/tars-multitenancy'
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import { cloudEventsFormat, createBus, defineEvent, type EventEnvelope, memoryTransport, type Transport } from '../src/index.js'
@@ -24,6 +25,18 @@ describe('bus', () => {
     expect(seen[0]!.event).toMatchObject({ name: 'orders.order-placed', version: 1, source: 'shop/orders', correlationId: 'req-9', routingKey: 'orders.order-placed' })
     expect(seen[0]!.event.id).toMatch(/^[0-9a-f-]{36}$/)
     expect(seen[0]!.correlationId).toBe('req-9')
+  })
+
+  it('publishes with the current tenant and runs handlers as the event tenant', async () => {
+    const { bus } = setup()
+    const seen: (string | undefined)[] = []
+    bus.subscribe(OrderPlaced, (_d, event) => void seen.push(`${event.tenantKey}:${currentTenant()?.key}`))
+    await bus.start()
+    await runWithTenant('acme', () => bus.publish(OrderPlaced, { orderId: 'o-1', total: '1' }))
+    await runWithTenant('acme', () => bus.publish(OrderPlaced, { orderId: 'o-2', total: '1' }, { tenantKey: 'globex' }))
+    await bus.publish(OrderPlaced, { orderId: 'o-3', total: '1' })
+    await runWithTenant('acme', () => bus.publish(OrderPlaced, { orderId: 'o-4', total: '1' }, { tenantKey: undefined }))
+    expect(seen).toEqual(['acme:acme', 'globex:globex', 'undefined:undefined', 'acme:acme'])
   })
 
   it('routes keyed events by pattern, relative to the name', async () => {

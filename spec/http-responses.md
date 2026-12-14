@@ -83,6 +83,8 @@ The framework's own codes are in the `Tars` area:
 | `Tars.HttpError` | any other status the framework answers by itself (405, 415, ...) |
 | `Tars.PermissionDenied` | the subject does not hold the permission the endpoint requires (403) |
 | `Tars.FeatureDisabled` | the endpoint sits behind a feature flag that is off (404) |
+| `Tars.TenantRequired` | the endpoint needs a tenant and the request names none (400, see [headers](headers.md#tenant)) |
+| `Tars.TenantMismatch` | the request's sources name different tenants (403, see [headers](headers.md#tenant)) |
 | `Tars.RateLimited` | too many requests (see [headers](headers.md#rate-limits)) |
 | `Tars.IdempotencyKeyMissing`, `Tars.IdempotencyKeyReused`, `Tars.IdempotencyInProgress` | see [headers](headers.md#idempotency) |
 

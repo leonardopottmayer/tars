@@ -1,0 +1,21 @@
+{
+  "description": "Tenant resolution. Each case: what the request carries (the token's tenant_key claim, the X-Tenant-Key header, the host), with every source enabled and the subdomain read against the base domain, and the result: the tenant key, null for none, or the error code.",
+  "baseDomain": "app.example.com",
+  "cases": [
+    { "claim": "acme", "expect": { "tenant": "acme" } },
+    { "header": "acme", "expect": { "tenant": "acme" } },
+    { "host": "acme.app.example.com", "expect": { "tenant": "acme" } },
+    { "claim": "acme", "header": "acme", "host": "acme.app.example.com", "expect": { "tenant": "acme" } },
+    { "claim": "acme", "host": "app.example.com", "expect": { "tenant": "acme" } },
+    { "host": "app.example.com", "expect": { "tenant": null } },
+    { "host": "localhost", "expect": { "tenant": null } },
+    { "host": "x.acme.app.example.com", "expect": { "tenant": null }, "reason": "more than one label in front of the base domain" },
+    { "host": "acme.other.example.com", "expect": { "tenant": null }, "reason": "another domain" },
+    { "host": "ACME.App.Example.com", "expect": { "tenant": "acme" }, "reason": "hosts compare in lowercase" },
+    { "header": "", "expect": { "tenant": null }, "reason": "an empty header names no tenant" },
+    { "claim": "acme", "header": "globex", "expect": { "error": "Tars.TenantMismatch" } },
+    { "header": "globex", "claim": "acme", "host": "acme.app.example.com", "expect": { "error": "Tars.TenantMismatch" } },
+    { "header": "acme", "host": "globex.app.example.com", "expect": { "error": "Tars.TenantMismatch" } },
+    { "expect": { "tenant": null } }
+  ]
+}

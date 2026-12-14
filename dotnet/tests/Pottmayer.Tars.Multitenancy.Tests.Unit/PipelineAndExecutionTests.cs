@@ -38,19 +38,31 @@ public class PipelineAndExecutionTests
     }
 
     [Fact]
-    public async Task Pipeline_returns_first_resolved_result()
+    public async Task Pipeline_returns_the_tenant_every_resolving_source_agrees_on()
     {
         var pipeline = new TenantResolverPipeline(
         [
             new NullTenantResolver(),
             new StaticTenantResolver("first"),
-            new StaticTenantResolver("second"),
+            new StaticTenantResolver("first"),
         ]);
 
         var result = await pipeline.ResolveAsync(new TenantResolutionRequest(), TestContext.Current.CancellationToken);
 
         result.IsResolved.Should().BeTrue();
         result.TenantKey.Should().Be("first");
+    }
+
+    [Fact]
+    public async Task Pipeline_and_composite_refuse_sources_that_disagree()
+    {
+        ITenantResolver[] resolvers = [new StaticTenantResolver("first"), new StaticTenantResolver("second")];
+        var ct = TestContext.Current.CancellationToken;
+
+        (await new TenantResolverPipeline(resolvers).ResolveAsync(new TenantResolutionRequest(), ct)).IsMismatch.Should().BeTrue();
+        (await new CompositeTenantResolver(resolvers).ResolveAsync(new TenantResolutionRequest(), ct)).IsMismatch.Should().BeTrue();
+        var nested = new TenantResolverPipeline([new CompositeTenantResolver(resolvers), new StaticTenantResolver("first")]);
+        (await nested.ResolveAsync(new TenantResolutionRequest(), ct)).IsMismatch.Should().BeTrue();
     }
 
     [Fact]
