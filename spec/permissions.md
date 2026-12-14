@@ -1,4 +1,4 @@
-# Permissions (v1, draft)
+# Permissions (v1)
 
 How a permission is named and how grants combine, so a role defined once means the same thing in every service, and one admin panel can manage the permissions of services written in different languages.
 
