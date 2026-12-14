@@ -1,0 +1,39 @@
+{
+  "name": "@leonardopottmayer/tars-authorization",
+  "version": "0.6.0",
+  "description": "Tars authorization: permissions per action declared in code, roles with allow and deny (spec/permissions.md), a cached check, feature flags per permission, API keys bounded by what they list, and adapters for Express, Fastify, NestJS and Next.js.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Leonardo Gian Pottmayer",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/leonardopottmayer/tars",
+    "directory": "node/packages/authorization"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "dependencies": {
+    "@leonardopottmayer/tars-caching": "workspace:*",
+    "@leonardopottmayer/tars-core": "workspace:*",
+    "@leonardopottmayer/tars-user-context": "workspace:*"
+  },
+  "devDependencies": {
+    "@leonardopottmayer/tars-http": "workspace:*",
+    "@types/express": "^5.0.6",
+    "express": "^5.3.0",
+    "fastify": "^5.12.9"
+  }
+}

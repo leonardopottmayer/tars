@@ -45,6 +45,9 @@
     },
     {
       "path": "packages/data-protection"
+    },
+    {
+      "path": "packages/authorization"
     }
   ]
 }
