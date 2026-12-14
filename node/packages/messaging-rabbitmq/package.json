@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-messaging-rabbitmq",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "RabbitMQ transport for tars-messaging, on rabbitmq-client: an exchange per event (fanout for broadcast, topic for keyed), one durable queue per service, publisher confirms, reconnection and a dead-letter queue. The topology the .NET packages use.",
   "type": "module",
   "exports": {

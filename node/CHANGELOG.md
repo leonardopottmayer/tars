@@ -1,3 +1,13 @@
+## [0.7.0](https://github.com/leonardopottmayer/tars/compare/node-v0.6.0...node-v0.7.0) (2026-12-14)
+
+### Features
+
+* **node/authorization:** permissions per action, as spec/permissions.md says ([dfbd312](https://github.com/leonardopottmayer/tars/commit/dfbd3122551480329e160134cf6dc7d6a0d89725))
+* **node/data-protection:** secrets encrypted at rest, as .NET does ([17f7c26](https://github.com/leonardopottmayer/tars/commit/17f7c26c7550289102c10594fa1a3fe7f5937486))
+* **node/identity:** access tokens, refresh tokens, revocation and magic links ([24bbdb0](https://github.com/leonardopottmayer/tars/commit/24bbdb0205b552b8934844fd8f513c930acf3ffd))
+* **node/identity:** the sign-in endpoints, as .NET maps them ([a1d59b8](https://github.com/leonardopottmayer/tars/commit/a1d59b840268b12a92e6e2b1f38374f8a9d1df36))
+* **node/user-context:** read the access token from a cookie too ([e1c1d0b](https://github.com/leonardopottmayer/tars/commit/e1c1d0bf95a86d3d7d4b015b6d5a53d9fc79af72))
+
 ## [0.6.0](https://github.com/leonardopottmayer/tars/compare/node-v0.5.0...node-v0.6.0) (2026-12-13)
 
 ### Features
