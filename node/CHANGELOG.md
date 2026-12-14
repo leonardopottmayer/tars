@@ -1,3 +1,9 @@
+## [0.9.0](https://github.com/leonardopottmayer/tars/compare/node-v0.8.0...node-v0.9.0) (2026-12-14)
+
+### Features
+
+* **node/feature-flags:** global switches declared in code, overrides from your store ([11801b2](https://github.com/leonardopottmayer/tars/commit/11801b2011873e0499705f7899dd7f782e9b16ed))
+
 ## [0.8.0](https://github.com/leonardopottmayer/tars/compare/node-v0.7.0...node-v0.8.0) (2026-12-14)
 
 ### ⚠ BREAKING CHANGES
