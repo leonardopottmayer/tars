@@ -1,3 +1,21 @@
+## [0.13.0](https://github.com/leonardopottmayer/tars/compare/dotnet-v0.12.0...dotnet-v0.13.0) (2026-12-14)
+
+### ⚠ BREAKING CHANGES
+
+* **dotnet/multitenancy:** resolvers no longer stop at the first that resolves; sources that disagree are
+refused. The tenant middleware needs an IHttpErrorMapper registered.
+
+### Features
+
+* **dotnet/multitenancy:** sources must agree on the tenant, and endpoints can require one ([26c84ae](https://github.com/leonardopottmayer/tars/commit/26c84aee0635a7b2a5becb919f7259442c33bbf3))
+* **node/authorization:** permissions per action, as spec/permissions.md says ([dfbd312](https://github.com/leonardopottmayer/tars/commit/dfbd3122551480329e160134cf6dc7d6a0d89725))
+* **node/data-protection:** secrets encrypted at rest, as .NET does ([17f7c26](https://github.com/leonardopottmayer/tars/commit/17f7c26c7550289102c10594fa1a3fe7f5937486))
+* **node/identity:** access tokens, refresh tokens, revocation and magic links ([24bbdb0](https://github.com/leonardopottmayer/tars/commit/24bbdb0205b552b8934844fd8f513c930acf3ffd))
+* **node/identity:** the sign-in endpoints, as .NET maps them ([a1d59b8](https://github.com/leonardopottmayer/tars/commit/a1d59b840268b12a92e6e2b1f38374f8a9d1df36))
+* **node/messaging:** events carry the current tenant, and handlers run as theirs ([e09928a](https://github.com/leonardopottmayer/tars/commit/e09928a9572c14b13268aa7a6eceb277ba8e73e7))
+* **node/multitenancy:** the current tenant, resolved as spec/headers.md says ([88ea9b7](https://github.com/leonardopottmayer/tars/commit/88ea9b71a81d6247516e4686aeab54d06fd37ca9))
+* **node/user-context:** read the access token from a cookie too ([e1c1d0b](https://github.com/leonardopottmayer/tars/commit/e1c1d0bf95a86d3d7d4b015b6d5a53d9fc79af72))
+
 ## [0.12.0](https://github.com/leonardopottmayer/tars/compare/dotnet-v0.11.1...dotnet-v0.12.0) (2026-12-13)
 
 ### Features
