@@ -1,0 +1,28 @@
+{
+  "name": "@leonardopottmayer/tars-data-protection",
+  "version": "0.11.0",
+  "description": "Tars data protection: secrets encrypted at rest with AES-256-GCM, bound to a context, with versioned keys; the same format as the .NET packages (spec/protected-data.md).",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Leonardo Gian Pottmayer",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/leonardopottmayer/tars",
+    "directory": "node/packages/data-protection"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  }
+}

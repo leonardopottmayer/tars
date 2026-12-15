@@ -1,0 +1,39 @@
+{
+  "name": "@leonardopottmayer/tars-data-mongodb",
+  "version": "0.11.0",
+  "description": "Tars data for MongoDB: the unit of work on driver sessions and transactions, and the outbox and inbox in collections. Works under Mongoose too.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Leonardo Gian Pottmayer",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/leonardopottmayer/tars",
+    "directory": "node/packages/data-mongodb"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "dependencies": {
+    "@leonardopottmayer/tars-data": "workspace:*"
+  },
+  "peerDependencies": {
+    "mongodb": ">=6"
+  },
+  "devDependencies": {
+    "@leonardopottmayer/tars-messaging": "workspace:*",
+    "mongodb": ">=6",
+    "mongoose": "^9.13.4"
+  }
+}

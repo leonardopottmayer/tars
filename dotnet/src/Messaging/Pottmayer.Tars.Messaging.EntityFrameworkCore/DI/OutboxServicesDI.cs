@@ -97,11 +97,14 @@ public static class OutboxServicesDI
     /// <summary>
     /// Registers <see cref="IOutboxRepository"/>, the store the bus writes to and the relay drains.
     /// Transient, like other Tars repositories: each instance captures the ambient context at construction.
+    /// Also registers the <see cref="IOutboxDialectResolver"/> the relay's claim needs; register your own
+    /// first to add a database Tars doesn't know.
     /// </summary>
     public static IServiceCollection AddTarsOutboxStore(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
         services.TryAddTransient<IOutboxRepository, OutboxRepository>();
+        services.TryAddSingleton<IOutboxDialectResolver, OutboxDialectResolver>();
         return services;
     }
 

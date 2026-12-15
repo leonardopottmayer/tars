@@ -1,0 +1,47 @@
+{
+  "name": "@leonardopottmayer/tars-identity",
+  "version": "0.11.0",
+  "description": "Tars identity: access tokens issued as spec/tokens.md says (ES256, JWKS, OpenID Connect Discovery), refresh tokens with rotation and reuse detection, revocation, magic links, and sign-in endpoints with header, cookie or body delivery for Express, Fastify, NestJS and Next.js.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "default": "./dist/node.js"
+    },
+    "./fastify": {
+      "types": "./dist/fastify.d.ts",
+      "default": "./dist/fastify.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Leonardo Gian Pottmayer",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/leonardopottmayer/tars",
+    "directory": "node/packages/identity"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "dependencies": {
+    "@leonardopottmayer/tars-core": "workspace:*",
+    "@leonardopottmayer/tars-user-context": "workspace:*",
+    "jose": "^6.3.1"
+  },
+  "devDependencies": {
+    "@leonardopottmayer/tars-http": "workspace:*",
+    "@types/express": "^5.0.6",
+    "express": "^5.3.0",
+    "fastify": "^5.12.9"
+  }
+}

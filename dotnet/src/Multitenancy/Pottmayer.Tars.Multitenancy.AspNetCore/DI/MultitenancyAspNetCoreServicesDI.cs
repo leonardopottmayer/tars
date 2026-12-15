@@ -44,10 +44,11 @@ public static class MultitenancyAspNetCoreServicesDI
     /// Use with <c>AddTarsTenantResolution(o => o.AddResolver&lt;SubdomainTenantResolver&gt;())</c>.
     /// </summary>
     /// <param name="services">The service collection to update.</param>
+    /// <param name="baseDomain">The application's domain (<c>app.example.com</c>): the tenant is the one label in front of it.</param>
     /// <returns>The updated service collection.</returns>
-    public static IServiceCollection AddTarsSubdomainTenantResolver(this IServiceCollection services)
+    public static IServiceCollection AddTarsSubdomainTenantResolver(this IServiceCollection services, string? baseDomain = null)
     {
-        services.TryAddSingleton<SubdomainTenantResolver>();
+        services.TryAddSingleton(new SubdomainTenantResolver(baseDomain));
         return services;
     }
 }

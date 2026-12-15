@@ -10,7 +10,7 @@ import { constants } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type { Instrumentation } from '@opentelemetry/instrumentation'
-import { startObservability } from './index.js'
+import { maskBotTokens, startObservability } from './index.js'
 
 const PACKAGES: Record<string, [string, string]> = {
   http: ['@opentelemetry/instrumentation-http', 'HttpInstrumentation'],
@@ -36,8 +36,9 @@ for (const name of names) {
     .catch(() => {
       throw new Error(`TARS__OBSERVABILITY__INSTRUMENTATIONS lists "${name}": install ${pkg}.`)
     })
-  // @fastify/otel registers its plugin on every Fastify instance only when asked to.
-  instrumentations.push(new module[exported](name === 'fastify' ? { registerOnInitialization: true } : undefined))
+  // @fastify/otel registers its plugin on every Fastify instance only when asked to; undici spans must not carry a bot token.
+  const config = name === 'fastify' ? { registerOnInitialization: true } : name === 'undici' ? { requestHook: maskBotTokens } : undefined
+  instrumentations.push(new module[exported](config))
 }
 
 const sdk = startObservability({ instrumentations })

@@ -7,6 +7,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Pottmayer.Tars.Multitenancy\Pottmayer.Tars.Multitenancy.csproj" />
+    <ProjectReference Include="..\..\Web\Pottmayer.Tars.Web.Http.AspNetCore\Pottmayer.Tars.Web.Http.AspNetCore.csproj" />
   </ItemGroup>
 
 </Project>

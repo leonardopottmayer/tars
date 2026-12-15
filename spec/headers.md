@@ -21,6 +21,13 @@ Keeping both is deliberate (D5): the trace id is lost wherever a trace isn't pro
 
 When the tenant comes from the token, the claim is `tenant_key` (see [tokens](tokens.md)). A service that resolves the tenant passes it on outgoing calls in `X-Tenant-Key` and on events in `tenantkey`.
 
+A service resolves the tenant from the sources it is configured to read: the `tenant_key` claim, `X-Tenant-Key`, the subdomain (the one label in front of the application's base domain, the host compared without its port and in lowercase: with `app.example.com`, `acme.app.example.com` is `acme`, and `app.example.com` or `x.acme.app.example.com` names none), or its own. Every source is read, and every one that names a tenant must name the same one:
+
+- No source names one: the request has no tenant. An endpoint that needs one answers `400`, code `Tars.TenantRequired`.
+- Two sources name different tenants (the token says `acme`, `X-Tenant-Key` says `globex`): `403`, code `Tars.TenantMismatch`, before any handler runs. A signed-in user can't reach another tenant by changing a header.
+
+Vectors: [`conformance/tenant-resolution.json`](conformance/tenant-resolution.json).
+
 ## Credentials
 
 | Header | Rule |

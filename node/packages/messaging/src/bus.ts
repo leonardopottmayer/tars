@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from 'node:async_hooks'
 import { randomUUID } from 'node:crypto'
 import { contextFromHeaders, CORRELATION_HEADER, currentContext, runWithContext } from '@leonardopottmayer/tars-context'
 import { type EventDefinition, matchesTopic, routingKey } from './events.js'
@@ -5,8 +6,13 @@ import { cloudEventsFormat, type EventEnvelope, type EventFormat, tarsFormat } f
 
 /** What a transport puts on the broker. */
 export interface OutgoingMessage {
+  /** The event id, unique per event: an outbox or a broker can deduplicate by it. */
+  readonly eventId: string
   /** The event name: the exchange (RabbitMQ) or topic (Kafka). */
   readonly name: string
+  readonly version: number
+  /** When the event happened (ISO 8601). */
+  readonly occurredAt: string
   readonly keyed: boolean
   readonly routingKey: string
   readonly contentType: string
@@ -31,11 +37,19 @@ export interface Transport {
   close(): Promise<void>
 }
 
+// tars-multitenancy's current tenant, read and set by the shared symbol so this package needs no dependency on it.
+const tenants = ((globalThis as Record<symbol, unknown>)[Symbol.for('tars.tenant')] ??= new AsyncLocalStorage()) as AsyncLocalStorage<{
+  key: string
+  code: string
+  properties: Record<string, unknown>
+}>
+
 export type EventHandler<T> = (data: T, event: EventEnvelope<T>) => void | Promise<void>
 
 export interface PublishOptions {
   /** The routing suffix of a keyed event: `agenda.task_done` makes `{name}.agenda.task_done`. */
   key?: string
+  /** Default: the current tenant (tars-multitenancy). */
   tenantKey?: string
   headers?: Record<string, string>
 }
@@ -75,8 +89,8 @@ export interface EventBus {
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 /**
- * The bus: publishes events in the configured format, with the current correlation id, and runs each handler inside
- * the event's context, retrying with backoff and dead-lettering what still fails.
+ * The bus: publishes events in the configured format, with the current correlation id and tenant, and runs each
+ * handler inside the event's context and as its tenant, retrying with backoff and dead-lettering what still fails.
  */
 export function createBus(options: BusOptions): EventBus {
   const { transport, source, format = tarsFormat, formats = [tarsFormat, cloudEventsFormat], retries = 3, retryDelayMs = 200 } = options
@@ -111,7 +125,11 @@ export function createBus(options: BusOptions): EventBus {
       const matching = subscriptions.filter(
         (s) => s.definition.name === event!.name && (!s.pattern || matchesTopic(s.pattern, event!.routingKey)),
       )
-      await runWithContext(context, () => Promise.all(matching.map((s) => handle(s, event!))))
+      const tenantKey = event.tenantKey
+      const run = () => Promise.all(matching.map((s) => handle(s, event!)))
+      await runWithContext(context, () =>
+        tenantKey ? tenants.run({ key: tenantKey, code: tenantKey, properties: {} }, run) : tenants.exit(run),
+      )
     } catch (error) {
       options.onError?.(error, event)
       throw error
@@ -130,14 +148,17 @@ export function createBus(options: BusOptions): EventBus {
         occurredAt: new Date().toISOString(),
         source,
         correlationId: currentContext()?.correlationId,
-        tenantKey: publish.tenantKey,
+        tenantKey: publish.tenantKey ?? tenants.getStore()?.key,
         routingKey: routingKey(definition.name, definition.keyed ? publish.key : null),
         headers: publish.headers ?? {},
         data,
       }
       const writer = definition.format ?? format
       await transport.publish({
+        eventId: event.id,
         name: definition.name,
+        version: definition.version,
+        occurredAt: event.occurredAt,
         keyed: definition.keyed,
         routingKey: event.routingKey,
         contentType: writer.contentType,

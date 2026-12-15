@@ -21,10 +21,24 @@ written for one framework only: the core is plain TypeScript, and each framework
 | `tars-messaging` | integration events (names, versions, routing keys from the spec), the Tars envelope and CloudEvents formats, retries and dead letters, and an in-process transport |
 | `tars-messaging-rabbitmq` | the RabbitMQ transport (rabbitmq-client), with the topology of the .NET packages |
 | `tars-messaging-kafka` | the Kafka transport (Confluent's client, librdkafka), broadcast events only |
+| `tars-data` | the unit of work on AsyncLocalStorage for any database or ORM, the transactional outbox and its relay, and the inbox, as ports |
+| `tars-data-sql` | the outbox and inbox in SQL tables shared with .NET; dialects for PostgreSQL, MySQL, SQL Server, SQLite and Oracle; connectors for pg, Postgres.js, mysql2, mssql, oracledb, node:sqlite, better-sqlite3, Prisma, Drizzle, Kysely, TypeORM, Knex (and Objection), MikroORM and Sequelize |
+| `tars-data-mongodb` | the unit of work on MongoDB sessions and the outbox and inbox in collections; Mongoose models join it |
+| `tars-authorization` | permissions per action declared in code, roles with allow and deny (spec/permissions.md), a cached check, a feature flag per permission, API keys bounded by what they list; adapters for Express, Fastify, NestJS and Next.js |
+| `tars-identity` | access tokens as spec/tokens.md says (ES256, JWKS, OpenID Connect Discovery), refresh tokens with rotation and reuse detection, revocation, magic links, and the sign-in endpoints of .NET with header, cookie or body delivery |
+| `tars-data-protection` | secrets encrypted at rest with AES-256-GCM, bound to a context, with versioned keys: the format of .NET (spec/protected-data.md) |
+| `tars-multitenancy` | the current tenant on AsyncLocalStorage, resolved from the token, `X-Tenant-Key`, the subdomain or your own source, refused when sources disagree (spec/headers.md); one instance per tenant and work per tenant; adapters for Express, Fastify, NestJS and Next.js |
+| `tars-feature-flags` | global switches declared in code with a default and a parent, overrides from your store cached in tars-caching, a 404 `Tars.FeatureDisabled`; plugs into tars-authorization; adapters for Express, Fastify, NestJS and Next.js |
+| `tars-email` | one `EmailSender` contract and a logging sender for development and tests |
+| `tars-email-smtp` | e-mail over SMTP with nodemailer |
+| `tars-telegram` | a stateless Telegram Bot API client over fetch: send, voice, inline keyboards, long polling, files, webhooks; several bots by name; failures that say whether a retry can help |
+| `tars-ai` | chat with tool calling and text to speech behind provider-neutral contracts, an `AiError` that says whether a retry can help, providers by name |
+| `tars-ai-gemini` | Gemini chat (tools, attachments, reasoning, streaming) and speech (WAV, streamed PCM) over fetch, retrying transient failures |
+| `tars-ai-mcp` | tars-authorization on the tools of an MCP server built with the official SDK, and Tars errors as tool errors |
 | `tars-observability` | OpenTelemetry traces, metrics and logs over OTLP, with the correlation id on the request span and on every log line |
 
-Families after phase 0, in order: observability (done), HTTP (done), user context (done), messaging (done), data, security, multitenancy,
-feature flags, communication, AI ([roadmap](../ROADMAP.md)).
+Families after phase 0, in order: observability (done), HTTP (done), user context (done), messaging (done), data (done), security (done), multitenancy (done),
+feature flags (done), communication (done), AI (done) ([roadmap](../ROADMAP.md)).
 
 ## Observability
 
@@ -47,6 +61,9 @@ It has to start before the app imports what it instruments. Three ways:
   it and load it with `node --import ./observability.js app.js`. Call `shutdown()` before exit to send what is buffered.
 - **Next.js**: call `startObservability()` from `register()` in `instrumentation.ts` (see `examples/next`). Next.js
   creates its own spans; the correlation id goes on the route handler's span.
+
+Outgoing `fetch` spans mask a Telegram bot token in `url.full` (`/bot***/`): `register` does it, and an app that builds
+`UndiciInstrumentation` itself passes `{ requestHook: maskBotTokens }`.
 
 Logs: pino is the default (Fastify's own logger, and usable in NestJS). `pino({ mixin: correlationFields })` adds the
 correlation id; the `pino` instrumentation adds `trace_id` and `span_id` and sends the logs over OTLP.
@@ -128,9 +145,225 @@ await bus.publish(Interaction, { text: 'done' }, { key: 'agenda.task_done' })
   Keyed events are refused at startup and at publish (spec/events.md). The client is native: pnpm needs
   `allowBuilds: '@confluentinc/kafka-javascript': true`.
 - `memoryTransport()` delivers inside the process: tests, and modules of one process.
-- Not yet: the outbox and the inbox (they write in the application's transaction: the data family), the MassTransit
-  envelope (only to talk to MassTransit services), and OpenTelemetry spans for the brokers (OpenTelemetry's own
+- The outbox and the inbox are in the data family (below). Not yet: the MassTransit envelope (only to talk to MassTransit services), and OpenTelemetry spans for the brokers (OpenTelemetry's own
   instrumentations cover amqplib and kafkajs, not these two clients; community ones exist for the Kafka client).
+
+## Data
+
+The domain and the use cases depend on ports; databases and ORMs are adapters. Tars gives the unit of work, the
+outbox and the inbox; repositories stay the application's own ports, written with its ORM.
+
+```ts
+// adapters: one connector per database (subpath of tars-data-sql, or tars-data-mongodb)
+const database = prismaDatabase(prisma, postgres) // or pgDatabase(pool), knexDatabase(knex, mysql), mongoDatabase(client, db)...
+const bus = createBus({
+  transport: outboxTransport({ transport: rabbitMqTransport({ connection, queue: 'orders' }), outbox: sqlOutbox(database), unitOfWork: database.unitOfWork }),
+  source: 'shop/orders',
+})
+outboxRelay({ outbox: sqlOutbox(database), transport: rabbitMqTransport({ connection, queue: 'orders' }) }).start()
+
+// a repository (adapter) writes in the open transaction
+class PrismaOrders implements Orders {
+  save(order: Order) { return database.unitOfWork.transaction()!.order.create({ data: order }) }
+}
+
+// the use case sees only ports: UnitOfWork, Orders, EventBus
+await unitOfWork.run(async () => {
+  await orders.save(order)
+  await bus.publish(OrderPlaced, { orderId: order.id }) // committed with the order, or not at all
+})
+
+// a consumer handles each event once
+const once = withInbox({ unitOfWork: database.unitOfWork, inbox: sqlInbox(database), consumer: 'billing.charge-order' })
+bus.subscribe(OrderPlaced, once(async (data) => { /* its writes commit with the inbox record */ }))
+```
+
+- **Unit of work**: `run` opens a transaction the way the database does and keeps it on AsyncLocalStorage; a `run`
+  inside a `run` joins it. Any database is one function away: `unitOfWork((work) => db.transaction(work))`.
+- **Tables**: `tars_outbox_message` and `tars_inbox_message`, with the table and column names of Tars for .NET; on
+  PostgreSQL the script is the same as .NET's, so a Node and a .NET service can share the table. The scripts are in
+  `tars-data-sql/sql/{outbox,inbox}.{postgres,mysql,sqlserver,sqlite,oracle}.sql`: run them as migrations (migris or
+  any other tool). On MongoDB, the collections take the same names; `createOutboxIndexes` creates the indexes.
+- **Relay**: every `pollingIntervalMs` (5 s) it claims `batchSize` (100) due messages, hidden from other relays for
+  `leaseMs` (5 min), so any number of instances can run. A failed delivery waits 2^n s (at most 5 min); after
+  `maxAttempts` (8) it is dead. Dispatched messages are purged after `retentionMs` (7 days). The same defaults as .NET.
+- **Claiming**: `FOR UPDATE SKIP LOCKED` on PostgreSQL, MySQL and Oracle; on SQL Server one `UPDATE` over a CTE with
+  `UPDLOCK, READPAST` (a locking SELECT then an UPDATE deadlocks between relays there); SQLite has one writer, so
+  its connectors start every transaction with `BEGIN IMMEDIATE`. Another database is a `SqlDialect` more;
+  another driver or ORM is a `SqlDatabase` more (`dialect`, `unitOfWork`, `executor`).
+- **Inbox**: the handler and the record commit together; a redelivery finds the record and is skipped. Tars never
+  deletes inbox rows: purge them past the longest redelivery you expect (a TTL index on MongoDB).
+- **ORMs**: an ORM can sit on any database, so its connector takes the dialect. Prisma ends interactive
+  transactions after 5 s (`prismaDatabase(prisma, dialect, { timeout })`); Drizzle on better-sqlite3 can't run async
+  transactions (use `betterSqlite3Database`); SQLite through an ORM starts transactions as the ORM does, not
+  `BEGIN IMMEDIATE`. MongoDB needs a replica set for transactions, and the driver retries a unit of work on
+  transient errors.
+- Not yet: a generic repository port (repositories are the application's own), and Cassandra or other databases
+  without transactions.
+
+## Security
+
+```ts
+// the service that signs users in
+const issuer = await tokenIssuer({ issuer: 'https://auth.example.com', audience: 'orders-api', keys: [{ kid: '2026-12', privateKeyPem }] })
+const identity = identityEndpoints({
+  issuer,
+  refresh: refreshTokens({ store: myRefreshTokenStore }),
+  password: async ({ username, password }) => {
+    const user = await users.check(username, password) // your own hashing (argon2id, scrypt...)
+    return user && { subject: user.id }
+  },
+  revocation: { store: myRevocationStore },
+})
+app.use(tarsUser(revocationCheck(bearer({ issuer: issuer.discovery().issuer, audience: 'orders-api' }), myRevocationStore)))
+app.use(identityMiddleware(identity)) // Fastify: app.register(tarsIdentity, { identity }); Next.js: identity.handle(request)
+
+// every service: who may do what
+const catalog = permissionCatalog((p) => p.module('finances').resource('cards').crud().resource('imports').actions('run'))
+const authz = authorization({ catalog, store: { grants: (userId) => myGrants(userId) }, cache: redisCache(redis) })
+app.delete('/cards/:id', requirePermission(authz, 'finances.cards.delete'), handler) // or await authz.authorize('...') anywhere
+
+// secrets at rest
+const protector = secretProtector({ keys: { '2026-12': keyBase64 }, activeKeyVersion: '2026-12' })
+const stored = protector.protect(oauthRefreshToken, `integrations.credentials.${id}`)
+```
+
+- **Tokens**: `tokenIssuer` signs ES256 with one key and keeps older public keys in the JWKS while their tokens
+  expire; `HS256` with a `secret` is for a single service, without discovery. Keys are checked when it is built.
+- **Endpoints**: the same paths and bodies as .NET (`/identity/sign-in/password`, `/sign-in/api-key`,
+  `/sign-in/magic-link/request` and `/consume`, `/refresh`, `/sign-out`), each only when its flow is configured, plus
+  discovery and the JWKS. Delivery `header` (default), `cookie` (HttpOnly `tars.at` and `tars.rt`; read them back with
+  `bearer({ cookie: 'tars.at' })`), `body`, or `hybrid` (`X-Client-Type: web` or `api`). Rate-limit the paths with
+  your framework.
+- **Stores**: refresh tokens, revocations and magic links are ports with in-memory implementations; keep them in your
+  database. They hold only SHA-256 hashes, in the same format as .NET.
+- **Permissions**: `module.resource.action`, declared in code and checked when the catalog is built. Grants come from
+  your store (roles ∪ allows − denies, deny wins) and are cached for 5 minutes per user; call `invalidate(userId)`
+  after a user's grants change and `invalidateAll()` after a role does. With a shared cache (Redis) it reaches every
+  instance. A permission with a feature needs `features`: `flags.isEnabled` from tars-feature-flags.
+- **API keys**: a user whose claims carry `api_key_id` and `api_key_access: 'listed'` does only what the owner holds
+  and `api_key_permission` lists.
+- **Protected data**: `{version}.{base64(nonce ‖ ciphertext ‖ tag)}`, the context as authenticated data: a value
+  stored by a .NET service opens in Node. Keep old keys until nothing they encrypted is left.
+- Not yet: signing in with Google or Microsoft (OAuth client) and Tars as an OAuth/OIDC provider ([roadmap](../ROADMAP.md)).
+
+## Multitenancy
+
+```ts
+const resolution = { sources: [claimSource(), headerSource(), subdomainSource('app.example.com')] }
+app.use(tarsUser(bearer({ issuer, audience })))
+app.use(tarsTenant(resolution)) // Fastify: app.register(tarsTenant, resolution); Next.js: withTarsTenant(handler, resolution)
+app.get('/cards', tenantRequired, handler) // a 400 without a tenant; or requireTenant() anywhere
+
+// a database per tenant (or a schema, a client, anything): created once per tenant, reached through the current one
+const tenantDb = forTenant((key) => { const database = pgDatabase(pools.for(key)); return { unitOfWork: database.unitOfWork, outbox: sqlOutbox(database) } })
+const unitOfWork = forTenant(() => tenantDb.unitOfWork)
+const outbox = forTenant(() => tenantDb.outbox)
+
+// jobs and relays per tenant: each runs as its tenant, timers included
+await forEachTenant(await tenants.list(), () => outboxRelay({ outbox, transport }).start())
+```
+
+- **Resolution**: every source is read, and those that name a tenant must name the same one: the token says `acme`
+  and `X-Tenant-Key` says `globex` is a 403 `Tars.TenantMismatch`, so a header can't move a signed-in user to another
+  tenant. Without a tenant the request runs without one; `tenantRequired`, `tenantRequiredHook`, `tenantGuard`
+  (NestJS) or `{ required: true }` answer a 400 `Tars.TenantRequired`. `load` builds the tenant (code, properties)
+  from your store.
+- **Subdomain**: the one label in front of the base domain, so the base domain itself names no tenant.
+- **Propagation**: events carry the current tenant and handlers run as the event's tenant (through the outbox too);
+  `tenantHeaders()` gives `X-Tenant-Key` for an outgoing call.
+- **Isolation**: a database or a schema per tenant is `forTenant`; a shared table with a tenant column stays in your
+  repositories, filtered by `requireTenant().key`.
+
+## Feature flags
+
+```ts
+const flags = featureFlags({
+  catalog: featureFlagCatalog(
+    [{ key: 'finances' }, { key: 'finances.import', parent: 'finances' }, { key: 'finances.open-banking', defaultOn: false, parent: 'finances' }],
+    notesFlags, // each module declares its own
+  ),
+  store: { overrides: () => db.featureFlagOverrides() }, // Record<key, boolean>; or memoryFeatureFlagStore()
+  cache: redisCache(redis), // optional: shared, so invalidate() reaches every instance
+})
+app.post('/imports', requireFeature(flags, 'finances.import'), handler) // Fastify: featureHook; NestJS: featureGuard; Next.js: withFeature
+authorization({ catalog, store, features: flags.isEnabled })
+```
+
+- **Global, not per user**: a flag turns a module or a capability off for everyone; per-user rules are permissions.
+- **Parents**: a flag is on when its override (or default) is on and so is every ancestor's: `finances` off turns
+  `finances.import` off. The catalog refuses blank or duplicate keys, unknown parents and cycles when it is built, and
+  an undeclared key throws: it is a typo, not a disabled feature.
+- **Overrides**: the store only reads them; write them in your own unit of work (with an audit entry), then call
+  `invalidate()`. They are cached for 5 minutes (`ttlMs`); overrides of keys no longer declared are ignored.
+- **Off**: a 404 `Tars.FeatureDisabled`, answered by tars-http's error handler like any other Tars error.
+
+## Communication
+
+```ts
+const email = process.env.NODE_ENV === 'production'
+  ? smtpEmailSender({ host: 'smtp.example.com', username, password, from: 'noreply@example.com', fromName: 'Example' })
+  : loggingEmailSender()
+await email.send({ to: ['ana@example.com'], subject: 'Welcome', body: '<h1>Hi</h1>', html: true })
+
+const bots = telegramBots({ default: { token: process.env.TELEGRAM_TOKEN! }, assistant: { token: process.env.ASSISTANT_TOKEN! } })
+await bots.get().sendMessage({ chatId, text: escapeMarkdownV2('Done (09:00)!'), parseMode: 'MarkdownV2', keyboard: [[callbackButton('Undo', 'undo:42')]] })
+const updates = await bots.get('assistant').getUpdates(offset, 30) // offset: the last updateId + 1, kept by you
+
+app.post('/telegram', (req, res) => {
+  if (!isValidSecretToken(req.get(SECRET_TOKEN_HEADER), secret)) return void res.sendStatus(401)
+  handle(parseUpdate(req.body))
+  res.sendStatus(200)
+})
+```
+
+- **Transport only**: nothing queues, retries or persists. A sender throws when delivery fails; a `TelegramError` says
+  whether retrying can help (`permanent`: every 4xx but 429) and how long Telegram asked to wait (`retryAfterSeconds`).
+  The polling offset is yours to keep.
+- **E-mail**: SMTP opens a connection per message, requires STARTTLS by default (`startTls: false` for TLS on 465 or an
+  open relay such as Mailpit), and authenticates only when `username` is set. Options are checked when the sender is
+  built.
+- **Telegram**: one consumer per token (a second poller, or polling while a webhook is set, is a 409), so give each bot
+  its own token. Updates come normalized (a caption is the text, a photo is its largest size); `parseUpdate` does the
+  same for a webhook body. `downloadFile` buffers the file: fine under the public API's 20 MB limit. The token never
+  appears in an error message, and client spans mask it (see Observability). Not yet: editing or deleting messages,
+  sending photos or documents, reply keyboards, other update kinds.
+
+## AI
+
+```ts
+const chat = aiProviders({ gemini: geminiChat({ apiKey: process.env.GEMINI_API_KEY }) }).get(user.aiProvider)
+const completion = await chat.complete({
+  model: 'gemini-3-flash',
+  messages: [systemMessage('Turn requests into one tool call.'), userMessage('me lembra do dentista amanhã às 9')],
+  tools: [{ name: 'create_reminder', description: 'Creates a reminder.', parameters: { type: 'object', properties: { title: { type: 'string' } } } }],
+  temperature: 0,
+  apiKey: user.geminiKey, // optional: the user's own key
+})
+for (const call of completion.toolCalls) run(call.name, validate(call.arguments)) // the model never runs anything itself
+for await (const update of chat.stream(request)) if (update.textDelta) write(update.textDelta)
+
+const speech = geminiSpeech({ apiKey })
+const audio = await speech.synthesize({ model: 'gemini-2.5-flash-preview-tts', text: 'Pronto.', voice: 'Kore', style: 'calm' })
+
+// MCP, with the official SDK: register the tools, then apply the permissions
+server.registerTool('notes_delete_page', { description: 'Deletes a page.', inputSchema: { id: z.string() } }, toolErrors(deletePage))
+mcpPermissions(server, authz, { notes_delete_page: ['notes.pages.delete'] })
+```
+
+- **Transport only**: no conversation history, no prompts, no persistence. The model and the key come with each
+  request, so one client serves every model and every user can bring their own key.
+- **Failures**: an `AiError` with `permanent` (a bad key, request or model: stop) or not (unreachable, overloaded).
+  Gemini retries 408, 429, 5xx and network failures 3 times with backoff and jitter, honouring `Retry-After`
+  (`maxRetries: 0` turns it off).
+- **Tool calls**: keep the assistant message as it came and send it back with the results (`toolMessage`, in the
+  order of the calls): Gemini 3 needs each call's signature to go on.
+- **Speech**: `synthesize` returns a WAV (raw PCM wrapped, or a whole WAV as it came); `stream` yields 16-bit PCM pieces
+  as they are generated, so playback can start at once. `GEMINI_VOICES` lists the voices.
+- **MCP**: `tools/list` leaves out what the current user (tars-user-context) may not use and `tools/call` answers it
+  as an unknown tool; a permission for a tool that is not registered stops the server. `toolErrors` returns a
+  `TarsError` as `isError` with `code: detail`. The transport and authentication are the app's: run the transport's
+  `handleRequest` after `tarsUser`.
 
 ## Decisions
 

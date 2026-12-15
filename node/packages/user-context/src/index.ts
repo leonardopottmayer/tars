@@ -71,6 +71,11 @@ export interface BearerOptions {
   clockTolerance?: number
   /** The discovery path. Default `/.well-known/openid-configuration`. */
   discoveryPath?: string
+  /**
+   * A cookie that carries the token when there is no `Authorization` header (tars-identity's cookie delivery writes
+   * `tars.at`). Default none: only the header.
+   */
+  cookie?: string
 }
 
 /**
@@ -79,7 +84,7 @@ export interface BearerOptions {
  * required claims.
  */
 export function bearer(options: BearerOptions): Authenticator {
-  const { issuer, audience, secret, clockTolerance = 60, discoveryPath = '/.well-known/openid-configuration' } = options
+  const { issuer, audience, secret, clockTolerance = 60, discoveryPath = '/.well-known/openid-configuration', cookie } = options
   const algorithms = options.algorithms ?? [secret ? 'HS256' : 'ES256']
   let jwks: ReturnType<typeof createRemoteJWKSet> | undefined
   const discover = async () => {
@@ -93,9 +98,9 @@ export function bearer(options: BearerOptions): Authenticator {
 
   return async (header) => {
     const authorization = header('authorization')
-    if (!authorization) return undefined
-    const token = /^Bearer +(\S+)$/i.exec(authorization.trim())?.[1]
-    if (!token) throw new InvalidTokenError('The Authorization header is not a Bearer token.')
+    const token = authorization ? /^Bearer +(\S+)$/i.exec(authorization.trim())?.[1] : cookie && readCookie(header('cookie'), cookie)
+    if (authorization && !token) throw new InvalidTokenError('The Authorization header is not a Bearer token.')
+    if (!token) return undefined
     const verifyOptions = {
       issuer,
       audience,
@@ -113,6 +118,15 @@ export function bearer(options: BearerOptions): Authenticator {
       throw error
     }
   }
+}
+
+/** A cookie's value from a `Cookie` header. */
+export function readCookie(header: string | null | undefined, name: string): string | undefined {
+  for (const part of header?.split(';') ?? []) {
+    const eq = part.indexOf('=')
+    if (eq > 0 && part.slice(0, eq).trim() === name) return decodeURIComponent(part.slice(eq + 1).trim())
+  }
+  return undefined
 }
 
 /** The 401 answer to a refused token: Problem Details with `WWW-Authenticate: Bearer error="invalid_token"`. */

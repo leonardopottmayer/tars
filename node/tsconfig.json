@@ -33,6 +33,48 @@
     },
     {
       "path": "packages/messaging-kafka"
+    },
+    {
+      "path": "packages/data"
+    },
+    {
+      "path": "packages/data-sql"
+    },
+    {
+      "path": "packages/data-mongodb"
+    },
+    {
+      "path": "packages/data-protection"
+    },
+    {
+      "path": "packages/email"
+    },
+    {
+      "path": "packages/email-smtp"
+    },
+    {
+      "path": "packages/telegram"
+    },
+    {
+      "path": "packages/feature-flags"
+    },
+    {
+      "path": "packages/authorization"
+    },
+    {
+      "path": "packages/multitenancy"
+    },
+    {
+      "path": "packages/identity"
+    },
+    {
+      "path": "packages/ai"
+    },
+    {
+      "path": "packages/ai-gemini"
+    },
+    {
+      "path": "packages/ai-mcp"
     }
   ]
 }

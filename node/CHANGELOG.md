@@ -1,3 +1,58 @@
+## [0.11.0](https://github.com/leonardopottmayer/tars/compare/node-v0.10.0...node-v0.11.0) (2026-12-15)
+
+### Features
+
+* **node/ai-gemini:** Gemini chat and speech over fetch ([d9507a6](https://github.com/leonardopottmayer/tars/commit/d9507a65df6a81bc439f98b081ae4d0e65d44771))
+* **node/ai-mcp:** permissions and Tars errors for the tools of an MCP server ([2ed4df2](https://github.com/leonardopottmayer/tars/commit/2ed4df2d6a99c7816f559f5c610d2161ce9f771b))
+* **node/ai:** chat and speech contracts, AiError, providers by name ([61098ab](https://github.com/leonardopottmayer/tars/commit/61098abcd22af15f918b99ac59c1179e1eda1f7c))
+
+## [0.10.0](https://github.com/leonardopottmayer/tars/compare/node-v0.9.0...node-v0.10.0) (2026-12-15)
+
+### Features
+
+* **node/email:** one EmailSender, a logging sender, and SMTP over nodemailer ([ca99a2f](https://github.com/leonardopottmayer/tars/commit/ca99a2f4523ca0895b80eac2acc8918ad0044225))
+* **node/observability:** client spans mask a Telegram bot token ([aefbe08](https://github.com/leonardopottmayer/tars/commit/aefbe0845d62f8b695229a9882104887484ac43e))
+* **node/telegram:** a stateless Bot API client over fetch ([97bfadf](https://github.com/leonardopottmayer/tars/commit/97bfadf3e3c10319205859cb5cc1022d3c6495c5))
+
+## [0.9.0](https://github.com/leonardopottmayer/tars/compare/node-v0.8.0...node-v0.9.0) (2026-12-14)
+
+### Features
+
+* **node/feature-flags:** global switches declared in code, overrides from your store ([11801b2](https://github.com/leonardopottmayer/tars/commit/11801b2011873e0499705f7899dd7f782e9b16ed))
+
+## [0.8.0](https://github.com/leonardopottmayer/tars/compare/node-v0.7.0...node-v0.8.0) (2026-12-14)
+
+### ⚠ BREAKING CHANGES
+
+* **dotnet/multitenancy:** resolvers no longer stop at the first that resolves; sources that disagree are
+refused. The tenant middleware needs an IHttpErrorMapper registered.
+
+### Features
+
+* **dotnet/multitenancy:** sources must agree on the tenant, and endpoints can require one ([26c84ae](https://github.com/leonardopottmayer/tars/commit/26c84aee0635a7b2a5becb919f7259442c33bbf3))
+* **node/messaging:** events carry the current tenant, and handlers run as theirs ([e09928a](https://github.com/leonardopottmayer/tars/commit/e09928a9572c14b13268aa7a6eceb277ba8e73e7))
+* **node/multitenancy:** the current tenant, resolved as spec/headers.md says ([88ea9b7](https://github.com/leonardopottmayer/tars/commit/88ea9b71a81d6247516e4686aeab54d06fd37ca9))
+
+## [0.7.0](https://github.com/leonardopottmayer/tars/compare/node-v0.6.0...node-v0.7.0) (2026-12-14)
+
+### Features
+
+* **node/authorization:** permissions per action, as spec/permissions.md says ([dfbd312](https://github.com/leonardopottmayer/tars/commit/dfbd3122551480329e160134cf6dc7d6a0d89725))
+* **node/data-protection:** secrets encrypted at rest, as .NET does ([17f7c26](https://github.com/leonardopottmayer/tars/commit/17f7c26c7550289102c10594fa1a3fe7f5937486))
+* **node/identity:** access tokens, refresh tokens, revocation and magic links ([24bbdb0](https://github.com/leonardopottmayer/tars/commit/24bbdb0205b552b8934844fd8f513c930acf3ffd))
+* **node/identity:** the sign-in endpoints, as .NET maps them ([a1d59b8](https://github.com/leonardopottmayer/tars/commit/a1d59b840268b12a92e6e2b1f38374f8a9d1df36))
+* **node/user-context:** read the access token from a cookie too ([e1c1d0b](https://github.com/leonardopottmayer/tars/commit/e1c1d0bf95a86d3d7d4b015b6d5a53d9fc79af72))
+
+## [0.6.0](https://github.com/leonardopottmayer/tars/compare/node-v0.5.0...node-v0.6.0) (2026-12-13)
+
+### Features
+
+* **dotnet/messaging:** the outbox relay on five databases ([a247e3b](https://github.com/leonardopottmayer/tars/commit/a247e3b99daa1dbcbf7c8b78de5063f5ce38d99d))
+* **node/data-mongodb:** the unit of work and the outbox and inbox on MongoDB ([7230e47](https://github.com/leonardopottmayer/tars/commit/7230e47be0a25cb701dca7784ea53005ca48ae88))
+* **node/data-sql:** connectors for the Node drivers and ORMs ([9b00fae](https://github.com/leonardopottmayer/tars/commit/9b00fae5ac07c75713f8395ff867312a23187cfc))
+* **node/data-sql:** the outbox and inbox in SQL, for five databases ([486530c](https://github.com/leonardopottmayer/tars/commit/486530c576f662bd5b2b76e29bdaddd5e0b55342))
+* **node/data:** the unit of work, the outbox and the inbox as ports ([021dac8](https://github.com/leonardopottmayer/tars/commit/021dac827789e796def6ebfd47489a7065ec279e))
+
 ## [0.5.0](https://github.com/leonardopottmayer/tars/compare/node-v0.4.0...node-v0.5.0) (2026-12-13)
 
 ### Features

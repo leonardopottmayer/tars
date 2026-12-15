@@ -1,3 +1,43 @@
+## [0.13.0](https://github.com/leonardopottmayer/tars/compare/dotnet-v0.12.0...dotnet-v0.13.0) (2026-12-14)
+
+### ⚠ BREAKING CHANGES
+
+* **dotnet/multitenancy:** resolvers no longer stop at the first that resolves; sources that disagree are
+refused. The tenant middleware needs an IHttpErrorMapper registered.
+
+### Features
+
+* **dotnet/multitenancy:** sources must agree on the tenant, and endpoints can require one ([26c84ae](https://github.com/leonardopottmayer/tars/commit/26c84aee0635a7b2a5becb919f7259442c33bbf3))
+* **node/authorization:** permissions per action, as spec/permissions.md says ([dfbd312](https://github.com/leonardopottmayer/tars/commit/dfbd3122551480329e160134cf6dc7d6a0d89725))
+* **node/data-protection:** secrets encrypted at rest, as .NET does ([17f7c26](https://github.com/leonardopottmayer/tars/commit/17f7c26c7550289102c10594fa1a3fe7f5937486))
+* **node/identity:** access tokens, refresh tokens, revocation and magic links ([24bbdb0](https://github.com/leonardopottmayer/tars/commit/24bbdb0205b552b8934844fd8f513c930acf3ffd))
+* **node/identity:** the sign-in endpoints, as .NET maps them ([a1d59b8](https://github.com/leonardopottmayer/tars/commit/a1d59b840268b12a92e6e2b1f38374f8a9d1df36))
+* **node/messaging:** events carry the current tenant, and handlers run as theirs ([e09928a](https://github.com/leonardopottmayer/tars/commit/e09928a9572c14b13268aa7a6eceb277ba8e73e7))
+* **node/multitenancy:** the current tenant, resolved as spec/headers.md says ([88ea9b7](https://github.com/leonardopottmayer/tars/commit/88ea9b71a81d6247516e4686aeab54d06fd37ca9))
+* **node/user-context:** read the access token from a cookie too ([e1c1d0b](https://github.com/leonardopottmayer/tars/commit/e1c1d0bf95a86d3d7d4b015b6d5a53d9fc79af72))
+
+## [0.12.0](https://github.com/leonardopottmayer/tars/compare/dotnet-v0.11.1...dotnet-v0.12.0) (2026-12-13)
+
+### Features
+
+* **dotnet/messaging:** the outbox relay on five databases ([a247e3b](https://github.com/leonardopottmayer/tars/commit/a247e3b99daa1dbcbf7c8b78de5063f5ce38d99d))
+* **node/context:** hooks for tracing, shared across copies ([945dd4a](https://github.com/leonardopottmayer/tars/commit/945dd4a2544414b32ca6a6e3e5573e77992ceda6))
+* **node/core:** TarsError and the Problem Details of an error ([64b00c6](https://github.com/leonardopottmayer/tars/commit/64b00c68384990214f5488c403891876dbf287c0))
+* **node/data-mongodb:** the unit of work and the outbox and inbox on MongoDB ([7230e47](https://github.com/leonardopottmayer/tars/commit/7230e47be0a25cb701dca7784ea53005ca48ae88))
+* **node/data-sql:** connectors for the Node drivers and ORMs ([9b00fae](https://github.com/leonardopottmayer/tars/commit/9b00fae5ac07c75713f8395ff867312a23187cfc))
+* **node/data-sql:** the outbox and inbox in SQL, for five databases ([486530c](https://github.com/leonardopottmayer/tars/commit/486530c576f662bd5b2b76e29bdaddd5e0b55342))
+* **node/data:** the unit of work, the outbox and the inbox as ports ([021dac8](https://github.com/leonardopottmayer/tars/commit/021dac827789e796def6ebfd47489a7065ec279e))
+* **node/http:** Problem Details, validation, JSON and the envelope ([29723fa](https://github.com/leonardopottmayer/tars/commit/29723fa0eeed1ba2dd13e9d1cb76d16876ce48ec))
+* **node/messaging-kafka:** the Kafka transport ([c287023](https://github.com/leonardopottmayer/tars/commit/c287023b0bf2c058c2a392b50b2135e9894dfeb7))
+* **node/messaging-rabbitmq:** the RabbitMQ transport ([42453db](https://github.com/leonardopottmayer/tars/commit/42453db8bb8e41a6682621cdc6ff02cbf88166cb))
+* **node/messaging:** integration events, wire formats and the bus ([51fc1f9](https://github.com/leonardopottmayer/tars/commit/51fc1f952a17a079c0efb43b2bbe8e2116604da3))
+* **node/observability:** OpenTelemetry tied to the request context ([b604576](https://github.com/leonardopottmayer/tars/commit/b604576abf8d2681a45d704e501077c6157ccba4))
+* **node/user-context:** the current user from a verified access token ([abaf7fb](https://github.com/leonardopottmayer/tars/commit/abaf7fbfa42c430d1d63adf42f4cc575cf98fb21))
+
+### Bug Fixes
+
+* **node:** Node types in the Next.js example ([e94a67b](https://github.com/leonardopottmayer/tars/commit/e94a67b4a42fe3994b5d4f505befddb21a82bf18))
+
 ## [0.11.1](https://github.com/leonardopottmayer/tars/compare/dotnet-v0.11.0...dotnet-v0.11.1) (2026-12-12)
 
 ### Features

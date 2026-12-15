@@ -43,8 +43,9 @@ public sealed class OutboxRelayProcessor(
         var now = timeProvider.GetUtcNow();
         var leaseUntil = now + options.LeaseDuration;
 
-        // Phase 1 — claim. FOR UPDATE SKIP LOCKED locks a batch and pushes it past the lease window, so a
-        // second relay skips it while we deliver. The claim self-commits; no transaction is held after.
+        // Phase 1 — claim. A lock that skips held rows (the database's outbox dialect) takes a batch and
+        // pushes it past the lease window, so a second relay skips it while we deliver. The claim commits
+        // its own short transaction; none is held after.
         var leased = await factory.ExecuteAsync(options.DatabaseKey, async (context, token) =>
         {
             var outbox = context.AcquireRepository<IOutboxRepository>();
