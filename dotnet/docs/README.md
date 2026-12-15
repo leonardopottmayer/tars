@@ -55,6 +55,7 @@ This folder gathers the functional documentation of the `Pottmayer.Tars` framewo
   - [Endpoints](./security/identity/endpoints.md): built-in and custom endpoints, and tests with cURL
   - [Token delivery](./security/identity/token-delivery.md): header, cookie, body, hybrid, custom transport
   - [OAuth](./security/identity/oauth.md): Google, GitHub, Microsoft and external providers
+- [Security / Passkeys](./security/passkeys/overview.md): WebAuthn sign-in with device keys, the ceremonies, the engine seam, Fido2NetLib
 - [User Context](./user-context/overview.md): user resolution from claims
   - [Typed system](./user-context/typed-context.md): `IUserContext<TUser>`, claim mapping, resolver, fallback provider
   - [Claims system](./user-context/claims-context.md): `IUserContext`, `AsyncLocalUserContextAccessor`, middleware, workers, Blazor

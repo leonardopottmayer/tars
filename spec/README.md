@@ -22,6 +22,7 @@ Everything else (DI, mediator, repositories, options) is **not** spec: each impl
 | [Permissions](permissions.md) | permission keys, grant patterns, how grants combine |
 | [Headers](headers.md) | correlation, tracing, tenant, credentials, idempotency, rate limits |
 | [Protected data](protected-data.md) | secrets encrypted at rest: format, context, keys |
+| [Passkeys](passkeys.md) | WebAuthn ceremonies: the JSON exchange, the options Tars asks for, the checks, the errors |
 
 Every contract is `v1, draft` until both implementations pass its conformance vectors. Final: JSON and HTTP responses (`dotnet-v0.11.0`, `node-v0.3.0`); permissions and protected data (`dotnet-v0.12.0`, `node-v0.7.0`).
 

@@ -1,0 +1,31 @@
+{
+  "name": "@leonardopottmayer/tars-passkeys",
+  "version": "0.11.0",
+  "description": "Tars passkeys: WebAuthn ceremonies with single use, expiry, credential uniqueness, owner and counter checks over a swappable engine (spec/passkeys.md).",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Leonardo Gian Pottmayer",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/leonardopottmayer/tars",
+    "directory": "node/packages/passkeys"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "dependencies": {
+    "@leonardopottmayer/tars-core": "workspace:*"
+  }
+}
