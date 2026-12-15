@@ -27,6 +27,8 @@ written for one framework only: the core is plain TypeScript, and each framework
 | `tars-authorization` | permissions per action declared in code, roles with allow and deny (spec/permissions.md), a cached check, a feature flag per permission, API keys bounded by what they list; adapters for Express, Fastify, NestJS and Next.js |
 | `tars-identity` | access tokens as spec/tokens.md says (ES256, JWKS, OpenID Connect Discovery), refresh tokens with rotation and reuse detection, revocation, magic links, and the sign-in endpoints of .NET with header, cookie or body delivery |
 | `tars-data-protection` | secrets encrypted at rest with AES-256-GCM, bound to a context, with versioned keys: the format of .NET (spec/protected-data.md) |
+| `tars-passkeys` | WebAuthn sign-in (spec/passkeys.md): single-use ceremonies, unique credentials, owner and counter checks, over a swappable engine |
+| `tars-passkeys-simplewebauthn` | the passkeys engine over SimpleWebAuthn |
 | `tars-multitenancy` | the current tenant on AsyncLocalStorage, resolved from the token, `X-Tenant-Key`, the subdomain or your own source, refused when sources disagree (spec/headers.md); one instance per tenant and work per tenant; adapters for Express, Fastify, NestJS and Next.js |
 | `tars-feature-flags` | global switches declared in code with a default and a parent, overrides from your store cached in tars-caching, a 404 `Tars.FeatureDisabled`; plugs into tars-authorization; adapters for Express, Fastify, NestJS and Next.js |
 | `tars-email` | one `EmailSender` contract and a logging sender for development and tests |
@@ -226,6 +228,16 @@ app.delete('/cards/:id', requirePermission(authz, 'finances.cards.delete'), hand
 // secrets at rest
 const protector = secretProtector({ keys: { '2026-12': keyBase64 }, activeKeyVersion: '2026-12' })
 const stored = protector.protect(oauthRefreshToken, `integrations.credentials.${id}`)
+
+// passkeys
+const passkeys = passkeyService({
+  engine: simpleWebAuthnPasskeyEngine(passkeyOptions), // { rpId: 'example.com', rpName: 'Example', origins: ['https://example.com'] }
+  credentials: myPasskeyStore,                         // your table
+  ceremonies: memoryPasskeyCeremonyStore(),            // one instance; several need a shared store
+  options: passkeyOptions,
+})
+const { ceremonyId, optionsJson } = await passkeys.beginSignIn()        // send optionsJson to the browser
+const { userHandle } = await passkeys.finishSignIn(ceremonyId, responseJson) // credential.toJSON() from the browser
 ```
 
 - **Tokens**: `tokenIssuer` signs ES256 with one key and keeps older public keys in the JWKS while their tokens
@@ -245,6 +257,10 @@ const stored = protector.protect(oauthRefreshToken, `integrations.credentials.${
   and `api_key_permission` lists.
 - **Protected data**: `{version}.{base64(nonce ‖ ciphertext ‖ tag)}`, the context as authenticated data: a value
   stored by a .NET service opens in Node. Keep old keys until nothing they encrypted is left.
+- **Passkeys**: discoverable credentials, user verification required, no attestation; options and responses are the
+  WebAuthn Level 3 JSON (`PublicKeyCredential.parse…OptionsFromJSON`, `credential.toJSON()`). The engine checks origin,
+  RP ID, challenge and signature; the service checks the rest, so another library only writes the four engine methods.
+  `finishSignIn` says who signed in; issuing tokens is yours. Failures are `Tars.Passkey.*` errors, the same as .NET.
 - Not yet: signing in with Google or Microsoft (OAuth client) and Tars as an OAuth/OIDC provider ([roadmap](../ROADMAP.md)).
 
 ## Multitenancy
