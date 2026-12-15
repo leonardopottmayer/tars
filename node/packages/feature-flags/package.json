@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-feature-flags",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Tars feature flags: global switches declared in code with defaults and parents, overrides from your store, cached in tars-caching; a 404 Tars.FeatureDisabled guard for Express, Fastify, NestJS and Next.js, and the features hook of tars-authorization.",
   "type": "module",
   "exports": {
