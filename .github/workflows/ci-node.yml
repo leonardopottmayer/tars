@@ -23,7 +23,7 @@ jobs:
         working-directory: node
 
     # Real brokers and databases for the tests that skip without them (REDIS_URL, RABBITMQ_URL, KAFKA_BROKERS,
-    # POSTGRES_URL, MYSQL_URL, SQLSERVER_URL, ORACLE_URL, MONGODB_URL). The passwords only open these containers.
+    # POSTGRES_URL, MYSQL_URL, SQLSERVER_URL, ORACLE_URL, MONGODB_URL, MAILPIT_URL). The passwords only open these containers.
     services:
       redis:
         image: redis:8-alpine
@@ -66,6 +66,11 @@ jobs:
           APP_USER_PASSWORD: tars
         ports: ["1521:1521"]
         options: --health-cmd healthcheck.sh --health-interval 10s --health-timeout 5s --health-retries 30
+      # SMTP on 1025, and the HTTP API the e-mail test reads what arrived from.
+      mailpit:
+        image: axllent/mailpit:v1.35.1
+        ports: ["1025:1025", "8025:8025"]
+        options: --health-cmd "/mailpit readyz" --health-interval 2s --health-timeout 2s --health-retries 15
 
     steps:
       - name: Checkout
@@ -114,3 +119,6 @@ jobs:
           SQLSERVER_URL: Server=localhost,1433;User Id=sa;Password=Tars-test-1;Encrypt=true;TrustServerCertificate=true
           ORACLE_URL: oracle://tars:tars@localhost:1521/FREEPDB1
           MONGODB_URL: mongodb://localhost:27017/?replicaSet=rs0&directConnection=true
+          MAILPIT_URL: http://localhost:8025
+          SMTP_HOST: localhost
+          SMTP_PORT: "1025"
