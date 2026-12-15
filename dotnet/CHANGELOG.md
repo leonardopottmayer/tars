@@ -1,3 +1,19 @@
+## [0.13.1](https://github.com/leonardopottmayer/tars/compare/dotnet-v0.13.0...dotnet-v0.13.1) (2026-12-15)
+
+### Features
+
+* **node/ai-gemini:** Gemini chat and speech over fetch ([d9507a6](https://github.com/leonardopottmayer/tars/commit/d9507a65df6a81bc439f98b081ae4d0e65d44771))
+* **node/ai-mcp:** permissions and Tars errors for the tools of an MCP server ([2ed4df2](https://github.com/leonardopottmayer/tars/commit/2ed4df2d6a99c7816f559f5c610d2161ce9f771b))
+* **node/ai:** chat and speech contracts, AiError, providers by name ([61098ab](https://github.com/leonardopottmayer/tars/commit/61098abcd22af15f918b99ac59c1179e1eda1f7c))
+* **node/email:** one EmailSender, a logging sender, and SMTP over nodemailer ([ca99a2f](https://github.com/leonardopottmayer/tars/commit/ca99a2f4523ca0895b80eac2acc8918ad0044225))
+* **node/feature-flags:** global switches declared in code, overrides from your store ([11801b2](https://github.com/leonardopottmayer/tars/commit/11801b2011873e0499705f7899dd7f782e9b16ed))
+* **node/observability:** client spans mask a Telegram bot token ([aefbe08](https://github.com/leonardopottmayer/tars/commit/aefbe0845d62f8b695229a9882104887484ac43e))
+* **node/telegram:** a stateless Bot API client over fetch ([97bfadf](https://github.com/leonardopottmayer/tars/commit/97bfadf3e3c10319205859cb5cc1022d3c6495c5))
+
+### Bug Fixes
+
+* **dotnet:** Bump the nuget group with 4 updates ([d75de9b](https://github.com/leonardopottmayer/tars/commit/d75de9b0d3646e43f35a9c156f55fbe3111e855e))
+
 ## [0.13.0](https://github.com/leonardopottmayer/tars/compare/dotnet-v0.12.0...dotnet-v0.13.0) (2026-12-14)
 
 ### ⚠ BREAKING CHANGES
