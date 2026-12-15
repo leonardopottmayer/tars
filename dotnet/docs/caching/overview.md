@@ -57,7 +57,7 @@ builder.Services.AddTarsRedisCacheProvider();                  // 6. the ICacheS
 
 ## Main contracts
 
-- `ICacheStore` — `GetAsync<T>`, `TryGetAsync<T>`, `SetAsync<T>`, `RemoveAsync`, `ExistsAsync`, `GetOrSetAsync<T>` (read-through: cache-or-compute-and-store), `SetIfAbsentAsync<T>` (atomic: of two concurrent calls one stores; for locks and idempotency keys)
+- `ICacheStore` — `GetAsync<T>`, `TryGetAsync<T>`, `SetAsync<T>`, `RemoveAsync`, `ExistsAsync`, `GetOrSetAsync<T>` (read-through: cache-or-compute-and-store), `SetIfAbsentAsync<T>` (atomic: of two concurrent calls one stores; for locks and idempotency keys), `IncrementAsync` (atomic counter that keeps its first expiry; for rate limits)
 - `ICacheKeyBuilder`
 - `ICacheSerializer`
 - `CacheEntryOptions`

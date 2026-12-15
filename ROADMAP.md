@@ -79,7 +79,7 @@ Tars is an OAuth **client** today (sign-in with Google and Microsoft) and issues
 | Transactional outbox | no lost events | in |
 | Inbox | no duplicate processing | in (.NET) |
 | Idempotency-Key (IETF draft) | safe retries of POST/PATCH | in |
-| RateLimit fields (IETF draft) + `429`/`Retry-After` | clients slow down before being refused | spec |
+| RateLimit fields (IETF draft) + `429`/`Retry-After` | clients slow down before being refused | in |
 | Health checks (`/health/live`, `/health/ready`) | orchestrators and Docker know when to restart or route | planned |
 
 ### Feature flags and observability

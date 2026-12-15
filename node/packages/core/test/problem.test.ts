@@ -62,6 +62,7 @@ describe('problemForStatus', () => {
   it('uses the type of the status, else Tars.HttpError', () => {
     expect(problemForStatus(404)).toMatchObject({ code: 'Tars.NotFound', detail: 'Resource not found.' })
     expect(problemForStatus(405)).toEqual({ type: 'about:blank', title: 'Method Not Allowed', status: 405, code: 'Tars.HttpError' })
+    expect(problemForStatus(429)).toMatchObject({ status: 429, code: 'Tars.RateLimited' })
     expect(problemForStatus(503)).toMatchObject({ code: 'Tars.InternalServerError' })
   })
 })

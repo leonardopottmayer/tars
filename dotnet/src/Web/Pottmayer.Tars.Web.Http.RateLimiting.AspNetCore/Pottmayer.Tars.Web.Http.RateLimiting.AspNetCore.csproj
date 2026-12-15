@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Pottmayer.Tars.Web.Tests.Unit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Pottmayer.Tars.Web.Http.AspNetCore\Pottmayer.Tars.Web.Http.AspNetCore.csproj" />
+    <ProjectReference Include="..\..\Caching\Pottmayer.Tars.Caching.Abstractions\Pottmayer.Tars.Caching.Abstractions.csproj" />
+    <ProjectReference Include="..\..\Multitenancy\Pottmayer.Tars.Multitenancy.Abstractions\Pottmayer.Tars.Multitenancy.Abstractions.csproj" />
+  </ItemGroup>
+
+</Project>

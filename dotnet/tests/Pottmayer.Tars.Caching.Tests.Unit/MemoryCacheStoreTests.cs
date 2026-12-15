@@ -100,6 +100,34 @@ public class MemoryCacheStoreTests
     }
 
     [Fact]
+    public async Task Increment_counts_atomically_and_keeps_the_first_expiry()
+    {
+        var store = Create();
+        var ct = TestContext.Current.CancellationToken;
+        var shortLived = new Abstractions.CacheEntryOptions(AbsoluteExpirationRelativeToNow: TimeSpan.FromMilliseconds(150));
+
+        var counts = await Task.WhenAll(Enumerable.Range(0, 50).Select(_ => Task.Run(async () => await store.IncrementAsync("hits", shortLived, ct), ct)));
+
+        counts.Order().Should().Equal(Enumerable.Range(1, 50).Select(i => (long)i));
+        (await store.GetAsync<long>("hits", ct)).Should().Be(50);
+        (await store.TryGetAsync<long>("hits", ct)).Value.Should().Be(50);
+        await store.IncrementAsync("hits", new Abstractions.CacheEntryOptions(AbsoluteExpirationRelativeToNow: TimeSpan.FromHours(1)), ct);
+        await Task.Delay(300, ct);
+        (await store.ExistsAsync("hits", ct)).Should().BeFalse("later calls keep the first expiry");
+        (await store.IncrementAsync("hits", ct: ct)).Should().Be(1);
+    }
+
+    [Fact]
+    public async Task Increment_refuses_a_key_that_holds_no_counter()
+    {
+        var store = Create();
+        var ct = TestContext.Current.CancellationToken;
+        await store.SetAsync("text", "abc", ct: ct);
+
+        await FluentActions.Awaiting(() => store.IncrementAsync("text", ct: ct).AsTask()).Should().ThrowAsync<InvalidOperationException>();
+    }
+
+    [Fact]
     public async Task Cancellation_is_observed()
     {
         var store = Create();

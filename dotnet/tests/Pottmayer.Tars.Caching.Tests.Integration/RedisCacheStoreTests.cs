@@ -36,6 +36,28 @@ public sealed class RedisCacheStoreTests
         await store.RemoveAsync("lock", ct);
     }
 
+    [Fact]
+    public async Task Increment_counts_atomically_and_expires_with_the_first_ttl()
+    {
+        var connection = Environment.GetEnvironmentVariable("REDIS_CONNECTION");
+        Assert.SkipWhen(string.IsNullOrEmpty(connection), "No REDIS_CONNECTION.");
+        var ct = TestContext.Current.CancellationToken;
+        await using var redis = await ConnectionMultiplexer.ConnectAsync(connection!);
+        var options = new RedisCachingOptions { KeyPrefix = "test-" + Guid.NewGuid().ToString("N")[..8] };
+        var store = new RedisCacheStore(
+            redis.GetDatabase(), new DefaultCacheKeyBuilder(options), new SystemTextJsonCacheSerializer(),
+            new FixedOptions(options), NullLogger<RedisCacheStore>.Instance);
+        var shortLived = new CacheEntryOptions(AbsoluteExpirationRelativeToNow: TimeSpan.FromMilliseconds(300));
+
+        var counts = await Task.WhenAll(Enumerable.Range(0, 50).Select(_ => store.IncrementAsync("hits", shortLived, ct).AsTask()));
+
+        counts.Order().Should().Equal(Enumerable.Range(1, 50).Select(i => (long)i));
+        (await store.GetAsync<long>("hits", ct)).Should().Be(50);
+        await store.IncrementAsync("hits", new CacheEntryOptions(AbsoluteExpirationRelativeToNow: TimeSpan.FromHours(1)), ct);
+        await Task.Delay(500, ct);
+        (await store.ExistsAsync("hits", ct)).Should().BeFalse("later calls keep the first expiry");
+    }
+
     private sealed class FixedOptions(RedisCachingOptions value) : IOptionsMonitor<RedisCachingOptions>
     {
         public RedisCachingOptions CurrentValue => value;

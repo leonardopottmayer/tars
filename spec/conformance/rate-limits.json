@@ -1,0 +1,39 @@
+{
+  "description": "Rate limits (spec/headers.md, \"Rate limits\"). windows: the time (Unix milliseconds) and the window (seconds), the window it falls in (windowStart, Unix seconds, a multiple of the window) and the whole seconds left until it ends, rounded up (reset). partitions: the caller (tenant, subject, address; null for none) and the default partition it counts in. counterKeys: the cache key of a counter (before the cache's own prefix). headers: a policy (name, quota, window), the count of the request in its window (this one included) and the time, and the fields of the answer: RateLimit-Policy, RateLimit, whether it is refused (429) and its Retry-After. policyNames: whether a policy name is accepted.",
+  "windows": [
+    { "nowMs": 1000000, "window": 60, "windowStart": 960, "reset": 20 },
+    { "nowMs": 1019999, "window": 60, "windowStart": 960, "reset": 1 },
+    { "nowMs": 1020000, "window": 60, "windowStart": 1020, "reset": 60 },
+    { "nowMs": 1000000, "window": 3600, "windowStart": 0, "reset": 2600 },
+    { "nowMs": 0, "window": 60, "windowStart": 0, "reset": 60 }
+  ],
+  "partitions": [
+    { "tenant": "acme", "subject": "user-1", "ip": "203.0.113.7", "partition": "acme:user:user-1", "reason": "a signed-in user counts as the user" },
+    { "tenant": null, "subject": "user-1", "ip": "203.0.113.7", "partition": "-:user:user-1" },
+    { "tenant": null, "subject": null, "ip": "203.0.113.7", "partition": "-:ip:203.0.113.7", "reason": "an anonymous caller counts by address" },
+    { "tenant": "acme", "subject": null, "ip": "2001:db8::1", "partition": "acme:ip:2001:db8::1" },
+    { "tenant": null, "subject": null, "ip": null, "partition": "-:ip:-", "reason": "no address known" }
+  ],
+  "counterKeys": [
+    { "policy": "login", "partition": "-:ip:203.0.113.7", "windowStart": 960, "counterKey": "ratelimit:login:-:ip:203.0.113.7:960" },
+    { "policy": "default", "partition": "acme:user:user-1", "windowStart": 960, "counterKey": "ratelimit:default:acme:user:user-1:960" }
+  ],
+  "headers": [
+    { "policy": "default", "quota": 5, "window": 60, "count": 1, "nowMs": 1000000, "expect": { "rateLimitPolicy": "\"default\";q=5;w=60", "rateLimit": "\"default\";a=4;w=20", "limited": false } },
+    { "policy": "default", "quota": 5, "window": 60, "count": 5, "nowMs": 1000000, "expect": { "rateLimitPolicy": "\"default\";q=5;w=60", "rateLimit": "\"default\";a=0;w=20", "limited": false }, "reason": "the last request of the quota still passes" },
+    { "policy": "default", "quota": 5, "window": 60, "count": 6, "nowMs": 1000000, "expect": { "rateLimitPolicy": "\"default\";q=5;w=60", "rateLimit": "\"default\";a=0;w=20", "limited": true, "retryAfter": 20 } },
+    { "policy": "default", "quota": 5, "window": 60, "count": 6, "nowMs": 1019500, "expect": { "rateLimitPolicy": "\"default\";q=5;w=60", "rateLimit": "\"default\";a=0;w=1", "limited": true, "retryAfter": 1 }, "reason": "the seconds left are rounded up" },
+    { "policy": "default", "quota": 5, "window": 60, "count": 1, "nowMs": 1020000, "expect": { "rateLimitPolicy": "\"default\";q=5;w=60", "rateLimit": "\"default\";a=4;w=60", "limited": false }, "reason": "a new window starts on the multiple of the window" },
+    { "policy": "login", "quota": 10, "window": 3600, "count": 11, "nowMs": 1000000, "expect": { "rateLimitPolicy": "\"login\";q=10;w=3600", "rateLimit": "\"login\";a=0;w=2600", "limited": true, "retryAfter": 2600 } }
+  ],
+  "policyNames": [
+    { "name": "default", "valid": true },
+    { "name": "login", "valid": true },
+    { "name": "api-v2", "valid": true },
+    { "name": "Login", "valid": false, "reason": "lowercase only" },
+    { "name": "", "valid": false },
+    { "name": "a b", "valid": false },
+    { "name": "-x", "valid": false, "reason": "starts with a letter" },
+    { "name": "login_2", "valid": false }
+  ]
+}

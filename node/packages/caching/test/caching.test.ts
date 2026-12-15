@@ -34,6 +34,15 @@ function behavesAsACache(make: () => Cache | Promise<Cache>) {
     expect(await cache.setIfAbsent('lock', 'free')).toBe(true)
     await cache.delete('lock')
   })
+
+  it('increments atomically, from 1, keeping the expiry of the first call', async () => {
+    const cache = await make()
+    await cache.delete('hits')
+    const counts = await Promise.all(Array.from({ length: 50 }, () => cache.increment('hits', { ttlMs: 60_000 })))
+    expect(counts.toSorted((a, b) => a - b)).toEqual(Array.from({ length: 50 }, (_, i) => i + 1))
+    expect(await cache.get('hits')).toBe(50)
+    await cache.delete('hits')
+  })
 }
 
 describe('memory', () => {
@@ -49,6 +58,19 @@ describe('memory', () => {
     expect(await cache.get('b')).toBe(2)
     expect(await cache.setIfAbsent('a', 3)).toBe(true)
     expect(await cache.get('a')).toBe(3)
+  })
+
+  it("keeps a counter's first expiry, and refuses a key that holds no integer", async () => {
+    let now = 0
+    const cache = createCache(memoryBackend(() => now))
+    expect(await cache.increment('n', { ttlMs: 1000 })).toBe(1)
+    now = 900
+    expect(await cache.increment('n', { ttlMs: 1000 })).toBe(2)
+    now = 1000
+    expect(await cache.get('n')).toBeUndefined()
+    expect(await cache.increment('n', { ttlMs: 1000 })).toBe(1)
+    await cache.set('text', 'abc')
+    await expect(cache.increment('text')).rejects.toThrow(/integer/)
   })
 
   it('prefixes keys like the .NET packages', async () => {
@@ -67,6 +89,15 @@ describe.skipIf(!process.env.REDIS_URL)('redis', () => {
   }
   const clients: { close(): Promise<void> }[] = []
   behavesAsACache(connect)
+
+  it('expires a counter with its first ttl', async () => {
+    const cache = await connect()
+    await cache.delete('burst')
+    await cache.increment('burst', { ttlMs: 100 })
+    await cache.increment('burst', { ttlMs: 100_000 })
+    await new Promise((r) => setTimeout(r, 200))
+    expect(await cache.get('burst')).toBeUndefined()
+  })
 
   it('lets Redis expire entries', async () => {
     const cache = await connect()
