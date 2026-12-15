@@ -1,3 +1,12 @@
+## [0.16.0](https://github.com/leonardopottmayer/tars/compare/dotnet-v0.15.0...dotnet-v0.16.0) (2026-12-15)
+
+### Features
+
+* **caching:** an atomic increment in .NET and Node ([6475db2](https://github.com/leonardopottmayer/tars/commit/6475db2de6e2ada69007dc9e00f6038764d0a785))
+* **dotnet/web:** rate limits for ASP.NET Core ([3c41970](https://github.com/leonardopottmayer/tars/commit/3c41970ecc1dd29cc796d913fa66145f1ce951d5))
+* **node/rate-limit:** rate limits for Express, Fastify, NestJS and the Fetch API ([9fe64bf](https://github.com/leonardopottmayer/tars/commit/9fe64bfa05425920bc33e33e2cdd60f43f05b047))
+* **spec:** rate limits in full, pinned to the IETF draft -12, with conformance vectors ([356d171](https://github.com/leonardopottmayer/tars/commit/356d171ae3bcda670f4744e06d339bbf33905bf3))
+
 ## [0.15.0](https://github.com/leonardopottmayer/tars/compare/dotnet-v0.14.0...dotnet-v0.15.0) (2026-12-15)
 
 ### Features
