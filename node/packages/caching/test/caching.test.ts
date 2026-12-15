@@ -22,6 +22,18 @@ function behavesAsACache(make: () => Cache | Promise<Cache>) {
     expect(await cache.getOrSet('answer', factory)).toBe(1)
     expect(calls).toBe(1)
   })
+
+  it('stores only when the key is absent, one winner among concurrent calls', async () => {
+    const cache = await make()
+    await cache.delete('lock')
+    const wins = await Promise.all(Array.from({ length: 10 }, (_, i) => cache.setIfAbsent('lock', i, { ttlMs: 60_000 })))
+    expect(wins.filter(Boolean)).toHaveLength(1)
+    expect(await cache.get('lock')).toBe(wins.indexOf(true))
+    expect(await cache.setIfAbsent('lock', 'again')).toBe(false)
+    await cache.delete('lock')
+    expect(await cache.setIfAbsent('lock', 'free')).toBe(true)
+    await cache.delete('lock')
+  })
 }
 
 describe('memory', () => {
@@ -35,6 +47,8 @@ describe('memory', () => {
     now = 1000
     expect(await cache.get('a')).toBeUndefined()
     expect(await cache.get('b')).toBe(2)
+    expect(await cache.setIfAbsent('a', 3)).toBe(true)
+    expect(await cache.get('a')).toBe(3)
   })
 
   it('prefixes keys like the .NET packages', async () => {

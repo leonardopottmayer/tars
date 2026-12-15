@@ -71,6 +71,7 @@
     <Project Path="src/Web/Pottmayer.Tars.Web.Http.Abstractions/Pottmayer.Tars.Web.Http.Abstractions.csproj" Id="e1f2a3b4-c5d6-4e7f-8a9b-0c1d2e3f4a5b" />
     <Project Path="src/Web/Pottmayer.Tars.Web.Http/Pottmayer.Tars.Web.Http.csproj" Id="f2a3b4c5-d6e7-4f8a-9b0c-1d2e3f4a5b6c" />
     <Project Path="src/Web/Pottmayer.Tars.Web.Http.AspNetCore/Pottmayer.Tars.Web.Http.AspNetCore.csproj" Id="a3b4c5d6-e7f8-4a9b-0c1d-2e3f4a5b6c7d" />
+    <Project Path="src/Web/Pottmayer.Tars.Web.Http.Idempotency.AspNetCore/Pottmayer.Tars.Web.Http.Idempotency.AspNetCore.csproj" Id="c954b854-66f9-4e8b-a4fb-6e990c294be5" />
     <Project Path="src/Web/Pottmayer.Tars.Web.Http.OpenApi/Pottmayer.Tars.Web.Http.OpenApi.csproj" Id="a356e5e8-86e3-4f7b-a020-c5d4adbc87db" />
   </Folder>
   <Folder Name="/src/Security/">
@@ -97,6 +98,7 @@
     <Project Path="tests/Pottmayer.Tars.Ai.Speech.Tests.Unit/Pottmayer.Tars.Ai.Speech.Tests.Unit.csproj" />
     <Project Path="tests/Pottmayer.Tars.Core.Tests.Unit/Pottmayer.Tars.Core.Tests.Unit.csproj" />
     <Project Path="tests/Pottmayer.Tars.Caching.Tests.Unit/Pottmayer.Tars.Caching.Tests.Unit.csproj" />
+    <Project Path="tests/Pottmayer.Tars.Caching.Tests.Integration/Pottmayer.Tars.Caching.Tests.Integration.csproj" />
     <Project Path="tests/Pottmayer.Tars.Messaging.Tests.Unit/Pottmayer.Tars.Messaging.Tests.Unit.csproj" />
     <Project Path="tests/Pottmayer.Tars.Messaging.Tests.Integration/Pottmayer.Tars.Messaging.Tests.Integration.csproj" />
     <Project Path="tests/Pottmayer.Tars.Communication.Tests.Unit/Pottmayer.Tars.Communication.Tests.Unit.csproj" />

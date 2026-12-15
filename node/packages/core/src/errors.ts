@@ -30,6 +30,7 @@ export const TarsErrorCodes = {
   TenantRequired: 'Tars.TenantRequired',
   TenantMismatch: 'Tars.TenantMismatch',
   IdempotencyKeyMissing: 'Tars.IdempotencyKeyMissing',
+  IdempotencyKeyInvalid: 'Tars.IdempotencyKeyInvalid',
   IdempotencyKeyReused: 'Tars.IdempotencyKeyReused',
   IdempotencyInProgress: 'Tars.IdempotencyInProgress',
 } as const

@@ -18,6 +18,18 @@ namespace Pottmayer.Tars.Caching.Abstractions
         ValueTask SetAsync<T>(string key, T value, CacheEntryOptions? options = null, CancellationToken ct = default);
 
         /// <summary>
+        /// Stores <paramref name="value"/> under <paramref name="key"/> only when the key holds nothing, atomically:
+        /// of two concurrent calls for one key, exactly one stores. Use it to claim a key (a lock, an idempotency key).
+        /// </summary>
+        /// <typeparam name="T">Type of the value being cached.</typeparam>
+        /// <param name="key">Logical cache key.</param>
+        /// <param name="value">Value to store.</param>
+        /// <param name="options">Expiration policy. When <c>null</c>, the provider default (if any) applies.</param>
+        /// <param name="ct">Cancellation token.</param>
+        /// <returns><c>true</c> when the value was stored; <c>false</c> when the key already held one.</returns>
+        ValueTask<bool> SetIfAbsentAsync<T>(string key, T value, CacheEntryOptions? options = null, CancellationToken ct = default);
+
+        /// <summary>
         /// Gets the value stored under <paramref name="key"/>, or <c>default</c> when absent.
         /// </summary>
         /// <typeparam name="T">Expected type of the cached value.</typeparam>

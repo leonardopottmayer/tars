@@ -15,7 +15,7 @@ written for one framework only: the core is plain TypeScript, and each framework
 | `tars-context` | the request context on `AsyncLocalStorage`: correlation id (`X-Correlation-ID`) and trace id (`traceparent`); adapters for Express, Fastify, NestJS and Next.js |
 | `tars-config` | typed configuration from environment variables, validated at startup with Zod |
 | `tars-di` | registration descriptors (token, factory, dependencies, lifetime); adapters for Awilix and NestJS. Without a container, call a family's factories directly |
-| `tars-caching` | a cache contract with memory and Redis providers |
+| `tars-caching` | a cache contract with memory and Redis providers, and an atomic `setIfAbsent` |
 | `tars-http` | errors as Problem Details (RFC 9457), validation with any Standard Schema library, the JSON conventions, pagination headers and the optional envelope; adapters for Express, Fastify, NestJS and Next.js |
 | `tars-user-context` | the current user from a verified access token (RFC 9068, keys from OpenID Connect Discovery), on AsyncLocalStorage; adapters for Node HTTP (Express, NestJS), Fastify and Next.js |
 | `tars-messaging` | integration events (names, versions, routing keys from the spec), the Tars envelope and CloudEvents formats, retries and dead letters, and an in-process transport |
@@ -30,6 +30,7 @@ written for one framework only: the core is plain TypeScript, and each framework
 | `tars-passkeys` | WebAuthn sign-in (spec/passkeys.md): single-use ceremonies, unique credentials, owner and counter checks, over a swappable engine |
 | `tars-passkeys-simplewebauthn` | the passkeys engine over SimpleWebAuthn |
 | `tars-multitenancy` | the current tenant on AsyncLocalStorage, resolved from the token, `X-Tenant-Key`, the subdomain or your own source, refused when sources disagree (spec/headers.md); one instance per tenant and work per tenant; adapters for Express, Fastify, NestJS and Next.js |
+| `tars-idempotency` | Idempotency-Key (IETF draft): a retried `POST` or `PATCH` gets the first answer again instead of running twice; adapters for Express, Fastify, NestJS and Next.js |
 | `tars-feature-flags` | global switches declared in code with a default and a parent, overrides from your store cached in tars-caching, a 404 `Tars.FeatureDisabled`; plugs into tars-authorization; adapters for Express, Fastify, NestJS and Next.js |
 | `tars-email` | one `EmailSender` contract and a logging sender for development and tests |
 | `tars-email-smtp` | e-mail over SMTP with nodemailer |
@@ -99,6 +100,31 @@ reveals nothing; an error a library raises with a 4xx `status` (a malformed body
   `details` replaces the default English `detail` per error type.
 - **Pagination**: `paginationHeaders({ page, pageSize, totalCount })` gives the four `X-Pagination-*` headers.
 - Next.js answers a route that doesn't exist with its own HTML page, not Problem Details.
+
+## Idempotency
+
+```ts
+const engine = idempotency({ cache }) // Redis when several instances serve the API
+
+// Express (and NestJS: consumer.apply(idempotent(engine)).forRoutes(...), with NestFactory.create(..., { rawBody: true }))
+app.use(express.json({ verify: keepRawBody }))
+app.post('/orders', idempotent(engine), createOrder)
+// Fastify
+app.post('/orders', { ...idempotencyHooks(engine) }, createOrder)
+// Next.js
+export const POST = withTarsHttp(withIdempotency(createOrder, engine))
+```
+
+- **Answers** (spec/headers.md): no key where required, `400 Tars.IdempotencyKeyMissing`; an empty key or one over 255
+  characters, `400 Tars.IdempotencyKeyInvalid`; the first request runs and a `2xx` or `4xx` answer is kept for 24 hours
+  (`retentionMs`), a `5xx`, `429` or failure releases the key; a retry while it runs, `409 Tars.IdempotencyInProgress`;
+  after, the kept answer with `Idempotent-Replayed: true`; the same key on another endpoint or body,
+  `422 Tars.IdempotencyKeyReused`. `{ required: false }` honours the key without demanding it.
+- **Scope**: keys belong to the tenant (tars-multitenancy) and the user (tars-user-context): mount after both.
+- **Raw body**: the fingerprint is over the body bytes, so Express keeps them with `keepRawBody` and NestJS with
+  `rawBody: true`; without them the middleware fails instead of guessing. Fastify's hooks keep them themselves.
+- **Claims** use the cache's atomic `setIfAbsent` and expire after 1 minute (`claimTimeoutMs`), so a process that dies
+  mid-request does not hold a key. The kept record is the JSON .NET writes: both can share one Redis.
 
 ## User context
 

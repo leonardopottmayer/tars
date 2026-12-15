@@ -40,14 +40,17 @@ Vectors: [`conformance/tenant-resolution.json`](conformance/tenant-resolution.js
 
 `Idempotency-Key` (IETF draft `draft-ietf-httpapi-idempotency-key-header`) makes it safe to retry a `POST` or `PATCH` after a timeout without doing the work twice.
 
-- The client sends a unique value per operation, usually a UUID: `Idempotency-Key: "0193b2a4-7c1e-7a3f-9d2e-5f6a7b8c9d0e"`.
-- The server stores the key with a fingerprint of the request and the response it gave. A retry with the same key and the same request gets the stored response again, without running the operation.
-- The same key with a different request: `422`, code `Tars.IdempotencyKeyReused`.
-- The same key while the first request is still running: `409`, code `Tars.IdempotencyInProgress`.
-- An endpoint that requires the header and doesn't get it: `400`, code `Tars.IdempotencyKeyMissing`.
-- Keys expire after a configured window (24 hours by default).
+- The client sends a unique value per operation, usually a UUID: `Idempotency-Key: "0193b2a4-7c1e-7a3f-9d2e-5f6a7b8c9d0e"`. The quotes of a structured-field string are optional, and surrounding spaces are dropped. A key that is empty or longer than 255 characters: `400`, code `Tars.IdempotencyKeyInvalid`, even where the key is optional.
+- **Scope.** A key belongs to the caller: it is kept under `idempotency:<tenant>:<subject>:<key>`, with `-` for a missing tenant or subject. Another user sending the same key never reaches the first one's response.
+- **Fingerprint.** The lowercase hex SHA-256 of `METHOD\ntarget\n` followed by the body bytes, where the target is the path and query as received. The same key on another endpoint or with another body is a different request.
+- **First request.** The server claims the key atomically, as in progress, then runs the operation. Two requests with the same key at the same time: one runs, the other gets `409`, code `Tars.IdempotencyInProgress`. The claim expires on its own (1 minute by default), so a process that dies mid-request does not hold the key forever.
+- **What is kept.** A `2xx` or `4xx` answer is kept with its status, body, `Content-Type` and `Location`, for a configured window (24 hours by default). A `5xx`, a `429` or an exception releases the key: the failure may be transient, and the retry runs the operation again.
+- **Retry.** The same key with the same fingerprint gets the kept response again, without running the operation, with `Idempotent-Replayed: true`. The same key with another fingerprint, kept or in progress: `422`, code `Tars.IdempotencyKeyReused`.
+- An endpoint that requires the header and doesn't get it: `400`, code `Tars.IdempotencyKeyMissing`. Where the key is optional, a request without it runs as usual.
 
 Which endpoints require it, honour it or ignore it is configured per endpoint.
+
+Vectors: [`conformance/idempotency.json`](conformance/idempotency.json).
 
 ## Rate limits
 

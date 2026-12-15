@@ -86,7 +86,7 @@ The framework's own codes are in the `Tars` area:
 | `Tars.TenantRequired` | the endpoint needs a tenant and the request names none (400, see [headers](headers.md#tenant)) |
 | `Tars.TenantMismatch` | the request's sources name different tenants (403, see [headers](headers.md#tenant)) |
 | `Tars.RateLimited` | too many requests (see [headers](headers.md#rate-limits)) |
-| `Tars.IdempotencyKeyMissing`, `Tars.IdempotencyKeyReused`, `Tars.IdempotencyInProgress` | see [headers](headers.md#idempotency) |
+| `Tars.IdempotencyKeyMissing`, `Tars.IdempotencyKeyInvalid`, `Tars.IdempotencyKeyReused`, `Tars.IdempotencyInProgress` | see [headers](headers.md#idempotency) |
 
 Vectors: [`conformance/error-codes.json`](conformance/error-codes.json).
 

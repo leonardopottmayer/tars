@@ -9,6 +9,8 @@ export interface CacheEntryOptions {
 export interface Cache {
   get<T>(key: string): Promise<T | undefined>
   set<T>(key: string, value: T, options?: CacheEntryOptions): Promise<void>
+  /** Stores the value only when the key holds nothing, atomically: of two concurrent calls, one wins. True when stored. */
+  setIfAbsent<T>(key: string, value: T, options?: CacheEntryOptions): Promise<boolean>
   delete(key: string): Promise<void>
   has(key: string): Promise<boolean>
   /** Returns the cached value, or runs `factory`, caches its result and returns it. */
@@ -19,6 +21,8 @@ export interface Cache {
 export interface CacheBackend {
   get(key: string): Promise<string | undefined>
   set(key: string, value: string, ttlMs: number | undefined): Promise<void>
+  /** Atomic: stores only when the key is absent (or expired), and says whether it did. */
+  setIfAbsent(key: string, value: string, ttlMs: number | undefined): Promise<boolean>
   delete(key: string): Promise<void>
 }
 
@@ -44,6 +48,7 @@ export function createCache(backend: CacheBackend, options: CacheOptions = {}): 
       return raw === undefined ? undefined : (JSON.parse(raw) as T)
     },
     set: (key, value, entry) => backend.set(k(key), JSON.stringify(value), entry?.ttlMs ?? defaultTtlMs),
+    setIfAbsent: (key, value, entry) => backend.setIfAbsent(k(key), JSON.stringify(value), entry?.ttlMs ?? defaultTtlMs),
     delete: (key) => backend.delete(k(key)),
     has: async (key) => (await backend.get(k(key))) !== undefined,
     // ponytail: no single-flight; concurrent misses on one key each run the factory. Add a per-key promise map if a
@@ -62,18 +67,25 @@ export function createCache(backend: CacheBackend, options: CacheOptions = {}): 
 /** In-process store: a `Map` with expiry checked on read. For one instance, tests and development. */
 export function memoryBackend(now: () => number = Date.now): CacheBackend {
   const entries = new Map<string, { value: string; expiresAt: number }>()
+  const read = (key: string) => {
+    const entry = entries.get(key)
+    if (!entry) return undefined
+    if (entry.expiresAt <= now()) {
+      entries.delete(key)
+      return undefined
+    }
+    return entry.value
+  }
+  const write = (key: string, value: string, ttlMs: number | undefined) =>
+    void entries.set(key, { value, expiresAt: ttlMs === undefined ? Infinity : now() + ttlMs })
   return {
-    async get(key) {
-      const entry = entries.get(key)
-      if (!entry) return undefined
-      if (entry.expiresAt <= now()) {
-        entries.delete(key)
-        return undefined
-      }
-      return entry.value
-    },
-    async set(key, value, ttlMs) {
-      entries.set(key, { value, expiresAt: ttlMs === undefined ? Infinity : now() + ttlMs })
+    get: async (key) => read(key),
+    set: async (key, value, ttlMs) => write(key, value, ttlMs),
+    // Atomic because the check and the write run with no await between them.
+    async setIfAbsent(key, value, ttlMs) {
+      if (read(key) !== undefined) return false
+      write(key, value, ttlMs)
+      return true
     },
     async delete(key) {
       entries.delete(key)
@@ -95,6 +107,10 @@ export function redisBackend(client: RedisCommandClient): CacheBackend {
     },
     async set(key, value, ttlMs) {
       await client.sendCommand(ttlMs === undefined ? ['SET', key, value] : ['SET', key, value, 'PX', String(Math.max(1, ttlMs))])
+    },
+    async setIfAbsent(key, value, ttlMs) {
+      const args = ['SET', key, value, 'NX', ...(ttlMs === undefined ? [] : ['PX', String(Math.max(1, ttlMs))])]
+      return (await client.sendCommand(args)) != null
     },
     async delete(key) {
       await client.sendCommand(['DEL', key])
