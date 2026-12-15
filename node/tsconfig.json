@@ -81,6 +81,9 @@
     },
     {
       "path": "packages/ai-mcp"
+    },
+    {
+      "path": "packages/idempotency"
     }
   ]
 }
