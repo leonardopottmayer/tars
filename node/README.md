@@ -15,7 +15,7 @@ written for one framework only: the core is plain TypeScript, and each framework
 | `tars-context` | the request context on `AsyncLocalStorage`: correlation id (`X-Correlation-ID`) and trace id (`traceparent`); adapters for Express, Fastify, NestJS and Next.js |
 | `tars-config` | typed configuration from environment variables, validated at startup with Zod |
 | `tars-di` | registration descriptors (token, factory, dependencies, lifetime); adapters for Awilix and NestJS. Without a container, call a family's factories directly |
-| `tars-caching` | a cache contract with memory and Redis providers, and an atomic `setIfAbsent` |
+| `tars-caching` | a cache contract with memory and Redis providers, an atomic `setIfAbsent` and `increment` |
 | `tars-http` | errors as Problem Details (RFC 9457), validation with any Standard Schema library, the JSON conventions, pagination headers and the optional envelope; adapters for Express, Fastify, NestJS and Next.js |
 | `tars-user-context` | the current user from a verified access token (RFC 9068, keys from OpenID Connect Discovery), on AsyncLocalStorage; adapters for Node HTTP (Express, NestJS), Fastify and Next.js |
 | `tars-messaging` | integration events (names, versions, routing keys from the spec), the Tars envelope and CloudEvents formats, retries and dead letters, and an in-process transport |
@@ -30,6 +30,7 @@ written for one framework only: the core is plain TypeScript, and each framework
 | `tars-passkeys` | WebAuthn sign-in (spec/passkeys.md): single-use ceremonies, unique credentials, owner and counter checks, over a swappable engine |
 | `tars-passkeys-simplewebauthn` | the passkeys engine over SimpleWebAuthn |
 | `tars-multitenancy` | the current tenant on AsyncLocalStorage, resolved from the token, `X-Tenant-Key`, the subdomain or your own source, refused when sources disagree (spec/headers.md); one instance per tenant and work per tenant; adapters for Express, Fastify, NestJS and Next.js |
+| `tars-rate-limit` | rate limits (IETF RateLimit fields): named policies per caller over tars-caching, `429` with `Retry-After`; adapters for Express, Fastify, NestJS and Next.js |
 | `tars-idempotency` | Idempotency-Key (IETF draft): a retried `POST` or `PATCH` gets the first answer again instead of running twice; adapters for Express, Fastify, NestJS and Next.js |
 | `tars-feature-flags` | global switches declared in code with a default and a parent, overrides from your store cached in tars-caching, a 404 `Tars.FeatureDisabled`; plugs into tars-authorization; adapters for Express, Fastify, NestJS and Next.js |
 | `tars-email` | one `EmailSender` contract and a logging sender for development and tests |
@@ -125,6 +126,28 @@ export const POST = withTarsHttp(withIdempotency(createOrder, engine))
   `rawBody: true`; without them the middleware fails instead of guessing. Fastify's hooks keep them themselves.
 - **Claims** use the cache's atomic `setIfAbsent` and expire after 1 minute (`claimTimeoutMs`), so a process that dies
   mid-request does not hold a key. The kept record is the JSON .NET writes: both can share one Redis.
+
+## Rate limits
+
+```ts
+const limits = rateLimits({ cache, policies: { login: { quota: 5, window: 60 } } }) // Redis when several instances serve the API
+
+// Express (and NestJS: consumer.apply(rateLimited(limits, 'login')).forRoutes(...))
+app.post('/sign-in', rateLimited(limits, 'login'), signIn)
+// Fastify
+app.post('/sign-in', { onRequest: rateLimitHook(limits, 'login') }, signIn)
+// Next.js: a Request has no client address, so give it one
+export const POST = withTarsHttp(withRateLimit(signIn, limits, 'login', { address: (r) => r.headers.get('x-forwarded-for')?.split(',')[0] }))
+```
+
+- **Answers** (spec/headers.md): every answer of a limited route carries `RateLimit-Policy: "login";q=5;w=60` and
+  `RateLimit: "login";a=2;w=17` (what is left, seconds to the next window); past the quota, `429 Tars.RateLimited` with
+  `Retry-After`, answered by tars-http.
+- **Counting**: a fixed window aligned on the clock and the cache's atomic `increment`, per tenant (tars-multitenancy)
+  and user (tars-user-context), or the address when anonymous: mount after both, and behind a proxy set Express's
+  `trust proxy` or Fastify's `trustProxy`. `{ partition: (req) => ... }` counts another way. The counter keys are the
+  ones .NET uses.
+- **Fail open**: when the cache can't be reached the request goes through without the fields, and `onError` hears of it.
 
 ## User context
 
@@ -272,7 +295,7 @@ const { userHandle } = await passkeys.finishSignIn(ceremonyId, responseJson) // 
   `/sign-in/magic-link/request` and `/consume`, `/refresh`, `/sign-out`), each only when its flow is configured, plus
   discovery and the JWKS. Delivery `header` (default), `cookie` (HttpOnly `tars.at` and `tars.rt`; read them back with
   `bearer({ cookie: 'tars.at' })`), `body`, or `hybrid` (`X-Client-Type: web` or `api`). Rate-limit the paths with
-  your framework.
+  tars-rate-limit.
 - **Stores**: refresh tokens, revocations and magic links are ports with in-memory implementations; keep them in your
   database. They hold only SHA-256 hashes, in the same format as .NET.
 - **Permissions**: `module.resource.action`, declared in code and checked when the catalog is built. Grants come from
