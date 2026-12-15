@@ -22,6 +22,9 @@
     <ProjectReference Include="..\..\src\Web\Pottmayer.Tars.Web.Http\Pottmayer.Tars.Web.Http.csproj" />
     <ProjectReference Include="..\..\src\Web\Pottmayer.Tars.Web.Http.AspNetCore\Pottmayer.Tars.Web.Http.AspNetCore.csproj" />
     <ProjectReference Include="..\..\src\Web\Pottmayer.Tars.Web.Http.OpenApi\Pottmayer.Tars.Web.Http.OpenApi.csproj" />
+    <ProjectReference Include="..\..\src\Web\Pottmayer.Tars.Web.Http.Idempotency.AspNetCore\Pottmayer.Tars.Web.Http.Idempotency.AspNetCore.csproj" />
+    <ProjectReference Include="..\..\src\Caching\Pottmayer.Tars.Caching.Memory\Pottmayer.Tars.Caching.Memory.csproj" />
+    <ProjectReference Include="..\..\src\Caching\Pottmayer.Tars.Caching\Pottmayer.Tars.Caching.csproj" />
   </ItemGroup>
 
   <!-- The cross-language conformance vectors from spec/conformance, the same files every Tars implementation tests against. -->
