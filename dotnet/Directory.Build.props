@@ -53,6 +53,21 @@
         <Description>ASP.NET Core [RequiresFeature] attribute that short-circuits controllers while a Pottmayer.Tars feature flag is off.</Description>
       </PropertyGroup>
     </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Passkeys.Abstractions'">
+      <PropertyGroup>
+        <Description>Abstractions for passkeys (WebAuthn) in the Pottmayer.Tars framework: the passkey service, the engine seam, credential and ceremony stores, options and error codes.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Passkeys'">
+      <PropertyGroup>
+        <Description>Passkey service for the Pottmayer.Tars framework: single-use expiring ceremonies, unique credentials, owner and signature counter checks, an in-memory ceremony store and options validated at startup.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Passkeys.Fido2'">
+      <PropertyGroup>
+        <Description>Passkey engine over Fido2NetLib for the Pottmayer.Tars framework.</Description>
+      </PropertyGroup>
+    </When>
     <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Authorization.Abstractions'">
       <PropertyGroup>
         <Description>Abstractions for per-action permissions in the Pottmayer.Tars framework: permission definitions, catalog, grants store, checker, actor resolver and the [RequiresPermission] attribute.</Description>
