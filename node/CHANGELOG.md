@@ -1,3 +1,11 @@
+## [0.11.0](https://github.com/leonardopottmayer/tars/compare/node-v0.10.0...node-v0.11.0) (2026-12-15)
+
+### Features
+
+* **node/ai-gemini:** Gemini chat and speech over fetch ([d9507a6](https://github.com/leonardopottmayer/tars/commit/d9507a65df6a81bc439f98b081ae4d0e65d44771))
+* **node/ai-mcp:** permissions and Tars errors for the tools of an MCP server ([2ed4df2](https://github.com/leonardopottmayer/tars/commit/2ed4df2d6a99c7816f559f5c610d2161ce9f771b))
+* **node/ai:** chat and speech contracts, AiError, providers by name ([61098ab](https://github.com/leonardopottmayer/tars/commit/61098abcd22af15f918b99ac59c1179e1eda1f7c))
+
 ## [0.10.0](https://github.com/leonardopottmayer/tars/compare/node-v0.9.0...node-v0.10.0) (2026-12-15)
 
 ### Features

@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-multitenancy",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Tars multitenancy: the current tenant on AsyncLocalStorage, resolved from the token, a header, the subdomain or your own source (spec/headers.md), refused when sources disagree; per-tenant resources and work; adapters for Express, Fastify, NestJS and Next.js.",
   "type": "module",
   "exports": {
