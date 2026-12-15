@@ -48,6 +48,7 @@ This folder gathers the functional documentation of the `Pottmayer.Tars` framewo
   - [HTTP Error Mapping](./web/error-mapping.md): `IHttpErrorMapper`, `DefaultHttpErrorMapper`, `HttpExceptionFilter`
   - [Response Wrapping](./web/response-wrapping.md): controllers, Minimal APIs, attributes and metadata
   - [Result Extensions and pagination](./web/result-extensions.md): `ToHttpResult()` and `WritePaginationHeaders()`
+  - [Idempotency-Key](./web/idempotency.md): safe retries of `POST` and `PATCH`, scoped to the caller, over any `ICacheStore`
 - [Security / Identity](./security/identity/overview.md): JWT, refresh token, revocation, magic link, API key, OAuth, HTTP transport
   - [Configuration](./security/identity/configuration.md): appsettings, all modes and scenarios
   - [Registration scenarios (DI)](./security/identity/scenarios.md): from minimal to complete
@@ -81,6 +82,7 @@ In practical terms:
 - `Pottmayer.Tars.Web.Http` contains the framework's HTTP core
 - `Pottmayer.Tars.Web.Http.AspNetCore` contains the MVC and Minimal API filters
 - `Pottmayer.Tars.Web.Http.OpenApi` describes the envelopes in an OpenAPI document
+- `Pottmayer.Tars.Web.Http.Idempotency.AspNetCore` makes `POST` and `PATCH` safe to retry with `Idempotency-Key`
 - `Pottmayer.Tars.Security.Identity` contains the identity core
 - `Pottmayer.Tars.Security.Identity.AspNetCore` contains the endpoints and HTTP transport
 - `Pottmayer.Tars.UserContext` contains the agnostic user resolution
