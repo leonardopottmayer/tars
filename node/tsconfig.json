@@ -53,6 +53,9 @@
       "path": "packages/email-smtp"
     },
     {
+      "path": "packages/telegram"
+    },
+    {
       "path": "packages/feature-flags"
     },
     {

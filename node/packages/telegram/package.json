@@ -1,0 +1,29 @@
+{
+  "name": "@leonardopottmayer/tars-telegram",
+  "version": "0.9.0",
+  "description": "Tars Telegram: a stateless Bot API client over fetch (send, voice, inline keyboards, long polling, file download, webhooks), several bots by name, failures that say whether a retry can help, and text, command and webhook-secret helpers.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Leonardo Gian Pottmayer",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/leonardopottmayer/tars",
+    "directory": "node/packages/telegram"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "dependencies": {}
+}
