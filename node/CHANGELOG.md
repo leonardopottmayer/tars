@@ -1,3 +1,11 @@
+## [0.10.0](https://github.com/leonardopottmayer/tars/compare/node-v0.9.0...node-v0.10.0) (2026-12-15)
+
+### Features
+
+* **node/email:** one EmailSender, a logging sender, and SMTP over nodemailer ([ca99a2f](https://github.com/leonardopottmayer/tars/commit/ca99a2f4523ca0895b80eac2acc8918ad0044225))
+* **node/observability:** client spans mask a Telegram bot token ([aefbe08](https://github.com/leonardopottmayer/tars/commit/aefbe0845d62f8b695229a9882104887484ac43e))
+* **node/telegram:** a stateless Bot API client over fetch ([97bfadf](https://github.com/leonardopottmayer/tars/commit/97bfadf3e3c10319205859cb5cc1022d3c6495c5))
+
 ## [0.9.0](https://github.com/leonardopottmayer/tars/compare/node-v0.8.0...node-v0.9.0) (2026-12-14)
 
 ### Features
