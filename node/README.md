@@ -29,10 +29,13 @@ written for one framework only: the core is plain TypeScript, and each framework
 | `tars-data-protection` | secrets encrypted at rest with AES-256-GCM, bound to a context, with versioned keys: the format of .NET (spec/protected-data.md) |
 | `tars-multitenancy` | the current tenant on AsyncLocalStorage, resolved from the token, `X-Tenant-Key`, the subdomain or your own source, refused when sources disagree (spec/headers.md); one instance per tenant and work per tenant; adapters for Express, Fastify, NestJS and Next.js |
 | `tars-feature-flags` | global switches declared in code with a default and a parent, overrides from your store cached in tars-caching, a 404 `Tars.FeatureDisabled`; plugs into tars-authorization; adapters for Express, Fastify, NestJS and Next.js |
+| `tars-email` | one `EmailSender` contract and a logging sender for development and tests |
+| `tars-email-smtp` | e-mail over SMTP with nodemailer |
+| `tars-telegram` | a stateless Telegram Bot API client over fetch: send, voice, inline keyboards, long polling, files, webhooks; several bots by name; failures that say whether a retry can help |
 | `tars-observability` | OpenTelemetry traces, metrics and logs over OTLP, with the correlation id on the request span and on every log line |
 
 Families after phase 0, in order: observability (done), HTTP (done), user context (done), messaging (done), data (done), security (done), multitenancy (done),
-feature flags (done), communication, AI ([roadmap](../ROADMAP.md)).
+feature flags (done), communication (done), AI ([roadmap](../ROADMAP.md)).
 
 ## Observability
 
@@ -55,6 +58,9 @@ It has to start before the app imports what it instruments. Three ways:
   it and load it with `node --import ./observability.js app.js`. Call `shutdown()` before exit to send what is buffered.
 - **Next.js**: call `startObservability()` from `register()` in `instrumentation.ts` (see `examples/next`). Next.js
   creates its own spans; the correlation id goes on the route handler's span.
+
+Outgoing `fetch` spans mask a Telegram bot token in `url.full` (`/bot***/`): `register` does it, and an app that builds
+`UndiciInstrumentation` itself passes `{ requestHook: maskBotTokens }`.
 
 Logs: pino is the default (Fastify's own logger, and usable in NestJS). `pino({ mixin: correlationFields })` adds the
 correlation id; the `pino` instrumentation adds `trace_id` and `span_id` and sends the logs over OTLP.
@@ -288,6 +294,37 @@ authorization({ catalog, store, features: flags.isEnabled })
 - **Overrides**: the store only reads them; write them in your own unit of work (with an audit entry), then call
   `invalidate()`. They are cached for 5 minutes (`ttlMs`); overrides of keys no longer declared are ignored.
 - **Off**: a 404 `Tars.FeatureDisabled`, answered by tars-http's error handler like any other Tars error.
+
+## Communication
+
+```ts
+const email = process.env.NODE_ENV === 'production'
+  ? smtpEmailSender({ host: 'smtp.example.com', username, password, from: 'noreply@example.com', fromName: 'Example' })
+  : loggingEmailSender()
+await email.send({ to: ['ana@example.com'], subject: 'Welcome', body: '<h1>Hi</h1>', html: true })
+
+const bots = telegramBots({ default: { token: process.env.TELEGRAM_TOKEN! }, assistant: { token: process.env.ASSISTANT_TOKEN! } })
+await bots.get().sendMessage({ chatId, text: escapeMarkdownV2('Done (09:00)!'), parseMode: 'MarkdownV2', keyboard: [[callbackButton('Undo', 'undo:42')]] })
+const updates = await bots.get('assistant').getUpdates(offset, 30) // offset: the last updateId + 1, kept by you
+
+app.post('/telegram', (req, res) => {
+  if (!isValidSecretToken(req.get(SECRET_TOKEN_HEADER), secret)) return void res.sendStatus(401)
+  handle(parseUpdate(req.body))
+  res.sendStatus(200)
+})
+```
+
+- **Transport only**: nothing queues, retries or persists. A sender throws when delivery fails; a `TelegramError` says
+  whether retrying can help (`permanent`: every 4xx but 429) and how long Telegram asked to wait (`retryAfterSeconds`).
+  The polling offset is yours to keep.
+- **E-mail**: SMTP opens a connection per message, requires STARTTLS by default (`startTls: false` for TLS on 465 or an
+  open relay such as Mailpit), and authenticates only when `username` is set. Options are checked when the sender is
+  built.
+- **Telegram**: one consumer per token (a second poller, or polling while a webhook is set, is a 409), so give each bot
+  its own token. Updates come normalized (a caption is the text, a photo is its largest size); `parseUpdate` does the
+  same for a webhook body. `downloadFile` buffers the file: fine under the public API's 20 MB limit. The token never
+  appears in an error message, and client spans mask it (see Observability). Not yet: editing or deleting messages,
+  sending photos or documents, reply keyboards, other update kinds.
 
 ## Decisions
 
