@@ -1,3 +1,15 @@
+## [0.12.0](https://github.com/leonardopottmayer/tars/compare/node-v0.11.0...node-v0.12.0) (2026-12-15)
+
+### Features
+
+* **dotnet/security:** passkeys, with a Fido2NetLib engine ([57faaa6](https://github.com/leonardopottmayer/tars/commit/57faaa63ac9b48f2d816e177570240e974f2318e))
+* **node/security:** passkeys, with a SimpleWebAuthn engine ([50416a1](https://github.com/leonardopottmayer/tars/commit/50416a12ce014eee9f920719432681b07fabc09b))
+* **spec:** passkeys contract with recorded ceremonies ([1a606d0](https://github.com/leonardopottmayer/tars/commit/1a606d099071a50540711ce1270182cf4732bba4))
+
+### Bug Fixes
+
+* **dotnet:** Bump the nuget group with 4 updates ([d75de9b](https://github.com/leonardopottmayer/tars/commit/d75de9b0d3646e43f35a9c156f55fbe3111e855e))
+
 ## [0.11.0](https://github.com/leonardopottmayer/tars/compare/node-v0.10.0...node-v0.11.0) (2026-12-15)
 
 ### Features

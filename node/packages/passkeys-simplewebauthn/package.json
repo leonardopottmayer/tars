@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-passkeys-simplewebauthn",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "Tars passkeys over SimpleWebAuthn, behind tars-passkeys' PasskeyEngine.",
   "type": "module",
   "exports": {
