@@ -1,0 +1,28 @@
+{
+  "name": "@leonardopottmayer/tars-ai",
+  "version": "0.10.0",
+  "description": "Tars AI: chat with tool calling and text to speech behind provider-neutral contracts, an AiError that says whether a retry can help, and providers by name.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Leonardo Gian Pottmayer",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/leonardopottmayer/tars",
+    "directory": "node/packages/ai"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  }
+}

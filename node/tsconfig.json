@@ -66,6 +66,9 @@
     },
     {
       "path": "packages/identity"
+    },
+    {
+      "path": "packages/ai"
     }
   ]
 }
