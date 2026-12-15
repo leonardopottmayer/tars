@@ -1,0 +1,45 @@
+using AwesomeAssertions;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
+using Pottmayer.Tars.Caching.Abstractions;
+using Pottmayer.Tars.Caching.Redis;
+using Pottmayer.Tars.Caching.Redis.Options;
+using StackExchange.Redis;
+
+namespace Pottmayer.Tars.Caching.Tests.Integration;
+
+/// <summary>The Redis store against a real Redis; runs when REDIS_CONNECTION is set.</summary>
+public sealed class RedisCacheStoreTests
+{
+    [Fact]
+    public async Task SetIfAbsent_stores_once_among_concurrent_calls_and_keeps_the_expiry()
+    {
+        var connection = Environment.GetEnvironmentVariable("REDIS_CONNECTION");
+        Assert.SkipWhen(string.IsNullOrEmpty(connection), "No REDIS_CONNECTION.");
+        var ct = TestContext.Current.CancellationToken;
+        await using var redis = await ConnectionMultiplexer.ConnectAsync(connection!);
+        var options = new RedisCachingOptions { KeyPrefix = "test-" + Guid.NewGuid().ToString("N")[..8] };
+        var store = new RedisCacheStore(
+            redis.GetDatabase(), new DefaultCacheKeyBuilder(options), new SystemTextJsonCacheSerializer(),
+            new FixedOptions(options), NullLogger<RedisCacheStore>.Instance);
+        var shortLived = new CacheEntryOptions(AbsoluteExpirationRelativeToNow: TimeSpan.FromMilliseconds(300));
+
+        var wins = await Task.WhenAll(Enumerable.Range(0, 20).Select(i => store.SetIfAbsentAsync("lock", i, shortLived, ct).AsTask()));
+
+        wins.Count(won => won).Should().Be(1);
+        (await store.GetAsync<int>("lock", ct)).Should().Be(Array.IndexOf(wins, true));
+        (await store.SetIfAbsentAsync("lock", -1, ct: ct)).Should().BeFalse();
+
+        await Task.Delay(500, ct);
+        (await store.SetIfAbsentAsync("lock", 7, ct: ct)).Should().BeTrue("the first claim expired");
+        (await store.GetAsync<int>("lock", ct)).Should().Be(7);
+        await store.RemoveAsync("lock", ct);
+    }
+
+    private sealed class FixedOptions(RedisCachingOptions value) : IOptionsMonitor<RedisCachingOptions>
+    {
+        public RedisCachingOptions CurrentValue => value;
+        public RedisCachingOptions Get(string? name) => value;
+        public IDisposable? OnChange(Action<RedisCachingOptions, string?> listener) => null;
+    }
+}

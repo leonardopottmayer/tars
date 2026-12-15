@@ -71,6 +71,35 @@ public class MemoryCacheStoreTests
     }
 
     [Fact]
+    public async Task SetIfAbsent_stores_once_among_concurrent_calls()
+    {
+        var store = Create();
+        var ct = TestContext.Current.CancellationToken;
+
+        var wins = await Task.WhenAll(Enumerable.Range(0, 20).Select(i => Task.Run(async () => await store.SetIfAbsentAsync("lock", i, ct: ct), ct)));
+
+        wins.Count(won => won).Should().Be(1);
+        (await store.GetAsync<int>("lock", ct)).Should().Be(Array.IndexOf(wins, true));
+        (await store.SetIfAbsentAsync("lock", -1, ct: ct)).Should().BeFalse();
+        await store.RemoveAsync("lock", ct);
+        (await store.SetIfAbsentAsync("lock", 7, ct: ct)).Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task SetIfAbsent_takes_an_expired_key()
+    {
+        var store = Create();
+        var ct = TestContext.Current.CancellationToken;
+        var shortLived = new Abstractions.CacheEntryOptions(AbsoluteExpirationRelativeToNow: TimeSpan.FromMilliseconds(30));
+
+        (await store.SetIfAbsentAsync("lock", 1, shortLived, ct)).Should().BeTrue();
+        await Task.Delay(80, ct);
+
+        (await store.SetIfAbsentAsync("lock", 2, ct: ct)).Should().BeTrue();
+        (await store.GetAsync<int>("lock", ct)).Should().Be(2);
+    }
+
+    [Fact]
     public async Task Cancellation_is_observed()
     {
         var store = Create();

@@ -9,6 +9,7 @@ The `Web` family covers the framework's HTTP presentation layer:
 - automatic wrapping in controllers and Minimal APIs
 - global exception filter
 - writing of pagination headers
+- Idempotency-Key: safe retries of `POST` and `PATCH`
 
 ## HTTP
 
@@ -17,6 +18,7 @@ The `Web` family covers the framework's HTTP presentation layer:
 | `Pottmayer.Tars.Web.Http.Abstractions` | Abstractions | framework-agnostic HTTP contracts |
 | `Pottmayer.Tars.Web.Http` | Runtime | `DefaultHttpErrorMapper`, the optional envelope, `WrapDecisionService`, core options |
 | `Pottmayer.Tars.Web.Http.AspNetCore` | Host Integration | MVC filters, endpoint filters, `HttpExceptionFilter`, ASP.NET Core extensions and options, `[ProducesEnvelope<T>]` |
+| `Pottmayer.Tars.Web.Http.Idempotency.AspNetCore` | Host Integration | `UseTarsIdempotency()`, `[Idempotent]`, `WithIdempotency()`: Idempotency-Key over any `ICacheStore` |
 | `Pottmayer.Tars.Web.Http.OpenApi` | Host Integration | `AddTarsEnvelopeErrors()`: the Problem Details responses in a `Microsoft.AspNetCore.OpenApi` document |
 
 ## Quick map
@@ -25,6 +27,7 @@ The `Web` family covers the framework's HTTP presentation layer:
 - [error-mapping.md](./error-mapping.md) - `IHttpErrorMapper`, messages, `HttpExceptionFilter`
 - [response-wrapping.md](./response-wrapping.md) - wrapping in controllers and Minimal APIs
 - [result-extensions.md](./result-extensions.md) - `ToActionResult()` (MVC), `ToHttpResult()` (Minimal API) and `WritePaginationHeaders()`
+- [idempotency.md](./idempotency.md) - Idempotency-Key: registration, answers, appsettings
 - [openapi.md](./openapi.md) - the envelopes in an OpenAPI document: `[ProducesEnvelope<T>]` and `AddTarsEnvelopeErrors()`
 - [../core/localization.md](../core/localization.md) - the message base used by the default mapper
 

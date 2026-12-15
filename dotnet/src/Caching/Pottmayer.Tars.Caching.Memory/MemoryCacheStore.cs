@@ -12,6 +12,8 @@ namespace Pottmayer.Tars.Caching.Memory
     {
         private readonly IMemoryCache _cache;
         private readonly ICacheKeyBuilder _keys;
+        // ponytail: one lock for every SetIfAbsent of this store; per-key locks if claims ever contend.
+        private readonly Lock _claim = new();
 
         /// <summary>
         /// Creates the store over the given memory cache and key builder.
@@ -29,8 +31,12 @@ namespace Pottmayer.Tars.Caching.Memory
         {
             ct.ThrowIfCancellationRequested();
 
-            var k = _keys.Build(key);
+            _cache.Set(_keys.Build(key), value, EntryOptions(options));
+            return ValueTask.CompletedTask;
+        }
 
+        private static MemoryCacheEntryOptions EntryOptions(CacheEntryOptions? options)
+        {
             var entryOptions = new MemoryCacheEntryOptions();
 
             if (options?.AbsoluteExpirationRelativeToNow is not null)
@@ -39,8 +45,22 @@ namespace Pottmayer.Tars.Caching.Memory
             if (options?.SlidingExpiration is not null)
                 entryOptions.SlidingExpiration = options.SlidingExpiration;
 
-            _cache.Set(k, value, entryOptions);
-            return ValueTask.CompletedTask;
+            return entryOptions;
+        }
+
+        /// <inheritdoc/>
+        public ValueTask<bool> SetIfAbsentAsync<T>(string key, T value, CacheEntryOptions? options = null, CancellationToken ct = default)
+        {
+            ct.ThrowIfCancellationRequested();
+
+            var k = _keys.Build(key);
+            lock (_claim)
+            {
+                if (_cache.TryGetValue(k, out _))
+                    return new ValueTask<bool>(false);
+                _cache.Set(k, value, EntryOptions(options));
+            }
+            return new ValueTask<bool>(true);
         }
 
         /// <inheritdoc/>
