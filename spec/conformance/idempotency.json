@@ -1,0 +1,48 @@
+{
+  "description": "Idempotency-Key. fingerprints: the request (method, target as received: path and query, body as text, sent as UTF-8) and its fingerprint, lowercase hex SHA-256 of `METHOD\\ntarget\\n` followed by the body bytes. storageKeys: the tenant and subject of the caller (null for none) and the key, and the cache key it is kept under (before the cache's own prefix). headers: a raw Idempotency-Key header and the key read from it, or the error code. outcomes: whether the endpoint requires a key, the header (null: not sent), what the store holds for it (null: nothing; otherwise its state and whether the stored fingerprint is the request's), and what the server does: run (and keep the outcome), run-without (no key: run as usual), replay, or the error code. kept: the status the operation answered and whether that response is kept for replay (true) or the key is released (false).",
+  "fingerprints": [
+    { "method": "POST", "target": "/orders", "body": "{\"amount\":10}", "fingerprint": "b4e5c255f43d1fa11bff811c7363daa40650c3f8c69ee531ab415d7f8c5d2d1f" },
+    { "method": "POST", "target": "/orders", "body": "{\"amount\":11}", "fingerprint": "bcccf5bd31c0f575e0bec0a0632b3e04decf60d4e15107b848bedd21e87b468f", "reason": "another body" },
+    { "method": "POST", "target": "/orders?draft=true", "body": "{\"amount\":10}", "fingerprint": "34f30e9b5725a830e2143c541f40c132dd791f53f8726071af36b056f3c204a6", "reason": "the query counts" },
+    { "method": "PATCH", "target": "/orders", "body": "{\"amount\":10}", "fingerprint": "5d4426069269eb73c4d7fb17e27592514caeb747c10254b64bb1cf8fd8470b76", "reason": "the method counts" },
+    { "method": "POST", "target": "/orders", "body": "", "fingerprint": "c021f2191c7a727c5919f4b9a0d8ac0eefaac4d71ab74ad77ebe8d7205b50fa0", "reason": "no body" },
+    { "method": "POST", "target": "/notes", "body": "{\"title\":\"café\"}", "fingerprint": "9bc4a7517bfcfffbb7367b93a5c1af84fe889c3c537642854e09f8de6f3c5c09", "reason": "the body as UTF-8 bytes" }
+  ],
+  "storageKeys": [
+    { "tenant": "acme", "subject": "user-1", "key": "k1", "storageKey": "idempotency:acme:user-1:k1" },
+    { "tenant": null, "subject": "user-1", "key": "k1", "storageKey": "idempotency:-:user-1:k1" },
+    { "tenant": null, "subject": null, "key": "k1", "storageKey": "idempotency:-:-:k1", "reason": "an anonymous caller" },
+    { "tenant": "acme", "subject": "user-1", "key": "a:b", "storageKey": "idempotency:acme:user-1:a:b", "reason": "the key is the last part and is kept as sent" }
+  ],
+  "headers": [
+    { "header": "\"0193b2a4-7c1e-7a3f-9d2e-5f6a7b8c9d0e\"", "expect": { "key": "0193b2a4-7c1e-7a3f-9d2e-5f6a7b8c9d0e" }, "reason": "a structured-field string, as the draft writes it" },
+    { "header": "0193b2a4-7c1e-7a3f-9d2e-5f6a7b8c9d0e", "expect": { "key": "0193b2a4-7c1e-7a3f-9d2e-5f6a7b8c9d0e" }, "reason": "unquoted, as most clients send it" },
+    { "header": "  k1  ", "expect": { "key": "k1" } },
+    { "header": "", "expect": { "error": "Tars.IdempotencyKeyInvalid" } },
+    { "header": "\"\"", "expect": { "error": "Tars.IdempotencyKeyInvalid" } },
+    { "header": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk", "expect": { "error": "Tars.IdempotencyKeyInvalid" }, "reason": "longer than 255 characters" },
+    { "header": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk", "expect": { "key": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk" } }
+  ],
+  "outcomes": [
+    { "required": true, "header": null, "stored": null, "expect": { "error": "Tars.IdempotencyKeyMissing" } },
+    { "required": false, "header": null, "stored": null, "expect": "run-without" },
+    { "required": false, "header": "k1", "stored": null, "expect": "run" },
+    { "required": true, "header": "k1", "stored": null, "expect": "run" },
+    { "required": true, "header": "k1", "stored": { "state": "completed", "sameRequest": true }, "expect": "replay" },
+    { "required": true, "header": "k1", "stored": { "state": "completed", "sameRequest": false }, "expect": { "error": "Tars.IdempotencyKeyReused" } },
+    { "required": true, "header": "k1", "stored": { "state": "in-progress", "sameRequest": true }, "expect": { "error": "Tars.IdempotencyInProgress" } },
+    { "required": true, "header": "k1", "stored": { "state": "in-progress", "sameRequest": false }, "expect": { "error": "Tars.IdempotencyKeyReused" }, "reason": "the fingerprint is checked first" },
+    { "required": false, "header": "", "stored": null, "expect": { "error": "Tars.IdempotencyKeyInvalid" }, "reason": "a key that is sent must be valid, even where it is optional" }
+  ],
+  "kept": [
+    { "status": 200, "kept": true },
+    { "status": 201, "kept": true },
+    { "status": 204, "kept": true },
+    { "status": 400, "kept": true },
+    { "status": 404, "kept": true },
+    { "status": 422, "kept": true },
+    { "status": 429, "kept": false, "reason": "the client is told to retry" },
+    { "status": 500, "kept": false },
+    { "status": 503, "kept": false }
+  ]
+}
