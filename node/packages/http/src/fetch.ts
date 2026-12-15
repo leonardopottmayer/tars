@@ -27,7 +27,9 @@ export function withTarsHttp<A extends unknown[]>(
       response = await handler(request, ...rest)
     } catch (error) {
       const body = problemForError(error, new URL(request.url).pathname, options)
-      return new Response(JSON.stringify(body), { status: body.status, headers: { 'content-type': PROBLEM_CONTENT_TYPE } })
+      // A refusal raised on purpose (4xx) may carry headers for the answer: the Retry-After of a rate limit.
+      const carried = body.status < 500 ? (error as { headers?: Record<string, string> }).headers : undefined
+      return new Response(JSON.stringify(body), { status: body.status, headers: { ...carried, 'content-type': PROBLEM_CONTENT_TYPE } })
     }
     if (!options.envelope) return response
     if (response.status === 204) return json(envelope(null, options), { headers: response.headers })

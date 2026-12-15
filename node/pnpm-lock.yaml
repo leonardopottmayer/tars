@@ -844,6 +844,46 @@ importers:
         specifier: ^14.1.0
         version: 14.1.0
 
+  packages/rate-limit:
+    dependencies:
+      '@leonardopottmayer/tars-caching':
+        specifier: workspace:*
+        version: link:../caching
+      '@leonardopottmayer/tars-multitenancy':
+        specifier: workspace:*
+        version: link:../multitenancy
+      '@leonardopottmayer/tars-user-context':
+        specifier: workspace:*
+        version: link:../user-context
+    devDependencies:
+      '@leonardopottmayer/tars-http':
+        specifier: workspace:*
+        version: link:../http
+      '@nestjs/common':
+        specifier: ^12.6.3
+        version: 12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core':
+        specifier: ^12.6.3
+        version: 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.6.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/platform-express':
+        specifier: ^12.6.3
+        version: 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.6.3)(rxjs@7.8.2)
+      '@types/express':
+        specifier: ^5.0.6
+        version: 5.0.6
+      express:
+        specifier: ^5.3.0
+        version: 5.3.0
+      fastify:
+        specifier: ^5.12.9
+        version: 5.12.9
+      reflect-metadata:
+        specifier: ^0.2.2
+        version: 0.2.2
+      rxjs:
+        specifier: ^7.8.2
+        version: 7.8.2
+
   packages/telegram: {}
 
   packages/user-context:

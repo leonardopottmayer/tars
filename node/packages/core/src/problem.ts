@@ -98,13 +98,13 @@ const STATUS_TYPE: Record<number, ErrorType> = { 400: 'validation', 401: 'unauth
 
 /**
  * The Problem Details for a status the framework answers by itself (no route, a malformed body, a method not allowed):
- * the type's code and detail when the status has a type, else `Tars.HttpError`.
+ * the type's code and detail when the status has a type, `Tars.RateLimited` for a 429, else `Tars.HttpError`.
  */
 export function problemForStatus(status: number, options: ProblemOptions & { detail?: string } = {}): HttpProblem {
   const type = STATUS_TYPE[status] ?? (status >= 500 ? 'unexpected' : undefined)
   return problem({
     status,
-    code: type ? FALLBACK_CODE[type] : TarsErrorCodes.HttpError,
+    code: type ? FALLBACK_CODE[type] : status === 429 ? TarsErrorCodes.RateLimited : TarsErrorCodes.HttpError,
     detail: options.detail ?? (type ? (options.details?.[type] ?? DEFAULT_DETAILS[type]) : undefined),
     instance: options.instance,
     traceId: options.traceId,
