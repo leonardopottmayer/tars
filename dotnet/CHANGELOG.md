@@ -1,3 +1,12 @@
+## [0.15.0](https://github.com/leonardopottmayer/tars/compare/dotnet-v0.14.0...dotnet-v0.15.0) (2026-12-15)
+
+### Features
+
+* **caching:** an atomic set-if-absent in .NET and Node ([ec67daa](https://github.com/leonardopottmayer/tars/commit/ec67daa400782422da134a593895132a64596ce1))
+* **dotnet/web:** Idempotency-Key for ASP.NET Core ([989b667](https://github.com/leonardopottmayer/tars/commit/989b6672530f15752862386d4eed8ba0399c4869))
+* **node/idempotency:** Idempotency-Key for Express, Fastify, NestJS and the Fetch API ([697f925](https://github.com/leonardopottmayer/tars/commit/697f92567a965902f6a877c2220a974217ec4e99))
+* **spec:** Idempotency-Key in full, with conformance vectors ([37f48b5](https://github.com/leonardopottmayer/tars/commit/37f48b55d9731cfad4c2e6d0135903639cb67c94))
+
 ## [0.14.0](https://github.com/leonardopottmayer/tars/compare/dotnet-v0.13.1...dotnet-v0.14.0) (2026-12-15)
 
 ### Features
