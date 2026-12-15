@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-ai",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Tars AI: chat with tool calling and text to speech behind provider-neutral contracts, an AiError that says whether a retry can help, and providers by name.",
   "type": "module",
   "exports": {
