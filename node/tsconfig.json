@@ -68,6 +68,12 @@
       "path": "packages/identity"
     },
     {
+      "path": "packages/passkeys"
+    },
+    {
+      "path": "packages/passkeys-simplewebauthn"
+    },
+    {
       "path": "packages/ai"
     },
     {
