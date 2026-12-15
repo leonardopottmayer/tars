@@ -47,6 +47,12 @@
       "path": "packages/data-protection"
     },
     {
+      "path": "packages/email"
+    },
+    {
+      "path": "packages/email-smtp"
+    },
+    {
       "path": "packages/feature-flags"
     },
     {
