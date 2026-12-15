@@ -72,6 +72,9 @@
     },
     {
       "path": "packages/ai-gemini"
+    },
+    {
+      "path": "packages/ai-mcp"
     }
   ]
 }

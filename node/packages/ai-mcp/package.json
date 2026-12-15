@@ -1,0 +1,42 @@
+{
+  "name": "@leonardopottmayer/tars-ai-mcp",
+  "version": "0.10.0",
+  "description": "Tars rules for the tools of an MCP server built with the official SDK: tools/list and tools/call follow tars-authorization, and a TarsError comes back as a tool error the agent reads.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Leonardo Gian Pottmayer",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/leonardopottmayer/tars",
+    "directory": "node/packages/ai-mcp"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "dependencies": {
+    "@leonardopottmayer/tars-authorization": "workspace:*",
+    "@leonardopottmayer/tars-core": "workspace:*"
+  },
+  "devDependencies": {
+    "@leonardopottmayer/tars-user-context": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@types/express": "^5.0.6",
+    "express": "^5.3.0",
+    "zod": "^4.6.7"
+  },
+  "peerDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2"
+  }
+}
