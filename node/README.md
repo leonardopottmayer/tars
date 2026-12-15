@@ -32,10 +32,13 @@ written for one framework only: the core is plain TypeScript, and each framework
 | `tars-email` | one `EmailSender` contract and a logging sender for development and tests |
 | `tars-email-smtp` | e-mail over SMTP with nodemailer |
 | `tars-telegram` | a stateless Telegram Bot API client over fetch: send, voice, inline keyboards, long polling, files, webhooks; several bots by name; failures that say whether a retry can help |
+| `tars-ai` | chat with tool calling and text to speech behind provider-neutral contracts, an `AiError` that says whether a retry can help, providers by name |
+| `tars-ai-gemini` | Gemini chat (tools, attachments, reasoning, streaming) and speech (WAV, streamed PCM) over fetch, retrying transient failures |
+| `tars-ai-mcp` | tars-authorization on the tools of an MCP server built with the official SDK, and Tars errors as tool errors |
 | `tars-observability` | OpenTelemetry traces, metrics and logs over OTLP, with the correlation id on the request span and on every log line |
 
 Families after phase 0, in order: observability (done), HTTP (done), user context (done), messaging (done), data (done), security (done), multitenancy (done),
-feature flags (done), communication (done), AI ([roadmap](../ROADMAP.md)).
+feature flags (done), communication (done), AI (done) ([roadmap](../ROADMAP.md)).
 
 ## Observability
 
@@ -325,6 +328,42 @@ app.post('/telegram', (req, res) => {
   same for a webhook body. `downloadFile` buffers the file: fine under the public API's 20 MB limit. The token never
   appears in an error message, and client spans mask it (see Observability). Not yet: editing or deleting messages,
   sending photos or documents, reply keyboards, other update kinds.
+
+## AI
+
+```ts
+const chat = aiProviders({ gemini: geminiChat({ apiKey: process.env.GEMINI_API_KEY }) }).get(user.aiProvider)
+const completion = await chat.complete({
+  model: 'gemini-3-flash',
+  messages: [systemMessage('Turn requests into one tool call.'), userMessage('me lembra do dentista amanhã às 9')],
+  tools: [{ name: 'create_reminder', description: 'Creates a reminder.', parameters: { type: 'object', properties: { title: { type: 'string' } } } }],
+  temperature: 0,
+  apiKey: user.geminiKey, // optional: the user's own key
+})
+for (const call of completion.toolCalls) run(call.name, validate(call.arguments)) // the model never runs anything itself
+for await (const update of chat.stream(request)) if (update.textDelta) write(update.textDelta)
+
+const speech = geminiSpeech({ apiKey })
+const audio = await speech.synthesize({ model: 'gemini-2.5-flash-preview-tts', text: 'Pronto.', voice: 'Kore', style: 'calm' })
+
+// MCP, with the official SDK: register the tools, then apply the permissions
+server.registerTool('notes_delete_page', { description: 'Deletes a page.', inputSchema: { id: z.string() } }, toolErrors(deletePage))
+mcpPermissions(server, authz, { notes_delete_page: ['notes.pages.delete'] })
+```
+
+- **Transport only**: no conversation history, no prompts, no persistence. The model and the key come with each
+  request, so one client serves every model and every user can bring their own key.
+- **Failures**: an `AiError` with `permanent` (a bad key, request or model: stop) or not (unreachable, overloaded).
+  Gemini retries 408, 429, 5xx and network failures 3 times with backoff and jitter, honouring `Retry-After`
+  (`maxRetries: 0` turns it off).
+- **Tool calls**: keep the assistant message as it came and send it back with the results (`toolMessage`, in the
+  order of the calls): Gemini 3 needs each call's signature to go on.
+- **Speech**: `synthesize` returns a WAV (raw PCM wrapped, or a whole WAV as it came); `stream` yields 16-bit PCM pieces
+  as they are generated, so playback can start at once. `GEMINI_VOICES` lists the voices.
+- **MCP**: `tools/list` leaves out what the current user (tars-user-context) may not use and `tools/call` answers it
+  as an unknown tool; a permission for a tool that is not registered stops the server. `toolErrors` returns a
+  `TarsError` as `isError` with `code: detail`. The transport and authentication are the app's: run the transport's
+  `handleRequest` after `tarsUser`.
 
 ## Decisions
 

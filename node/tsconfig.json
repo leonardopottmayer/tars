@@ -66,6 +66,15 @@
     },
     {
       "path": "packages/identity"
+    },
+    {
+      "path": "packages/ai"
+    },
+    {
+      "path": "packages/ai-gemini"
+    },
+    {
+      "path": "packages/ai-mcp"
     }
   ]
 }
