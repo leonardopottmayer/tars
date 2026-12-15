@@ -97,6 +97,7 @@
     <Project Path="tests/Pottmayer.Tars.Ai.Speech.Tests.Unit/Pottmayer.Tars.Ai.Speech.Tests.Unit.csproj" />
     <Project Path="tests/Pottmayer.Tars.Core.Tests.Unit/Pottmayer.Tars.Core.Tests.Unit.csproj" />
     <Project Path="tests/Pottmayer.Tars.Caching.Tests.Unit/Pottmayer.Tars.Caching.Tests.Unit.csproj" />
+    <Project Path="tests/Pottmayer.Tars.Caching.Tests.Integration/Pottmayer.Tars.Caching.Tests.Integration.csproj" />
     <Project Path="tests/Pottmayer.Tars.Messaging.Tests.Unit/Pottmayer.Tars.Messaging.Tests.Unit.csproj" />
     <Project Path="tests/Pottmayer.Tars.Messaging.Tests.Integration/Pottmayer.Tars.Messaging.Tests.Integration.csproj" />
     <Project Path="tests/Pottmayer.Tars.Communication.Tests.Unit/Pottmayer.Tars.Communication.Tests.Unit.csproj" />

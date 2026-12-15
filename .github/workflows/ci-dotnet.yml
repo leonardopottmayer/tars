@@ -23,8 +23,13 @@ jobs:
       run:
         working-directory: dotnet
 
-    # Real databases for the outbox claim tests, which skip without them. The passwords only open these containers.
+    # Real databases for the outbox claim tests and Redis for the cache tests, which skip without them. The passwords only
+    # open these containers.
     services:
+      redis:
+        image: redis:8-alpine
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 2s --health-timeout 2s --health-retries 15
       postgres:
         image: postgres:17-alpine
         env:
@@ -78,3 +83,4 @@ jobs:
           MYSQL_CONNECTION: Server=localhost;Port=3306;User=root;Password=tars;Database=tars
           SQLSERVER_CONNECTION: Server=localhost,1433;User Id=sa;Password=Tars-test-1;Encrypt=true;TrustServerCertificate=true
           ORACLE_CONNECTION: User Id=tars;Password=tars;Data Source=localhost:1521/FREEPDB1
+          REDIS_CONNECTION: localhost:6379

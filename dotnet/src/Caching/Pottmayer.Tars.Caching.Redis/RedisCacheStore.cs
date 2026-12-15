@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Pottmayer.Tars.Caching.Abstractions;
@@ -20,6 +21,16 @@ namespace Pottmayer.Tars.Caching.Redis
             RedisHashFields.AbsoluteDeadlineUtcTicks,
             RedisHashFields.SlidingExpirationMs
         ];
+
+        // Writes the hash and its expiry only when the key is absent, in one atomic step.
+        private const string SetIfAbsentScript = """
+            if redis.call('EXISTS', KEYS[1]) == 1 then return 0 end
+            redis.call('HSET', KEYS[1], 'v', ARGV[1])
+            if ARGV[2] ~= '' then redis.call('HSET', KEYS[1], 'ad', ARGV[2]) end
+            if ARGV[3] ~= '' then redis.call('HSET', KEYS[1], 's', ARGV[3]) end
+            if ARGV[4] ~= '' then redis.call('PEXPIRE', KEYS[1], ARGV[4]) end
+            return 1
+            """;
 
         private readonly IDatabase _db;
         private readonly ICacheKeyBuilder _keys;
@@ -85,6 +96,28 @@ namespace Pottmayer.Tars.Caching.Redis
             {
                 await _db.KeyExpireAsync(k, initialTtl).ConfigureAwait(false);
             }
+        }
+
+        /// <inheritdoc/>
+        public async ValueTask<bool> SetIfAbsentAsync<T>(string key, T value, CacheEntryOptions? options = null, CancellationToken ct = default)
+        {
+            ct.ThrowIfCancellationRequested();
+
+            var k = _keys.Build(key);
+            var (absoluteTtl, absoluteDeadlineTicks) = ResolveAbsoluteExpiration(DateTimeOffset.UtcNow, options);
+            var slidingMs = ResolveSlidingExpirationMs(options);
+            var ttl = ResolveInitialTtl(absoluteTtl, slidingMs);
+
+            var stored = await _db.ScriptEvaluateAsync(
+                SetIfAbsentScript,
+                [k],
+                [
+                    _serializer.Serialize(value),
+                    absoluteDeadlineTicks?.ToString(CultureInfo.InvariantCulture) ?? "",
+                    slidingMs?.ToString(CultureInfo.InvariantCulture) ?? "",
+                    ttl is null ? "" : Math.Max(1, (long)ttl.Value.TotalMilliseconds).ToString(CultureInfo.InvariantCulture)
+                ]).ConfigureAwait(false);
+            return (long)stored == 1;
         }
 
         /// <inheritdoc/>
