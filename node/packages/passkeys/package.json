@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-passkeys",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "Tars passkeys: WebAuthn ceremonies with single use, expiry, credential uniqueness, owner and counter checks over a swappable engine (spec/passkeys.md).",
   "type": "module",
   "exports": {

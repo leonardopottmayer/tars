@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-rate-limit",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "Tars rate limits (IETF RateLimit fields, draft -12): named policies counted over a fixed window in tars-caching, with adapters for Express, Fastify, NestJS and the Fetch API (Next.js).",
   "type": "module",
   "exports": {
