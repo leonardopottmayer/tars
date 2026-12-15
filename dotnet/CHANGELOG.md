@@ -1,3 +1,11 @@
+## [0.14.0](https://github.com/leonardopottmayer/tars/compare/dotnet-v0.13.1...dotnet-v0.14.0) (2026-12-15)
+
+### Features
+
+* **dotnet/security:** passkeys, with a Fido2NetLib engine ([57faaa6](https://github.com/leonardopottmayer/tars/commit/57faaa63ac9b48f2d816e177570240e974f2318e))
+* **node/security:** passkeys, with a SimpleWebAuthn engine ([50416a1](https://github.com/leonardopottmayer/tars/commit/50416a12ce014eee9f920719432681b07fabc09b))
+* **spec:** passkeys contract with recorded ceremonies ([1a606d0](https://github.com/leonardopottmayer/tars/commit/1a606d099071a50540711ce1270182cf4732bba4))
+
 ## [0.13.1](https://github.com/leonardopottmayer/tars/compare/dotnet-v0.13.0...dotnet-v0.13.1) (2026-12-15)
 
 ### Features
