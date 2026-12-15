@@ -30,6 +30,17 @@ namespace Pottmayer.Tars.Caching.Abstractions
         ValueTask<bool> SetIfAbsentAsync<T>(string key, T value, CacheEntryOptions? options = null, CancellationToken ct = default);
 
         /// <summary>
+        /// Adds one to the integer under <paramref name="key"/>, atomically, and returns the new value. The first call
+        /// creates it as 1 with the expiry of <paramref name="options"/> (absolute only); later calls keep that expiry.
+        /// For counters (a rate limit); <see cref="GetAsync{T}"/> with <see cref="long"/> reads the count.
+        /// </summary>
+        /// <param name="key">Logical cache key.</param>
+        /// <param name="options">Expiration applied when the counter is created.</param>
+        /// <param name="ct">Cancellation token.</param>
+        /// <returns>The count after this call.</returns>
+        ValueTask<long> IncrementAsync(string key, CacheEntryOptions? options = null, CancellationToken ct = default);
+
+        /// <summary>
         /// Gets the value stored under <paramref name="key"/>, or <c>default</c> when absent.
         /// </summary>
         /// <typeparam name="T">Expected type of the cached value.</typeparam>

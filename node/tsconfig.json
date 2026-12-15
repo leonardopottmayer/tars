@@ -84,6 +84,9 @@
     },
     {
       "path": "packages/idempotency"
+    },
+    {
+      "path": "packages/rate-limit"
     }
   ]
 }

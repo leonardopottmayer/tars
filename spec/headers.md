@@ -54,7 +54,17 @@ Vectors: [`conformance/idempotency.json`](conformance/idempotency.json).
 
 ## Rate limits
 
-When a request is rate limited, the answer is `429` with `Retry-After` (seconds) and a Problem Details body with code `Tars.RateLimited`. Responses also carry the `RateLimit-Policy` and `RateLimit` fields of the IETF draft `draft-ietf-httpapi-ratelimit-headers`, so a client can slow down before it's refused. The exact field syntax is pinned to the draft revision current when this is implemented.
+The fields are those of the IETF draft `draft-ietf-httpapi-ratelimit-headers`, revision **-12** (November 2026).
+
+- **Policies.** An application declares named policies: a quota `q` of requests per window of `w` seconds (both whole and positive). A name is lowercase letters, digits and hyphens, starting with a letter (`default`, `login`, `api-v2`). An endpoint names the policy it is under; an endpoint without one is not limited.
+- **Window.** A fixed window aligned on the clock: the window of a moment starts at the Unix second that is the largest multiple of `w` not after it, and ends `w` seconds later. Every instance computes the same window, so a shared counter works across them.
+- **Partition.** Who counts together. By default `<tenant>:user:<subject>` for a signed-in caller and `<tenant>:ip:<address>` for an anonymous one, with `-` for a missing tenant or address; an application may give a policy its own partition. The address is the client's as the server sees it: behind a proxy, the application configures forwarded headers.
+- **Counting.** Each request adds one to the counter `ratelimit:<policy>:<partition>:<windowStart>`, atomically, and the counter expires with its window. The request whose count goes past `q` is refused.
+- **Fields.** Every answer of a limited endpoint, refused or not, carries `RateLimit-Policy: "<policy>";q=<q>;w=<w>` and `RateLimit: "<policy>";a=<available>;w=<reset>`, where `available` is `q` minus the count, never below 0, and `reset` the whole seconds left in the window, rounded up.
+- **Refusal.** `429`, code `Tars.RateLimited`, with `Retry-After: <reset>`.
+- **Counter unavailable.** When the counter can't be reached (the cache is down), the request goes through without the fields and the failure is logged: an outage of the cache does not take the API down.
+
+Vectors: [`conformance/rate-limits.json`](conformance/rate-limits.json).
 
 ## Pagination
 

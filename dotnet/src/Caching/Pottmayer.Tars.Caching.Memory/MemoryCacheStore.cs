@@ -35,6 +35,13 @@ namespace Pottmayer.Tars.Caching.Memory
             return ValueTask.CompletedTask;
         }
 
+        private static object? Unwrap(object? value) => value is Counter counter ? Interlocked.Read(ref counter.Value) : value;
+
+        private sealed class Counter
+        {
+            public long Value;
+        }
+
         private static MemoryCacheEntryOptions EntryOptions(CacheEntryOptions? options)
         {
             var entryOptions = new MemoryCacheEntryOptions();
@@ -64,13 +71,34 @@ namespace Pottmayer.Tars.Caching.Memory
         }
 
         /// <inheritdoc/>
+        public ValueTask<long> IncrementAsync(string key, CacheEntryOptions? options = null, CancellationToken ct = default)
+        {
+            ct.ThrowIfCancellationRequested();
+
+            var k = _keys.Build(key);
+            lock (_claim)
+            {
+                if (_cache.TryGetValue(k, out var current))
+                {
+                    if (current is not Counter counter)
+                        throw new InvalidOperationException($"Cache key '{key}' does not hold a counter.");
+                    return new ValueTask<long>(Interlocked.Increment(ref counter.Value));
+                }
+
+                // The entry is a mutable box, so incrementing keeps the expiry it was created with.
+                _cache.Set(k, new Counter { Value = 1 }, EntryOptions(options));
+                return new ValueTask<long>(1);
+            }
+        }
+
+        /// <inheritdoc/>
         public ValueTask<T?> GetAsync<T>(string key, CancellationToken ct = default)
         {
             ct.ThrowIfCancellationRequested();
 
             var k = _keys.Build(key);
 
-            return new ValueTask<T?>(_cache.TryGetValue(k, out var obj) ? (T?)obj : default);
+            return new ValueTask<T?>(_cache.TryGetValue(k, out var obj) ? (T?)Unwrap(obj) : default);
         }
 
         /// <inheritdoc/>
@@ -80,7 +108,7 @@ namespace Pottmayer.Tars.Caching.Memory
 
             var k = _keys.Build(key);
 
-            if (_cache.TryGetValue(k, out var obj) && obj is T typed)
+            if (_cache.TryGetValue(k, out var obj) && Unwrap(obj) is T typed)
                 return new ValueTask<CacheGetResult<T>>(new CacheGetResult<T>(true, typed));
 
             return new ValueTask<CacheGetResult<T>>(new CacheGetResult<T>(false, default));

@@ -11,6 +11,9 @@ export interface Cache {
   set<T>(key: string, value: T, options?: CacheEntryOptions): Promise<void>
   /** Stores the value only when the key holds nothing, atomically: of two concurrent calls, one wins. True when stored. */
   setIfAbsent<T>(key: string, value: T, options?: CacheEntryOptions): Promise<boolean>
+  /** Adds one to the integer under the key, atomically, and returns the new value: 1 creates it, with the options'
+   * expiry; later calls keep that expiry. For counters (a rate limit); `get` reads the count. */
+  increment(key: string, options?: CacheEntryOptions): Promise<number>
   delete(key: string): Promise<void>
   has(key: string): Promise<boolean>
   /** Returns the cached value, or runs `factory`, caches its result and returns it. */
@@ -23,6 +26,8 @@ export interface CacheBackend {
   set(key: string, value: string, ttlMs: number | undefined): Promise<void>
   /** Atomic: stores only when the key is absent (or expired), and says whether it did. */
   setIfAbsent(key: string, value: string, ttlMs: number | undefined): Promise<boolean>
+  /** Atomic: adds one to the integer under the key (1 when absent, created with the ttl) and returns it. */
+  increment(key: string, ttlMs: number | undefined): Promise<number>
   delete(key: string): Promise<void>
 }
 
@@ -49,6 +54,7 @@ export function createCache(backend: CacheBackend, options: CacheOptions = {}): 
     },
     set: (key, value, entry) => backend.set(k(key), JSON.stringify(value), entry?.ttlMs ?? defaultTtlMs),
     setIfAbsent: (key, value, entry) => backend.setIfAbsent(k(key), JSON.stringify(value), entry?.ttlMs ?? defaultTtlMs),
+    increment: (key, entry) => backend.increment(k(key), entry?.ttlMs ?? defaultTtlMs),
     delete: (key) => backend.delete(k(key)),
     has: async (key) => (await backend.get(k(key))) !== undefined,
     // ponytail: no single-flight; concurrent misses on one key each run the factory. Add a per-key promise map if a
@@ -87,6 +93,17 @@ export function memoryBackend(now: () => number = Date.now): CacheBackend {
       write(key, value, ttlMs)
       return true
     },
+    async increment(key, ttlMs) {
+      const current = read(key)
+      if (current === undefined) {
+        write(key, '1', ttlMs)
+        return 1
+      }
+      const next = Number(current) + 1
+      if (!Number.isSafeInteger(next)) throw new TypeError(`Cache key '${key}' does not hold an integer.`)
+      entries.set(key, { value: String(next), expiresAt: entries.get(key)!.expiresAt })
+      return next
+    },
     async delete(key) {
       entries.delete(key)
     },
@@ -111,6 +128,11 @@ export function redisBackend(client: RedisCommandClient): CacheBackend {
     async setIfAbsent(key, value, ttlMs) {
       const args = ['SET', key, value, 'NX', ...(ttlMs === undefined ? [] : ['PX', String(Math.max(1, ttlMs))])]
       return (await client.sendCommand(args)) != null
+    },
+    // INCR and the expiry of a new counter in one step: a counter must never be left without its expiry.
+    async increment(key, ttlMs) {
+      const script = "local n = redis.call('INCR', KEYS[1]) if n == 1 and ARGV[1] ~= '' then redis.call('PEXPIRE', KEYS[1], ARGV[1]) end return n"
+      return Number(await client.sendCommand(['EVAL', script, '1', key, ttlMs === undefined ? '' : String(Math.max(1, ttlMs))]))
     },
     async delete(key) {
       await client.sendCommand(['DEL', key])
