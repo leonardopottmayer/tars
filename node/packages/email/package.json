@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-email",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "Tars e-mail: one EmailSender contract, the message and delivery result, and a logging sender for development and tests.",
   "type": "module",
   "exports": {
