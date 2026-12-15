@@ -32,6 +32,14 @@ namespace Pottmayer.Tars.Caching.Redis
             return 1
             """;
 
+        // HINCRBY on the payload field (a serialized integer is its digits) and the expiry of a new counter, in one step:
+        // a counter must never be left without its expiry.
+        private const string IncrementScript = """
+            local n = redis.call('HINCRBY', KEYS[1], 'v', 1)
+            if n == 1 and ARGV[1] ~= '' then redis.call('PEXPIRE', KEYS[1], ARGV[1]) end
+            return n
+            """;
+
         private readonly IDatabase _db;
         private readonly ICacheKeyBuilder _keys;
         private readonly ICacheSerializer _serializer;
@@ -118,6 +126,19 @@ namespace Pottmayer.Tars.Caching.Redis
                     ttl is null ? "" : Math.Max(1, (long)ttl.Value.TotalMilliseconds).ToString(CultureInfo.InvariantCulture)
                 ]).ConfigureAwait(false);
             return (long)stored == 1;
+        }
+
+        /// <inheritdoc/>
+        public async ValueTask<long> IncrementAsync(string key, CacheEntryOptions? options = null, CancellationToken ct = default)
+        {
+            ct.ThrowIfCancellationRequested();
+
+            var (ttl, _) = ResolveAbsoluteExpiration(DateTimeOffset.UtcNow, options);
+            var result = await _db.ScriptEvaluateAsync(
+                IncrementScript,
+                [_keys.Build(key)],
+                [ttl is null ? "" : Math.Max(1, (long)ttl.Value.TotalMilliseconds).ToString(CultureInfo.InvariantCulture)]).ConfigureAwait(false);
+            return (long)result;
         }
 
         /// <inheritdoc/>
