@@ -43,3 +43,15 @@ export const correlationFields = (): Record<string, string> => {
   const c = currentContext()
   return c ? { [CORRELATION_ATTRIBUTE]: c.correlationId } : {}
 }
+
+/**
+ * A `requestHook` for the undici instrumentation, which `register` sets: the Telegram Bot API puts the bot token in the
+ * path (`/bot<token>/sendMessage`), so a client span's `url.full` would carry it. It masks the token as `***`. Pass it
+ * yourself when you build the instrumentation: `new UndiciInstrumentation({ requestHook: maskBotTokens })`.
+ */
+export function maskBotTokens(span: { setAttribute(key: string, value: string): unknown }, request: { origin: string; path: string }): void {
+  const masked = request.path.replace(/^(\/(?:file\/)?bot)[^/]+\//, '$1***/')
+  if (masked === request.path) return
+  span.setAttribute('url.full', `${request.origin}${masked}`)
+  span.setAttribute('url.path', masked.split('?')[0]!)
+}
