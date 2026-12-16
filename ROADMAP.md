@@ -50,7 +50,7 @@ Tars is an OAuth **client** today (sign-in with Google and Microsoft) and issues
 | Client credentials | machine-to-machine tokens, beside API keys | planned |
 | Token introspection (RFC 7662) and revocation (RFC 7009) | checking and revoking tokens over HTTP | planned |
 | Passkeys (WebAuthn Level 3, FIDO2) | passwordless sign-in with device keys | in |
-| TOTP (RFC 6238) | authenticator-app second factor | planned |
+| TOTP (RFC 6238) | authenticator-app second factor | in |
 | Device authorization (RFC 8628) | sign-in on TVs, CLIs and devices without a browser | planned |
 | Token exchange (RFC 8693) | a service calling another on behalf of the user | planned |
 | DPoP (RFC 9449) | tokens bound to the client's key, useless if stolen | planned |
