@@ -16,7 +16,7 @@ written for one framework only: the core is plain TypeScript, and each framework
 | `tars-config` | typed configuration from environment variables, validated at startup with Zod |
 | `tars-di` | registration descriptors (token, factory, dependencies, lifetime); adapters for Awilix and NestJS. Without a container, call a family's factories directly |
 | `tars-caching` | a cache contract with memory and Redis providers, an atomic `setIfAbsent` and `increment`, and `redisCheck` for tars-health |
-| `tars-http` | errors as Problem Details (RFC 9457), validation with any Standard Schema library, the JSON conventions, pagination headers and the optional envelope; adapters for Express, Fastify, NestJS and Next.js |
+| `tars-http` | errors as Problem Details (RFC 9457), validation with any Standard Schema library, the JSON conventions, pagination headers, the optional envelope and the error responses in an OpenAPI document; adapters for Express, Fastify, NestJS and Next.js |
 | `tars-user-context` | the current user from a verified access token (RFC 9068, keys from OpenID Connect Discovery), on AsyncLocalStorage; adapters for Node HTTP (Express, NestJS), Fastify and Next.js |
 | `tars-messaging` | integration events (names, versions, routing keys from the spec), the Tars envelope and CloudEvents formats, retries and dead letters, and an in-process transport |
 | `tars-messaging-rabbitmq` | the RabbitMQ transport (rabbitmq-client), with the topology of the .NET packages, and `rabbitMqCheck` |
@@ -101,6 +101,12 @@ reveals nothing; an error a library raises with a 4xx `status` (a malformed body
 - **Options**: `includeTraceId` puts the request's trace id in error bodies and envelopes (off by default, as in .NET);
   `details` replaces the default English `detail` per error type.
 - **Pagination**: `paginationHeaders({ page, pageSize, totalCount })` gives the four `X-Pagination-*` headers.
+- **OpenAPI** (`/openapi`): `withTarsErrors(document)` takes the document of any generator and adds the `HttpProblem`
+  schema and, on every operation, a `application/problem+json` response for 400, 401, 403, 404, 409, 422 and 500 (the
+  ones an operation declares are kept; `statuses` picks others). `DECIMAL_SCHEMA`, `INT64_SCHEMA` and
+  `envelopeSchema(data)` describe the JSON conventions and the envelope in your own schemas.
+  Fastify: `transformObject: (d) => withTarsErrors('openapiObject' in d ? d.openapiObject : d.swaggerObject)` in
+  `@fastify/swagger`; NestJS: `withTarsErrors(SwaggerModule.createDocument(app, config))`.
 - Next.js answers a route that doesn't exist with its own HTML page, not Problem Details.
 
 ## Idempotency
