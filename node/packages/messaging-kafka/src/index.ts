@@ -77,7 +77,7 @@ export function kafkaTransport(options: KafkaOptions): Transport {
 
     async close() {
       await consumer?.disconnect()
-      await connected
+      await Promise.race([connected.catch(() => {}), new Promise((r) => setTimeout(r, 5_000).unref())])
       await producer.disconnect()
     },
   }
