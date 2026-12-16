@@ -18,6 +18,7 @@ public class ApiKeyPermissionBoundTests
         services.AddTarsPermissionDefinitions(p => p.Module("notes").Resource("pages").Crud());
         services.AddTarsPermissionCatalog();
         services.AddTarsPermissionChecker();
+        services.AddSingleton(TestCache.Create());
         services.AddTarsApiKeyPermissionBound();
         services.AddSingleton<IAuthorizationStore>(new Store());
         var sp = services.BuildServiceProvider();

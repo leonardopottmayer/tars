@@ -17,6 +17,8 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Ai\Pottmayer.Tars.Ai.Mcp\Pottmayer.Tars.Ai.Mcp.csproj" />
     <ProjectReference Include="..\..\src\FeatureFlags\Pottmayer.Tars.FeatureFlags\Pottmayer.Tars.FeatureFlags.csproj" />
+    <ProjectReference Include="..\..\src\Caching\Pottmayer.Tars.Caching\Pottmayer.Tars.Caching.csproj" />
+    <ProjectReference Include="..\..\src\Caching\Pottmayer.Tars.Caching.Memory\Pottmayer.Tars.Caching.Memory.csproj" />
   </ItemGroup>
 
 </Project>

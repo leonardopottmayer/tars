@@ -119,6 +119,9 @@ public sealed class McpPermissionTests : IAsyncDisposable
         services.AddTarsPermissionCatalog();
         services.AddTarsPermissionChecker();
         services.AddTarsAuthorizationGate();
+        services.AddSingleton<Pottmayer.Tars.Caching.Abstractions.ICacheStore>(new Pottmayer.Tars.Caching.Memory.MemoryCacheStore(
+            new Microsoft.Extensions.Caching.Memory.MemoryCache(new Microsoft.Extensions.Caching.Memory.MemoryCacheOptions()),
+            new Pottmayer.Tars.Caching.DefaultCacheKeyBuilder(new McpTestCachingOptions())));
         services.AddSingleton<IAuthorizationStore>(_store);
         services.AddMcpServer()
             .WithStreamServerTransport(toServer.Reader.AsStream(), toClient.Writer.AsStream())
@@ -177,3 +180,5 @@ public sealed class McpPermissionTests : IAsyncDisposable
             => Task.FromResult(TryGetValue(subjectId, out var grants) ? grants : AuthorizationGrants.None);
     }
 }
+
+internal sealed class McpTestCachingOptions : Pottmayer.Tars.Caching.Options.CachingOptions;
