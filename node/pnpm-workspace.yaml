@@ -5,6 +5,8 @@ packages:
 # protobufjs (from the OpenTelemetry gRPC exporters) has an install script that only checks its own CLI: not needed.
 allowBuilds:
   protobufjs: false
+  # Install analytics pulled by @asyncapi/parser (tars-messaging's tests): nothing to build.
+  '@scarf/scarf': false
   # librdkafka for tars-messaging-kafka: the install script fetches Confluent's prebuilt binary.
   '@confluentinc/kafka-javascript': true
   # oracledb's install script only checks the Thick mode binaries; tars-data-sql uses Thin mode, pure JavaScript.

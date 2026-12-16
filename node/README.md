@@ -214,6 +214,10 @@ await bus.publish(Interaction, { text: 'done' }, { key: 'agenda.task_done' })
   Keyed events are refused at startup and at publish (spec/events.md). The client is native: pnpm needs
   `allowBuilds: '@confluentinc/kafka-javascript': true`.
 - `memoryTransport()` delivers inside the process: tests, and modules of one process.
+- **AsyncAPI**: `asyncApi({ info, publishes: [OrderPlaced], consumes: [Interaction] })` gives the AsyncAPI 3.0 document
+  of the service's events: a channel per event (`{suffix}` for keyed ones), the message as its format writes it, the
+  payload's JSON Schema when the schema library exposes one (Standard JSON Schema: Zod 4.2+, ArkType), and a `send`
+  or `receive` operation each.
 - The outbox and the inbox are in the data family (below). Not yet: the MassTransit envelope (only to talk to MassTransit services), and OpenTelemetry spans for the brokers (OpenTelemetry's own
   instrumentations cover amqplib and kafkajs, not these two clients; community ones exist for the Kafka client).
 
