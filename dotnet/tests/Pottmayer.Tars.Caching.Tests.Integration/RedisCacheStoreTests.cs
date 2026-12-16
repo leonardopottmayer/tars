@@ -1,8 +1,11 @@
 using AwesomeAssertions;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Pottmayer.Tars.Caching.Abstractions;
 using Pottmayer.Tars.Caching.Redis;
+using Pottmayer.Tars.Caching.Redis.HealthChecks;
 using Pottmayer.Tars.Caching.Redis.Options;
 using StackExchange.Redis;
 
@@ -56,6 +59,22 @@ public sealed class RedisCacheStoreTests
         await store.IncrementAsync("hits", new CacheEntryOptions(AbsoluteExpirationRelativeToNow: TimeSpan.FromHours(1)), ct);
         await Task.Delay(500, ct);
         (await store.ExistsAsync("hits", ct)).Should().BeFalse("later calls keep the first expiry");
+    }
+
+    [Fact]
+    public async Task The_health_check_pings_redis()
+    {
+        var connection = Environment.GetEnvironmentVariable("REDIS_CONNECTION");
+        Assert.SkipWhen(string.IsNullOrEmpty(connection), "No REDIS_CONNECTION.");
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddSingleton<IConnectionMultiplexer>(await ConnectionMultiplexer.ConnectAsync(connection!));
+        services.AddHealthChecks().AddTarsRedisCheck();
+        await using var provider = services.BuildServiceProvider();
+
+        var report = await provider.GetRequiredService<HealthCheckService>().CheckHealthAsync(TestContext.Current.CancellationToken);
+
+        report.Entries["redis"].Status.Should().Be(HealthStatus.Healthy);
     }
 
     private sealed class FixedOptions(RedisCachingOptions value) : IOptionsMonitor<RedisCachingOptions>

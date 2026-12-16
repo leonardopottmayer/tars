@@ -26,8 +26,8 @@ orchestrator can call them; the paths are configurable.
 - **Status**: `fail` when any check failed, else `warn` when any warned, else `pass`; no checks is `pass`.
 - **HTTP status**: `200` for `pass` and `warn`, `503` for `fail`.
 - **Headers**: `Content-Type: application/health+json`, `Cache-Control: no-store`.
-- **Body**: the status, and for readiness a `checks` object: each check's name maps to an array with one object holding
-  its `status`, and its duration as `observedValue` (whole milliseconds, rounded) with `observedUnit: "ms"`.
+- **Body**: the status and a `checks` object (empty for liveness): each check's name maps to an array with one object
+  holding its `status`, and its duration as `observedValue` (whole milliseconds, rounded) with `observedUnit: "ms"`.
 
 ```json
 {

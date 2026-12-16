@@ -73,6 +73,7 @@
     <Project Path="src/Web/Pottmayer.Tars.Web.Http.AspNetCore/Pottmayer.Tars.Web.Http.AspNetCore.csproj" Id="a3b4c5d6-e7f8-4a9b-0c1d-2e3f4a5b6c7d" />
     <Project Path="src/Web/Pottmayer.Tars.Web.Http.Idempotency.AspNetCore/Pottmayer.Tars.Web.Http.Idempotency.AspNetCore.csproj" Id="c954b854-66f9-4e8b-a4fb-6e990c294be5" />
     <Project Path="src/Web/Pottmayer.Tars.Web.Http.RateLimiting.AspNetCore/Pottmayer.Tars.Web.Http.RateLimiting.AspNetCore.csproj" Id="f365e899-85de-4431-a4ca-2665dcdc1dae" />
+    <Project Path="src/Web/Pottmayer.Tars.Web.Http.Health.AspNetCore/Pottmayer.Tars.Web.Http.Health.AspNetCore.csproj" Id="572ee2dd-83ce-433f-b7b0-d64e9c9938ec" />
     <Project Path="src/Web/Pottmayer.Tars.Web.Http.OpenApi/Pottmayer.Tars.Web.Http.OpenApi.csproj" Id="a356e5e8-86e3-4f7b-a020-c5d4adbc87db" />
   </Folder>
   <Folder Name="/src/Security/">
