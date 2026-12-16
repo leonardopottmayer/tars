@@ -1,3 +1,20 @@
+## [0.15.0](https://github.com/leonardopottmayer/tars/compare/node-v0.14.0...node-v0.15.0) (2026-12-16)
+
+### ⚠ BREAKING CHANGES
+
+* **dotnet/authorization:** IPermissionChecker.Invalidate and InvalidateAll become InvalidateAsync and
+InvalidateAllAsync, and AddTarsPermissionChecker needs an ICacheStore registered.
+
+### Features
+
+* **dotnet/web:** health checks for ASP.NET Core, with checks for databases and Redis ([95512b5](https://github.com/leonardopottmayer/tars/commit/95512b53bac295091c1840d8fdc106446522f379))
+* **node/health:** health checks for Express, Fastify, NestJS and the Fetch API ([f568990](https://github.com/leonardopottmayer/tars/commit/f568990a0e9361a38611f177a397f3e33ee2dcd2))
+* **spec:** health checks, pinned to the IETF draft health+json -06, with conformance vectors ([2e71f77](https://github.com/leonardopottmayer/tars/commit/2e71f7797e34bb2df4d31ea8ebb3932edf020dfd))
+
+### Bug Fixes
+
+* **dotnet/authorization:** cache effective permissions in the ICacheStore, with async invalidation ([87efd4d](https://github.com/leonardopottmayer/tars/commit/87efd4d8cb706d3cf621e8d5c2342207d4a747b5))
+
 ## [0.14.0](https://github.com/leonardopottmayer/tars/compare/node-v0.13.0...node-v0.14.0) (2026-12-15)
 
 ### Features

@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-ai-gemini",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "description": "Tars AI over Gemini: chat (tools, attachments, reasoning, streaming) and text to speech (WAV and streamed PCM) over fetch, with retries of transient failures.",
   "type": "module",
   "exports": {

@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-telegram",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "description": "Tars Telegram: a stateless Bot API client over fetch (send, voice, inline keyboards, long polling, file download, webhooks), several bots by name, failures that say whether a retry can help, and text, command and webhook-secret helpers.",
   "type": "module",
   "exports": {
