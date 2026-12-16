@@ -328,6 +328,25 @@ serializer. The providers do both; call them yourself only when you write your o
 
 The vectors in `spec/conformance/event-envelopes.json` run in `Messaging.Tests.Unit`.
 
+## AsyncAPI
+
+`IntegrationEventAsyncApi.Document` describes a service's events as an AsyncAPI 3.0 document, the same one
+the Node `asyncApi()` writes:
+
+```csharp
+var formats = app.Services.GetRequiredService<IOptions<IntegrationEventFormatConfiguration>>().Value;
+var asyncApi = IntegrationEventAsyncApi.Document("orders", "1.0.0",
+    publishes: [typeof(OrderPlaced)], consumes: [typeof(InboundInteractionReceived)], formats);
+app.MapGet("/asyncapi.json", () => Results.Text(asyncApi.ToJsonString(), "application/json"));
+```
+
+- A channel per event; an `IRoutedIntegrationEvent` has the address `{name}.{suffix}`.
+- The message is the event as its format writes it (`Use<T>` or `DefaultFormat`): the Tars envelope or
+  CloudEvents around `data`, with the name and version fixed. Another format gets the payload alone.
+- `data` is the event's JSON Schema (`JsonSchemaExporter`) without `eventId` and `occurredAt`, with the
+  JSON conventions: decimals and `long` as strings with their pattern, `TimeSpan` as a duration.
+- A `send` operation per published event, a `receive` per consumed one.
+
 ## Naming
 
 Broker entities are named after the event's **logical name**, never the .NET type:
