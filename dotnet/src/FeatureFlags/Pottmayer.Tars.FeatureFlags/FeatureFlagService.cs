@@ -17,14 +17,6 @@ internal sealed class FeatureFlagService(IFeatureFlagCatalog catalog, IServiceSc
     private volatile IReadOnlyDictionary<string, bool>? _overrides;
     private int _version;
 
-    public async ValueTask<bool> IsEnabledAsync(string key, CancellationToken cancellationToken = default)
-    {
-        var definition = catalog.Find(key) ?? throw new InvalidOperationException(
-            $"Feature flag '{key}' is not declared. Declare it with AddTarsFeatureFlagDefinitions.");
-
-        return Resolve(definition, await GetOverridesAsync(cancellationToken));
-    }
-
     public async ValueTask<IReadOnlyList<FeatureFlagState>> GetAllAsync(CancellationToken cancellationToken = default)
     {
         var overrides = await GetOverridesAsync(cancellationToken);

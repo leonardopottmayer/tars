@@ -7,6 +7,8 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Moq;
+using OpenFeature;
+using OpenFeature.Hosting;
 using Pottmayer.Tars.Core.Mediator.Abstractions.Messaging;
 using Pottmayer.Tars.Core.Mediator.Abstractions.Pipeline;
 using Pottmayer.Tars.Core.Primitives.Outcomes;
@@ -25,6 +27,8 @@ using System.Security.Claims;
 
 namespace Pottmayer.Tars.Security.Tests.Unit;
 
+// OpenFeature keeps its provider in a process-wide singleton: tests that set it run one at a time.
+[Collection("OpenFeature")]
 public class AuthorizationTests
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -51,8 +55,12 @@ public class AuthorizationTests
         services.AddTarsAuthorizationGate();
         services.AddSingleton<IAuthorizationStore>(store);
         services.AddSingleton(TestCache.Create());
+        services.AddLogging();
+        services.AddOpenFeature(o => o.AddTarsFeatureFlagProvider());
         extra?.Invoke(services);
-        return services.BuildServiceProvider();
+        var sp = services.BuildServiceProvider();
+        sp.GetRequiredService<IFeatureLifecycleManager>().EnsureInitializedAsync().GetAwaiter().GetResult();
+        return sp;
     }
 
     // ---- catalog ------------------------------------------------------------------------------

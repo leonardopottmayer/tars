@@ -7,6 +7,8 @@ using ModelContextProtocol;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
+using OpenFeature;
+using OpenFeature.Hosting;
 using Pottmayer.Tars.Ai.Mcp.DI;
 using Pottmayer.Tars.Ai.Mcp.Extensions;
 using Pottmayer.Tars.Core.Primitives.Outcomes;
@@ -19,6 +21,8 @@ using Pottmayer.Tars.Security.Authorization.DI;
 namespace Pottmayer.Tars.Ai.Mcp.Tests.Unit;
 
 /// <summary>A real MCP server and client over in-memory pipes, with the Tars filters on.</summary>
+// OpenFeature keeps its provider in a process-wide singleton: tests that set it run one at a time.
+[Collection("OpenFeature")]
 public sealed class McpPermissionTests : IAsyncDisposable
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -115,6 +119,8 @@ public sealed class McpPermissionTests : IAsyncDisposable
         services.AddTarsFeatureFlagCatalog();
         services.AddTarsFeatureFlagService();
         services.AddTarsInMemoryFeatureFlagStore();
+        services.AddLogging();
+        services.AddOpenFeature(o => o.AddTarsFeatureFlagProvider());
         services.AddTarsPermissionDefinitions(p => p.Module("notes", feature: "notes").Resource("pages").Crud());
         services.AddTarsPermissionCatalog();
         services.AddTarsPermissionChecker();
@@ -135,6 +141,7 @@ public sealed class McpPermissionTests : IAsyncDisposable
             }))
             .AddTarsMcpPermissions();
         _services = services.BuildServiceProvider();
+        await _services.GetRequiredService<IFeatureLifecycleManager>().EnsureInitializedAsync(Ct);
 
         features?.Invoke(_services.GetRequiredService<InMemoryFeatureFlagStore>());
         _ = _services.GetRequiredService<McpServer>().RunAsync(Ct);
