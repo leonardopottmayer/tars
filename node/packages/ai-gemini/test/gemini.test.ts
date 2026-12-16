@@ -34,7 +34,7 @@ const sse = (...events: unknown[]): Answer => (res) => {
   res.write(text.slice(0, 7))
   res.end(text.slice(7))
 }
-const options = { apiKey: 'default-key', baseUrl: base, retryBaseDelayMs: 1 }
+const options = { apiKey: 'default-key', retryBaseDelayMs: 1 }
 const chat = () => geminiChat({ ...options, baseUrl: base })
 const speech = () => geminiSpeech({ ...options, baseUrl: base })
 const collect = async <T>(iterable: AsyncIterable<T>) => {

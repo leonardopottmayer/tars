@@ -66,7 +66,7 @@ it('fastify', async () => {
 it('fetch (Next.js route handlers)', async () => {
   const GET = withTarsUser(async () => Response.json(await me()), authenticate)
   const server = createServer(async (req, res) => {
-    const response = await GET(new Request(`http://localhost${req.url}`, { headers: req.headers as HeadersInit }))
+    const response = await GET(new Request(`http://localhost${req.url}`, { headers: req.headers as Record<string, string> }))
     res.writeHead(response.status, Object.fromEntries(response.headers)).end(await response.text())
   })
   try {

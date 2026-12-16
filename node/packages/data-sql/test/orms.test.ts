@@ -120,7 +120,7 @@ describeStores(
       closers.push(() => db.destroy())
       return knexDatabase(db, postgres)
     },
-    (trx, value) => Order.query(trx).insert({ value }),
+    async (trx, value) => void (await Order.query(trx).insert({ value })),
   ),
   { skip },
 )
