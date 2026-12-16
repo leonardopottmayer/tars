@@ -10,7 +10,7 @@ export interface KafkaOptions {
   /** Creates the topics this service consumes (and its dead-letter topic) when missing. Default true. */
   createTopics?: boolean
   /** More client settings (SASL, SSL...), merged into the KafkaJS-style config. */
-  config?: KafkaJS.KafkaConfig
+  config?: Partial<KafkaJS.KafkaConfig>
 }
 
 const CONTENT_TYPE = 'content-type'
