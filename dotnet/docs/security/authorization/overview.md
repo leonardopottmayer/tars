@@ -60,7 +60,7 @@ these calls wins.
 
 ```csharp
 builder.Services.AddTarsPermissionCatalog();        // IPermissionCatalog + startup validation
-builder.Services.AddTarsPermissionChecker();        // IPermissionChecker (singleton, cached per subject)
+builder.Services.AddTarsPermissionChecker();        // IPermissionChecker (singleton, cached per subject in the ICacheStore)
 builder.Services.AddTarsAuthorizationGate();        // feature-then-permission check
 builder.Services.AddScoped<IAuthorizationStore, MyDatabaseAuthorizationStore>();
 
@@ -143,11 +143,12 @@ startup instead.
 Denied)`; join the subject's roles in your query. The store only **reads**. Managing roles and grants
 (and auditing them) is the application's job. After a change commits:
 
-- `IPermissionChecker.Invalidate(subjectId)` when one subject's roles or exceptions changed
-- `IPermissionChecker.InvalidateAll()` when a role's patterns changed
+- `IPermissionChecker.InvalidateAsync(subjectId)` when one subject's roles or exceptions changed
+- `IPermissionChecker.InvalidateAllAsync()` when a role's patterns changed
 
 The store is resolved from a fresh DI scope per load, so a scoped `DbContext` is fine. Patterns that
-match no declared key are ignored. The cache is per process and keeps one entry per subject seen.
+match no declared key are ignored. Effective permissions are cached in the `ICacheStore` for 5 minutes
+(`AddTarsPermissionChecker(cacheDuration)`); with Redis, an invalidation reaches every instance.
 
 ## Testing
 

@@ -143,6 +143,13 @@ export function redisBackend(client: RedisCommandClient): CacheBackend {
 export const memoryCache = (options?: CacheOptions): Cache => createCache(memoryBackend(), options)
 export const redisCache = (client: RedisCommandClient, options?: CacheOptions): Cache => createCache(redisBackend(client), options)
 
+/** A readiness check for tars-health: a `PING` over the client. */
+export const redisCheck =
+  (client: RedisCommandClient): (() => Promise<void>) =>
+  async () => {
+    await client.sendCommand(['PING'])
+  }
+
 /** The token of the application's cache. */
 export const CACHE: Token<Cache> = token<Cache>('cache')
 

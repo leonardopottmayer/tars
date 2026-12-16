@@ -22,9 +22,9 @@ internal sealed class ApiKeyPermissionChecker(IPermissionChecker inner, IHttpCon
         return KeyList(subjectId) is { } listed ? effective.Where(listed.Contains).ToHashSet(StringComparer.Ordinal) : effective;
     }
 
-    public void Invalidate(string subjectId) => inner.Invalidate(subjectId);
+    public ValueTask InvalidateAsync(string subjectId, CancellationToken cancellationToken = default) => inner.InvalidateAsync(subjectId, cancellationToken);
 
-    public void InvalidateAll() => inner.InvalidateAll();
+    public ValueTask InvalidateAllAsync(CancellationToken cancellationToken = default) => inner.InvalidateAllAsync(cancellationToken);
 
     /// <summary>The key's permissions when this request uses a listed key of <paramref name="subjectId"/>; otherwise null.</summary>
     private HashSet<string>? KeyList(string subjectId)

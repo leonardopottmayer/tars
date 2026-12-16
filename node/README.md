@@ -15,21 +15,22 @@ written for one framework only: the core is plain TypeScript, and each framework
 | `tars-context` | the request context on `AsyncLocalStorage`: correlation id (`X-Correlation-ID`) and trace id (`traceparent`); adapters for Express, Fastify, NestJS and Next.js |
 | `tars-config` | typed configuration from environment variables, validated at startup with Zod |
 | `tars-di` | registration descriptors (token, factory, dependencies, lifetime); adapters for Awilix and NestJS. Without a container, call a family's factories directly |
-| `tars-caching` | a cache contract with memory and Redis providers, an atomic `setIfAbsent` and `increment` |
+| `tars-caching` | a cache contract with memory and Redis providers, an atomic `setIfAbsent` and `increment`, and `redisCheck` for tars-health |
 | `tars-http` | errors as Problem Details (RFC 9457), validation with any Standard Schema library, the JSON conventions, pagination headers and the optional envelope; adapters for Express, Fastify, NestJS and Next.js |
 | `tars-user-context` | the current user from a verified access token (RFC 9068, keys from OpenID Connect Discovery), on AsyncLocalStorage; adapters for Node HTTP (Express, NestJS), Fastify and Next.js |
 | `tars-messaging` | integration events (names, versions, routing keys from the spec), the Tars envelope and CloudEvents formats, retries and dead letters, and an in-process transport |
-| `tars-messaging-rabbitmq` | the RabbitMQ transport (rabbitmq-client), with the topology of the .NET packages |
+| `tars-messaging-rabbitmq` | the RabbitMQ transport (rabbitmq-client), with the topology of the .NET packages, and `rabbitMqCheck` |
 | `tars-messaging-kafka` | the Kafka transport (Confluent's client, librdkafka), broadcast events only |
 | `tars-data` | the unit of work on AsyncLocalStorage for any database or ORM, the transactional outbox and its relay, and the inbox, as ports |
-| `tars-data-sql` | the outbox and inbox in SQL tables shared with .NET; dialects for PostgreSQL, MySQL, SQL Server, SQLite and Oracle; connectors for pg, Postgres.js, mysql2, mssql, oracledb, node:sqlite, better-sqlite3, Prisma, Drizzle, Kysely, TypeORM, Knex (and Objection), MikroORM and Sequelize |
-| `tars-data-mongodb` | the unit of work on MongoDB sessions and the outbox and inbox in collections; Mongoose models join it |
+| `tars-data-sql` | the outbox and inbox in SQL tables shared with .NET; dialects for PostgreSQL, MySQL, SQL Server, SQLite and Oracle; connectors for pg, Postgres.js, mysql2, mssql, oracledb, node:sqlite, better-sqlite3, Prisma, Drizzle, Kysely, TypeORM, Knex (and Objection), MikroORM and Sequelize; `sqlCheck` |
+| `tars-data-mongodb` | the unit of work on MongoDB sessions and the outbox and inbox in collections; Mongoose models join it; `mongoCheck` |
 | `tars-authorization` | permissions per action declared in code, roles with allow and deny (spec/permissions.md), a cached check, a feature flag per permission, API keys bounded by what they list; adapters for Express, Fastify, NestJS and Next.js |
 | `tars-identity` | access tokens as spec/tokens.md says (ES256, JWKS, OpenID Connect Discovery), refresh tokens with rotation and reuse detection, revocation, magic links, and the sign-in endpoints of .NET with header, cookie or body delivery |
 | `tars-data-protection` | secrets encrypted at rest with AES-256-GCM, bound to a context, with versioned keys: the format of .NET (spec/protected-data.md) |
 | `tars-passkeys` | WebAuthn sign-in (spec/passkeys.md): single-use ceremonies, unique credentials, owner and counter checks, over a swappable engine |
 | `tars-passkeys-simplewebauthn` | the passkeys engine over SimpleWebAuthn |
 | `tars-multitenancy` | the current tenant on AsyncLocalStorage, resolved from the token, `X-Tenant-Key`, the subdomain or your own source, refused when sources disagree (spec/headers.md); one instance per tenant and work per tenant; adapters for Express, Fastify, NestJS and Next.js |
+| `tars-health` | health checks: `/health/live` and `/health/ready` in health+json, checks in parallel with a timeout, a replaceable body; adapters for Express, Fastify, NestJS and Next.js |
 | `tars-rate-limit` | rate limits (IETF RateLimit fields): named policies per caller over tars-caching, `429` with `Retry-After`; adapters for Express, Fastify, NestJS and Next.js |
 | `tars-idempotency` | Idempotency-Key (IETF draft): a retried `POST` or `PATCH` gets the first answer again instead of running twice; adapters for Express, Fastify, NestJS and Next.js |
 | `tars-feature-flags` | global switches declared in code with a default and a parent, overrides from your store cached in tars-caching, a 404 `Tars.FeatureDisabled`; plugs into tars-authorization; adapters for Express, Fastify, NestJS and Next.js |
@@ -126,6 +127,23 @@ export const POST = withTarsHttp(withIdempotency(createOrder, engine))
   `rawBody: true`; without them the middleware fails instead of guessing. Fastify's hooks keep them themselves.
 - **Claims** use the cache's atomic `setIfAbsent` and expire after 1 minute (`claimTimeoutMs`), so a process that dies
   mid-request does not hold a key. The kept record is the JSON .NET writes: both can share one Redis.
+
+## Health checks
+
+```ts
+const probes = health({ checks: { database: sqlCheck(db), redis: redisCheck(client), rabbitmq: rabbitMqCheck(transport) } })
+
+app.use(healthRouter(probes))   // Express, and NestJS: nest.use(healthRouter(probes))
+healthRoutes(app, probes)       // Fastify
+export const GET = healthHandler(probes, 'ready') // Next.js: app/health/ready/route.ts (and 'live')
+```
+
+- **Answers** (spec/health.md): `/health/live` runs no check and answers 200; `/health/ready` runs every check in
+  parallel and answers 200 for `pass` and `warn`, 503 for `fail`, in `application/health+json` with each check's status
+  and duration.
+- **Checks** are functions resolving to `pass`, `warn` or `fail` (nothing is `pass`); a throw or a run past `timeoutMs`
+  (5 s) fails, and the error goes to `onError` (`console.error`), never to the body.
+- **Another body**: `format: (results, status) => ({ contentType, body })`; the status codes stay.
 
 ## Rate limits
 

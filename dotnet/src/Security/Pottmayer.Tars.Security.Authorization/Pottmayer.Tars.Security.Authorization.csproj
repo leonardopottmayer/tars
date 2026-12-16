@@ -14,6 +14,7 @@
     <ProjectReference Include="..\..\FeatureFlags\Pottmayer.Tars.FeatureFlags.Abstractions\Pottmayer.Tars.FeatureFlags.Abstractions.csproj" />
     <ProjectReference Include="..\..\Core\Pottmayer.Tars.Core.Mediator.Abstractions\Pottmayer.Tars.Core.Mediator.Abstractions.csproj" />
     <ProjectReference Include="..\..\Core\Pottmayer.Tars.Core.Primitives\Pottmayer.Tars.Core.Primitives.csproj" />
+    <ProjectReference Include="..\..\Caching\Pottmayer.Tars.Caching.Abstractions\Pottmayer.Tars.Caching.Abstractions.csproj" />
   </ItemGroup>
 
   <ItemGroup>

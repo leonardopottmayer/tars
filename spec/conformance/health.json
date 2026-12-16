@@ -1,0 +1,17 @@
+{
+  "description": "Health checks (spec/health.md). outcomes: the statuses of the checks a readiness request ran, the status of the answer and its HTTP status. bodies: the results of the checks (name, status, duration in milliseconds) and the exact body of the readiness answer.",
+  "outcomes": [
+    { "checks": [], "status": "pass", "httpStatus": 200 },
+    { "checks": ["pass"], "status": "pass", "httpStatus": 200 },
+    { "checks": ["pass", "warn"], "status": "warn", "httpStatus": 200 },
+    { "checks": ["warn", "fail"], "status": "fail", "httpStatus": 503 },
+    { "checks": ["pass", "pass", "fail"], "status": "fail", "httpStatus": 503 },
+    { "checks": ["warn"], "status": "warn", "httpStatus": 200 }
+  ],
+  "bodies": [
+    { "results": [], "body": { "status": "pass", "checks": {} } },
+    { "results": [{ "name": "postgres", "status": "pass", "durationMs": 12.4 }, { "name": "redis", "status": "fail", "durationMs": 5000 }], "body": { "status": "fail", "checks": { "postgres": [{ "status": "pass", "observedValue": 12, "observedUnit": "ms" }], "redis": [{ "status": "fail", "observedValue": 5000, "observedUnit": "ms" }] } } },
+    { "results": [{ "name": "rabbitmq", "status": "warn", "durationMs": 0.5 }], "body": { "status": "warn", "checks": { "rabbitmq": [{ "status": "warn", "observedValue": 1, "observedUnit": "ms" }] } }, "reason": "half a millisecond rounds up" },
+    { "results": [{ "name": "api", "status": "pass", "durationMs": 2.5 }], "body": { "status": "pass", "checks": { "api": [{ "status": "pass", "observedValue": 3, "observedUnit": "ms" }] } }, "reason": "halves round away from zero, not to even" }
+  ]
+}
