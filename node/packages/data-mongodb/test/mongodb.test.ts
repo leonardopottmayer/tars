@@ -30,7 +30,8 @@ describeStores(
       unitOfWork: database.unitOfWork,
       outbox: mongoOutbox(database),
       inbox: mongoInbox(database),
-      write: async (value) => void (await Order.create([{ value }], { session: database.unitOfWork.transaction() })),
+      // Mongoose pins its own mongodb (~7.9), so its ClientSession type is another copy of the same class.
+      write: async (value) => void (await Order.create([{ value }], { session: database.unitOfWork.transaction() as never })),
       written: async () => (await Order.find()).map((o) => o.value!),
     }
   },
