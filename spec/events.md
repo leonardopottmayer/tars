@@ -1,4 +1,4 @@
-# Events (v1, draft)
+# Events (v1)
 
 How an integration event is named, routed and put on the wire, so a service in any language can publish an event that another service, in any language, consumes. Values inside an event follow the [JSON](json.md) contract.
 

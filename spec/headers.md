@@ -1,4 +1,4 @@
-# Headers (v1, draft)
+# Headers (v1)
 
 HTTP headers every Tars service reads and writes the same way, so a request can be followed across services and the tenant and credentials mean the same thing everywhere.
 
