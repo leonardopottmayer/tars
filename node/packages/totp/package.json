@@ -1,0 +1,32 @@
+{
+  "name": "@leonardopottmayer/tars-totp",
+  "version": "0.15.0",
+  "description": "Tars TOTP: authenticator-app second factor with two-step enrollment, a one-step window, no replay, one-time recovery codes and the secret kept as protected data, over a swappable engine (spec/totp.md).",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Leonardo Gian Pottmayer",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/leonardopottmayer/tars",
+    "directory": "node/packages/totp"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "dependencies": {
+    "@leonardopottmayer/tars-core": "workspace:*",
+    "@leonardopottmayer/tars-data-protection": "workspace:*"
+  }
+}

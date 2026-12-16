@@ -29,6 +29,8 @@ written for one framework only: the core is plain TypeScript, and each framework
 | `tars-data-protection` | secrets encrypted at rest with AES-256-GCM, bound to a context, with versioned keys: the format of .NET (spec/protected-data.md) |
 | `tars-passkeys` | WebAuthn sign-in (spec/passkeys.md): single-use ceremonies, unique credentials, owner and counter checks, over a swappable engine |
 | `tars-passkeys-simplewebauthn` | the passkeys engine over SimpleWebAuthn |
+| `tars-totp` | authenticator-app second factor (spec/totp.md): enrollment, no replay, recovery codes, the secret as protected data, over a swappable engine |
+| `tars-totp-otpauth` | the TOTP engine over otpauth |
 | `tars-multitenancy` | the current tenant on AsyncLocalStorage, resolved from the token, `X-Tenant-Key`, the subdomain or your own source, refused when sources disagree (spec/headers.md); one instance per tenant and work per tenant; adapters for Express, Fastify, NestJS and Next.js |
 | `tars-health` | health checks: `/health/live` and `/health/ready` in health+json, checks in parallel with a timeout, a replaceable body; adapters for Express, Fastify, NestJS and Next.js |
 | `tars-rate-limit` | rate limits (IETF RateLimit fields): named policies per caller over tars-caching, `429` with `Retry-After`; adapters for Express, Fastify, NestJS and Next.js |
@@ -305,6 +307,12 @@ const passkeys = passkeyService({
 })
 const { ceremonyId, optionsJson } = await passkeys.beginSignIn()        // send optionsJson to the browser
 const { userHandle } = await passkeys.finishSignIn(ceremonyId, responseJson) // credential.toJSON() from the browser
+
+// TOTP (authenticator app)
+const totp = totpService({ engine: otpauthTotpEngine(), credentials: myTotpStore, protector, options: { issuer: 'Pandora' } })
+const { secret, uri } = await totp.beginEnrollment(userId, 'ana@example.com') // uri → QR code
+const recoveryCodes = await totp.confirmEnrollment(userId, codeFromTheApp)    // show once
+await totp.verify(userId, code) // after the password: { method: 'totp' | 'recovery-code' }, or Tars.Totp.InvalidCode
 ```
 
 - **Tokens**: `tokenIssuer` signs ES256 with one key and keeps older public keys in the JWKS while their tokens
@@ -328,6 +336,10 @@ const { userHandle } = await passkeys.finishSignIn(ceremonyId, responseJson) // 
   WebAuthn Level 3 JSON (`PublicKeyCredential.parse…OptionsFromJSON`, `credential.toJSON()`). The engine checks origin,
   RP ID, challenge and signature; the service checks the rest, so another library only writes the four engine methods.
   `finishSignIn` says who signed in; issuing tokens is yours. Failures are `Tars.Passkey.*` errors, the same as .NET.
+- **TOTP**: SHA-1, 6 digits, 30 s, one step of drift each way; a code whose step isn't after the last accepted one is
+  refused (no replay). The engine only computes codes; the service does the rest. Your store must make
+  `tryRecordStep` and `tryConsumeRecoveryCode` atomic (a conditional `UPDATE`). Recovery codes are `XXXXX-XXXXX`,
+  stored as SHA-256; the secret is protected data with the context `tars.totp.{userId}`, the same as .NET.
 - Not yet: signing in with Google or Microsoft (OAuth client) and Tars as an OAuth/OIDC provider ([roadmap](../ROADMAP.md)).
 
 ## Multitenancy
