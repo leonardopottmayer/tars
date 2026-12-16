@@ -24,6 +24,7 @@
     <ProjectReference Include="..\..\src\Web\Pottmayer.Tars.Web.Http.OpenApi\Pottmayer.Tars.Web.Http.OpenApi.csproj" />
     <ProjectReference Include="..\..\src\Web\Pottmayer.Tars.Web.Http.Idempotency.AspNetCore\Pottmayer.Tars.Web.Http.Idempotency.AspNetCore.csproj" />
     <ProjectReference Include="..\..\src\Web\Pottmayer.Tars.Web.Http.RateLimiting.AspNetCore\Pottmayer.Tars.Web.Http.RateLimiting.AspNetCore.csproj" />
+    <ProjectReference Include="..\..\src\Web\Pottmayer.Tars.Web.Http.Health.AspNetCore\Pottmayer.Tars.Web.Http.Health.AspNetCore.csproj" />
     <ProjectReference Include="..\..\src\Caching\Pottmayer.Tars.Caching.Memory\Pottmayer.Tars.Caching.Memory.csproj" />
     <ProjectReference Include="..\..\src\Caching\Pottmayer.Tars.Caching\Pottmayer.Tars.Caching.csproj" />
   </ItemGroup>

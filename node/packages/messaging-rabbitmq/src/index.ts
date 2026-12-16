@@ -85,3 +85,10 @@ export function rabbitMqTransport(options: RabbitMqOptions): Transport & { conne
     },
   }
 }
+
+/** A readiness check for tars-health: fails while the transport's connection is down (it reconnects by itself). */
+export const rabbitMqCheck =
+  ({ connection }: { connection: Connection }): (() => Promise<void>) =>
+  async () => {
+    if (!connection.ready) throw new Error('RabbitMQ connection is not ready.')
+  }

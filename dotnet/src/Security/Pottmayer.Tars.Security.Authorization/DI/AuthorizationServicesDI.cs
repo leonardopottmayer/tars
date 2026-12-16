@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
+using Pottmayer.Tars.Caching.Abstractions;
 using Pottmayer.Tars.Core.Mediator.Abstractions.Pipeline;
 using Pottmayer.Tars.Security.Authorization.Abstractions;
 using Pottmayer.Tars.Security.Authorization.Behaviors;
@@ -45,11 +46,17 @@ public static class AuthorizationServicesDI
 
     /// <summary>
     /// Registers <see cref="IPermissionChecker"/> as a singleton that caches each subject's effective
-    /// permissions until invalidated. Needs the catalog and an <see cref="IAuthorizationStore"/>.
+    /// permissions in the <see cref="ICacheStore"/> for <paramref name="cacheDuration"/> (default 5 minutes) or until
+    /// invalidated; with Redis, an invalidation reaches every instance. Needs the catalog, an
+    /// <see cref="IAuthorizationStore"/> and an <see cref="ICacheStore"/> (memory serves a single instance).
     /// </summary>
-    public static IServiceCollection AddTarsPermissionChecker(this IServiceCollection services)
+    public static IServiceCollection AddTarsPermissionChecker(this IServiceCollection services, TimeSpan? cacheDuration = null)
     {
-        services.TryAddSingleton<IPermissionChecker, PermissionChecker>();
+        services.TryAddSingleton<IPermissionChecker>(sp => new PermissionChecker(
+            sp.GetRequiredService<IPermissionCatalog>(),
+            sp.GetRequiredService<IServiceScopeFactory>(),
+            sp.GetRequiredService<ICacheStore>(),
+            cacheDuration ?? TimeSpan.FromMinutes(5)));
         return services;
     }
 

@@ -17,8 +17,8 @@ public interface IPermissionChecker
     ValueTask<IReadOnlySet<string>> GetEffectiveAsync(string subjectId, CancellationToken cancellationToken = default);
 
     /// <summary>Drops the cached permissions of one subject. Call it after their grants change.</summary>
-    void Invalidate(string subjectId);
+    ValueTask InvalidateAsync(string subjectId, CancellationToken cancellationToken = default);
 
     /// <summary>Drops every cached subject. Call it after a role changes.</summary>
-    void InvalidateAll();
+    ValueTask InvalidateAllAsync(CancellationToken cancellationToken = default);
 }

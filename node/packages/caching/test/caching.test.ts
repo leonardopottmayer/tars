@@ -1,6 +1,6 @@
 import { createClient } from 'redis'
 import { describe, expect, it } from 'vitest'
-import { createCache, memoryBackend, redisCache, type Cache } from '../src/index.js'
+import { createCache, memoryBackend, redisCache, redisCheck, type Cache } from '../src/index.js'
 
 function behavesAsACache(make: () => Cache | Promise<Cache>) {
   it('stores JSON values, deletes them and reports presence', async () => {
@@ -89,6 +89,12 @@ describe.skipIf(!process.env.REDIS_URL)('redis', () => {
   }
   const clients: { close(): Promise<void> }[] = []
   behavesAsACache(connect)
+
+  it('answers the readiness check', async () => {
+    const client = await createClient({ url: process.env.REDIS_URL }).connect()
+    clients.push(client)
+    await expect(redisCheck(client)()).resolves.toBeUndefined()
+  })
 
   it('expires a counter with its first ttl', async () => {
     const cache = await connect()

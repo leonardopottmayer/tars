@@ -31,6 +31,8 @@
     <ProjectReference Include="..\..\src\Security\Pottmayer.Tars.Security.Authorization\Pottmayer.Tars.Security.Authorization.csproj" />
     <ProjectReference Include="..\..\src\Security\Pottmayer.Tars.Security.Authorization.AspNetCore\Pottmayer.Tars.Security.Authorization.AspNetCore.csproj" />
     <ProjectReference Include="..\..\src\FeatureFlags\Pottmayer.Tars.FeatureFlags\Pottmayer.Tars.FeatureFlags.csproj" />
+    <ProjectReference Include="..\..\src\Caching\Pottmayer.Tars.Caching\Pottmayer.Tars.Caching.csproj" />
+    <ProjectReference Include="..\..\src\Caching\Pottmayer.Tars.Caching.Memory\Pottmayer.Tars.Caching.Memory.csproj" />
   </ItemGroup>
 
   <!-- The cross-language conformance vectors from spec/conformance, the same files every Tars implementation tests against. -->

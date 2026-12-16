@@ -151,3 +151,10 @@ export function mongoInbox({ db, unitOfWork }: MongoDatabase, { collection = 'ta
     },
   }
 }
+
+/** A readiness check for tars-health: a `ping` to the database. */
+export const mongoCheck =
+  ({ db }: { db: Db }): (() => Promise<void>) =>
+  async () => {
+    await db.command({ ping: 1 })
+  }

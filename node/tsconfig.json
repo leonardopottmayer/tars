@@ -87,6 +87,9 @@
     },
     {
       "path": "packages/rate-limit"
+    },
+    {
+      "path": "packages/health"
     }
   ]
 }

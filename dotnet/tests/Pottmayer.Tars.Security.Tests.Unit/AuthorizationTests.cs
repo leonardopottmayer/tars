@@ -50,6 +50,7 @@ public class AuthorizationTests
         services.AddTarsPermissionChecker();
         services.AddTarsAuthorizationGate();
         services.AddSingleton<IAuthorizationStore>(store);
+        services.AddSingleton(TestCache.Create());
         extra?.Invoke(services);
         return services.BuildServiceProvider();
     }
@@ -150,12 +151,40 @@ public class AuthorizationTests
         store["u1"] = new(["finances.*"], [], []);
         (await checker.HasAsync("u1", "finances.cards.read", Ct)).Should().BeFalse("the grants are cached");
 
-        checker.Invalidate("u1");
+        await checker.InvalidateAsync("u1", Ct);
         (await checker.HasAsync("u1", "finances.cards.read", Ct)).Should().BeTrue();
 
         store["u1"] = AuthorizationGrants.None;
-        checker.InvalidateAll();
+        await checker.InvalidateAllAsync(Ct);
         (await checker.HasAsync("u1", "finances.cards.read", Ct)).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task An_invalidation_reaches_every_instance_sharing_the_cache_and_entries_expire()
+    {
+        var store = new FakeStore { ["u1"] = AuthorizationGrants.None };
+        using var sp = Build(store);
+        var cache = TestCache.Create();
+        PermissionChecker Instance(TimeSpan duration) => new(sp.GetRequiredService<IPermissionCatalog>(), sp.GetRequiredService<IServiceScopeFactory>(), cache, duration);
+        var a = Instance(TimeSpan.FromMinutes(5));
+        var b = Instance(TimeSpan.FromMinutes(5));
+        (await a.HasAsync("u1", "finances.cards.read", Ct)).Should().BeFalse();
+        (await b.HasAsync("u1", "finances.cards.read", Ct)).Should().BeFalse();
+
+        store["u1"] = new(["finances.*"], [], []);
+        await a.InvalidateAsync("u1", Ct);
+        (await b.HasAsync("u1", "finances.cards.read", Ct)).Should().BeTrue("the entry left the shared cache");
+
+        store["u1"] = AuthorizationGrants.None;
+        await b.InvalidateAllAsync(Ct);
+        (await a.HasAsync("u1", "finances.cards.read", Ct)).Should().BeFalse("the generation moved on");
+
+        var shortLived = Instance(TimeSpan.FromMilliseconds(100));
+        await shortLived.InvalidateAllAsync(Ct);
+        (await shortLived.HasAsync("u1", "finances.cards.read", Ct)).Should().BeFalse();
+        store["u1"] = new(["finances.*"], [], []);
+        await Task.Delay(300, Ct);
+        (await shortLived.HasAsync("u1", "finances.cards.read", Ct)).Should().BeTrue("the cached entry expired");
     }
 
     [Fact]
