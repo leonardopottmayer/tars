@@ -55,7 +55,9 @@ beforeAll(() => {
 describeStores(
   'Prisma',
   onPostgres('prisma', async () => {
-    const { PrismaClient } = await import('./prisma/generated/client.js')
+    // A variable specifier keeps the typecheck off generated code that only exists once the tests ran.
+    const generated = './prisma/generated/client.js'
+    const { PrismaClient } = await import(generated)
     const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: POSTGRES_URL! }) })
     closers.push(() => prisma.$disconnect())
     return prismaDatabase(prisma, postgres)
@@ -120,7 +122,7 @@ describeStores(
       closers.push(() => db.destroy())
       return knexDatabase(db, postgres)
     },
-    (trx, value) => Order.query(trx).insert({ value }),
+    async (trx, value) => void (await Order.query(trx).insert({ value })),
   ),
   { skip },
 )
