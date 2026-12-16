@@ -1,4 +1,4 @@
-# Passkeys (v1, draft)
+# Passkeys (v1)
 
 Sign-in with passkeys (WebAuthn Level 3, FIDO2). The browser talks WebAuthn to the device; the server opens
 and finishes **ceremonies**. This contract fixes what crosses the wire between a frontend and any Tars
