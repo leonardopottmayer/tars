@@ -63,3 +63,9 @@ describe.skipIf(!brokers)('kafka', () => {
     await bus.close()
   })
 })
+
+// No broker needed: the producer keeps retrying an address nothing listens on.
+it('closes when the broker was never reached', async () => {
+  const transport = kafkaTransport({ brokers: ['localhost:1'], group: 'nowhere', config: { logLevel: KafkaJS.logLevel.NOTHING } })
+  await transport.close()
+}, 15_000)
