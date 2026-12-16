@@ -58,7 +58,7 @@ public static class TarsTelemetry
 
 ### `TarsCorrelation`
 
-The header (`X-Correlation-ID`) and the log-property / span-tag key (`CorrelationId`) used by the
+The header (`X-Correlation-ID`) and the log-property / span-tag key (`tars.correlation_id`) used by the
 correlation-id middleware.
 
 ---

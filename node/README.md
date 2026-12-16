@@ -20,7 +20,7 @@ written for one framework only: the core is plain TypeScript, and each framework
 | `tars-user-context` | the current user from a verified access token (RFC 9068, keys from OpenID Connect Discovery), on AsyncLocalStorage; adapters for Node HTTP (Express, NestJS), Fastify and Next.js |
 | `tars-messaging` | integration events (names, versions, routing keys from the spec), the Tars envelope and CloudEvents formats, retries and dead letters, and an in-process transport |
 | `tars-messaging-rabbitmq` | the RabbitMQ transport (rabbitmq-client), with the topology of the .NET packages, and `rabbitMqCheck` |
-| `tars-messaging-kafka` | the Kafka transport (Confluent's client, librdkafka), broadcast events only |
+| `tars-messaging-kafka` | the Kafka transport (Confluent's client, librdkafka), broadcast events only, and `kafkaCheck` |
 | `tars-data` | the unit of work on AsyncLocalStorage for any database or ORM, the transactional outbox and its relay, and the inbox, as ports |
 | `tars-data-sql` | the outbox and inbox in SQL tables shared with .NET; dialects for PostgreSQL, MySQL, SQL Server, SQLite and Oracle; connectors for pg, Postgres.js, mysql2, mssql, oracledb, node:sqlite, better-sqlite3, Prisma, Drizzle, Kysely, TypeORM, Knex (and Objection), MikroORM and Sequelize; `sqlCheck` |
 | `tars-data-mongodb` | the unit of work on MongoDB sessions and the outbox and inbox in collections; Mongoose models join it; `mongoCheck` |
@@ -49,7 +49,7 @@ feature flags (done), communication (done), AI (done) ([roadmap](../ROADMAP.md))
 
 `tars-observability` starts the official OpenTelemetry SDK and ties it to `tars-context`: a request without
 `traceparent` takes its trace id from the trace started here, its correlation id goes on the HTTP server span as
-`CorrelationId` (the name the .NET packages use), and `correlationFields` adds it to every log line.
+`tars.correlation_id` (the name the .NET packages use), and `correlationFields` adds it to every log line.
 
 Configuration is the standard `OTEL_*` variables, which the .NET SDK reads too: `OTEL_SERVICE_NAME`,
 `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_PROTOCOL`, `OTEL_TRACES_EXPORTER` / `OTEL_METRICS_EXPORTER` /

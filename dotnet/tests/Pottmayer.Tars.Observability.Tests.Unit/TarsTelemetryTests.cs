@@ -34,6 +34,6 @@ public class TarsCorrelationTests
     public void Header_and_property_names_are_the_conventional_values()
     {
         TarsCorrelation.HeaderName.Should().Be("X-Correlation-ID");
-        TarsCorrelation.PropertyName.Should().Be("CorrelationId");
+        TarsCorrelation.PropertyName.Should().Be("tars.correlation_id");
     }
 }
