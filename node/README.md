@@ -49,7 +49,7 @@ feature flags (done), communication (done), AI (done) ([roadmap](../ROADMAP.md))
 
 `tars-observability` starts the official OpenTelemetry SDK and ties it to `tars-context`: a request without
 `traceparent` takes its trace id from the trace started here, its correlation id goes on the HTTP server span as
-`CorrelationId` (the name the .NET packages use), and `correlationFields` adds it to every log line.
+`tars.correlation_id` (the name the .NET packages use), and `correlationFields` adds it to every log line.
 
 Configuration is the standard `OTEL_*` variables, which the .NET SDK reads too: `OTEL_SERVICE_NAME`,
 `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_PROTOCOL`, `OTEL_TRACES_EXPORTER` / `OTEL_METRICS_EXPORTER` /
