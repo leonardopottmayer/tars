@@ -46,7 +46,7 @@ Do **not** also call `AddTarsLogging` / `AddTarsLoggingOtlpExporter`.
 
 `UseTarsCorrelationId()` derives a correlation id (from the inbound `X-Correlation-ID` header, else the
 active trace id, else a new guid), echoes it on the response, tags the current span, and opens an
-`ILogger.BeginScope` with the `CorrelationId` property.
+`ILogger.BeginScope` with the `tars.correlation_id` property.
 
 Because it uses the provider-agnostic `ILogger.BeginScope`, the id reaches both paths:
 
@@ -54,5 +54,5 @@ Because it uses the provider-agnostic `ILogger.BeginScope`, the id reaches both 
 - **Serilog**: `Enrich.FromLogContext()` (enabled by `AddTarsSerilog`) turns the scope into a log
   property.
 
-Either way, log records carry the same `CorrelationId` — and, because the middleware runs inside the
+Either way, log records carry the same `tars.correlation_id` — and, because the middleware runs inside the
 request's span, the trace and span ids line up too, giving log↔trace correlation in the backend.
