@@ -87,7 +87,7 @@ Tars is an OAuth **client** today (sign-in with Google and Microsoft) and issues
 | Standard | What it gives | Status |
 |---|---|---|
 | W3C Trace Context, OpenTelemetry | traces, metrics and logs across services | in |
-| OpenTelemetry semantic conventions | standard attribute names, so dashboards work unchanged | planned (audit what Tars emits) |
+| OpenTelemetry semantic conventions | standard attribute names, so dashboards work unchanged | in: HTTP, client and runtime telemetry come from the official instrumentations; Tars adds only `url.full` (masked) and `tars.correlation_id` |
 | OpenFeature | a standard flag API with SDKs per language; Tars flags become a provider | in |
 
 ### Cryptography
@@ -104,5 +104,5 @@ Tars is an OAuth **client** today (sign-in with Google and Microsoft) and issues
 | Standard | What it gives | Status |
 |---|---|---|
 | Dependabot, pinned actions | known-vulnerable and moving dependencies caught | in |
-| Build provenance (SLSA, GitHub artifact attestations) | proof that a package was built by this repository's CI from a given commit | planned |
-| SBOM (CycloneDX) | the list of everything inside each release, for vulnerability scanning | planned |
+| Build provenance (SLSA, GitHub artifact attestations) | proof that a package was built by this repository's CI from a given commit | in |
+| SBOM (CycloneDX) | the list of everything inside each release, for vulnerability scanning | in |

@@ -3,7 +3,7 @@ import { KafkaJS } from '@confluentinc/kafka-javascript'
 import { currentContext, runWithContext } from '@leonardopottmayer/tars-context'
 import { createBus, defineEvent } from '@leonardopottmayer/tars-messaging'
 import { describe, expect, it } from 'vitest'
-import { kafkaTransport } from '../src/index.js'
+import { kafkaCheck, kafkaTransport } from '../src/index.js'
 
 const brokers = process.env.KAFKA_BROKERS?.split(',')
 // Names unique per run, so a rerun never meets topics or offsets left by the last one.
@@ -23,6 +23,22 @@ const eventually = async (check: () => unknown, ms = 15_000) => {
 
 // Runs against a real Kafka when KAFKA_BROKERS is set (CI starts one).
 describe.skipIf(!brokers)('kafka', () => {
+  it('answers the readiness check while the brokers are reachable', async () => {
+    const transport = kafkaTransport({ brokers: brokers!, group: `health${run}` })
+    try {
+      await expect(kafkaCheck(transport)()).resolves.toBeUndefined()
+      await expect(kafkaCheck(transport)()).resolves.toBeUndefined()
+    } finally {
+      await transport.close()
+    }
+  })
+
+  it('fails the readiness check without a broker', async () => {
+    // Closing would wait for a connection that never comes; the client is left to the end of the run.
+    const transport = kafkaTransport({ brokers: ['localhost:1'], group: `health${run}`, config: { logLevel: KafkaJS.logLevel.NOTHING } })
+    await expect(kafkaCheck(transport)()).rejects.toThrow(/No answer from Kafka/)
+  }, 15_000)
+
   it('carries broadcast events between two services, with retries and a dead-letter topic', async () => {
     const publisher = createBus({ transport: kafkaTransport({ brokers: brokers!, group: `shop${run}-api` }), source: 'shop/orders' })
     const consumer = createBus({ transport: kafkaTransport({ brokers: brokers!, group: `agenda${run}-worker` }), source: 'agenda/tasks', retries: 1, retryDelayMs: 1 })
@@ -63,3 +79,9 @@ describe.skipIf(!brokers)('kafka', () => {
     await bus.close()
   })
 })
+
+// No broker needed: the producer keeps retrying an address nothing listens on.
+it('closes when the broker was never reached', async () => {
+  const transport = kafkaTransport({ brokers: ['localhost:1'], group: 'nowhere', config: { logLevel: KafkaJS.logLevel.NOTHING } })
+  await transport.close()
+}, 15_000)

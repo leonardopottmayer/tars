@@ -1,0 +1,19 @@
+// Typechecks every package's tests in one program (pnpm lint); Vitest runs them without checking types.
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "composite": false,
+    "declaration": false,
+    "declarationMap": false,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    // test-support/ sits outside every package, so it can't resolve workspace packages through node_modules.
+    "paths": {
+      "@leonardopottmayer/tars-data": ["./packages/data/dist/index.d.ts"],
+      "@leonardopottmayer/tars-messaging": ["./packages/messaging/dist/index.d.ts"]
+    }
+  },
+  "include": ["packages/*/test", "test-support"],
+  "exclude": ["packages/*/test/**/generated"]
+}

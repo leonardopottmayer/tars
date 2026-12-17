@@ -1,4 +1,4 @@
-# Headers (v1, draft)
+# Headers (v1)
 
 HTTP headers every Tars service reads and writes the same way, so a request can be followed across services and the tenant and credentials mean the same thing everywhere.
 
@@ -9,7 +9,7 @@ HTTP headers every Tars service reads and writes the same way, so a request can 
 | `traceparent`, `tracestate` | in and out | W3C Trace Context, handled by OpenTelemetry. A service continues the incoming trace and propagates it on every outgoing call. |
 | `X-Correlation-ID` | in and out | The id that ties logs together. A service takes it from the request; if absent, uses the current trace id; if there is no trace, generates one. It echoes the value on the response, sends it on outgoing calls and puts it on published events (`correlationid`, see [events](events.md)). |
 
-In logs and spans the correlation id is the property `CorrelationId`.
+In logs and spans the correlation id is the attribute `tars.correlation_id`: lowercase and namespaced, as the OpenTelemetry semantic conventions name attributes outside their registry.
 
 Keeping both is deliberate (D5): the trace id is lost wherever a trace isn't propagated (a queue hop without instrumentation, a browser, a third-party system); the correlation id survives those hops and is easy to type into a log search.
 
