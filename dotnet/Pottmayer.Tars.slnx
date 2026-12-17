@@ -1,4 +1,8 @@
 <Solution>
+  <Folder Name="/examples/">
+    <Project Path="examples/Pottmayer.Tars.Examples.Webhooks/Pottmayer.Tars.Examples.Webhooks.csproj" />
+    <Project Path="examples/Pottmayer.Tars.Examples.Webhooks.Tests/Pottmayer.Tars.Examples.Webhooks.Tests.csproj" />
+  </Folder>
   <Folder Name="/src/" />
   <Folder Name="/src/Ai/">
     <Project Path="src/Ai/Pottmayer.Tars.Ai.Abstractions/Pottmayer.Tars.Ai.Abstractions.csproj" />

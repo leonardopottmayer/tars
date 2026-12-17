@@ -129,7 +129,9 @@ app.MapPost("/hooks/stripe", HandleStripe).RequireTarsWebhook("stripe");   // co
   answers other than `2xx`, the claim is given up, so the sender's retry is processed.
 - `UseTarsWebhooks()` fails at startup without an `IWebhookDuplicateStore`; a source that can't be verified fails
   validation at startup.
-- RFC 9421 sources trust the keys of the `ISignatureKeyResolver`, shared by every RFC 9421 source.
+- RFC 9421 sources trust the keys of the `ISignatureKeyResolver`, shared by every RFC 9421 source, unless the source
+  has keys of its own: `services.AddTarsWebhookSourceKeys("partner", key1, key2)` (or a keyed `ISignatureKeyResolver`
+  under the source's name). Then that source trusts only those, and a key of another source doesn't open it.
 
 ## Options (`Tars:Web:Http:Webhooks`)
 
@@ -142,3 +144,11 @@ app.MapPost("/hooks/stripe", HandleStripe).RequireTarsWebhook("stripe");   // co
 | `Timeout` | 15 s | per attempt |
 | `DisableEndpointAfter` | 5 days | failing with nothing delivered |
 | `PollingInterval`, `BatchSize`, `LeaseDuration` | 5 s, 50, 5 min | the dispatcher; keep the lease above the timeout |
+| `PurgeEnabled`, `RetentionPeriod` | true, 7 days | delivered messages older than this are deleted; failed ones stay |
+| `PurgeInterval`, `PurgeBatchSize` | 1 h, 500 | how often the dispatcher service purges, and how many rows per statement |
+
+## Example
+
+[`dotnet/examples/Pottmayer.Tars.Examples.Webhooks`](../../examples/Pottmayer.Tars.Examples.Webhooks) is a minimal API
+that sends to itself over SQLite, both schemes; its tests run it over HTTP. Node's `node/examples/webhooks` has the
+same API, and its interop test sends from each to the other.
