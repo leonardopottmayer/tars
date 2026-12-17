@@ -1,0 +1,84 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Storage;
+using Pottmayer.Tars.Messaging.EntityFrameworkCore.Outbox;
+using Pottmayer.Tars.Web.Http.Webhooks.Abstractions;
+using S = Pottmayer.Tars.Web.Http.Webhooks.EntityFrameworkCore.WebhookStorage;
+
+namespace Pottmayer.Tars.Web.Http.Webhooks.EntityFrameworkCore;
+
+/// <summary>
+/// The dispatcher's claim, like the outbox relay's: in one short transaction, lock a batch of due messages (skipping
+/// those another dispatcher holds, with the database's <see cref="IOutboxDialect"/>), push their next attempt past
+/// the lease, and commit.
+/// </summary>
+internal static class WebhookLease
+{
+    public static async Task<IReadOnlyList<WebhookDelivery>> ClaimAsync(
+        DbContext db, IOutboxDialect dialect, DateTimeOffset now, DateTimeOffset leaseUntil, int batchSize,
+        CancellationToken cancellationToken)
+    {
+        if (batchSize <= 0)
+            return [];
+
+        var entity = db.Model.FindEntityType(typeof(WebhookMessage))
+            ?? throw new InvalidOperationException("WebhookMessage is not mapped on this DbContext. Call modelBuilder.AddTarsWebhooks() in OnModelCreating.");
+        var sql = db.GetService<ISqlGenerationHelper>();
+        string Column(string name) => sql.DelimitIdentifier(name);
+        var select = dialect.SelectAndLock(
+            sql.DelimitIdentifier(entity.GetTableName()!, entity.GetSchema()),
+            Column(S.IdColumn),
+            $"{Column(S.StatusColumn)} = 'pending' AND {Column(S.NextAttemptAtColumn)} IS NOT NULL AND {Column(S.NextAttemptAtColumn)} <= {{0}}",
+            $"{Column(S.NextAttemptAtColumn)}, {Column(S.IdColumn)}",
+            batchSize);
+
+        var owned = db.Database.CurrentTransaction is null
+            ? await db.Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false)
+            : null;
+        try
+        {
+            var due = await db.Set<WebhookMessage>().FromSqlRaw(select, now).ToListAsync(cancellationToken).ConfigureAwait(false);
+            foreach (var message in due)
+                message.Lease(leaseUntil);
+            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            if (owned is not null)
+                await owned.CommitAsync(cancellationToken).ConfigureAwait(false);
+
+            var endpointIds = due.Select(m => m.EndpointId).Distinct().ToList();
+            var endpoints = await db.Set<WebhookEndpoint>().AsNoTracking().Where(e => endpointIds.Contains(e.Id))
+                .ToDictionaryAsync(e => e.Id, cancellationToken).ConfigureAwait(false);
+            foreach (var message in due)
+                db.Entry(message).State = EntityState.Detached;
+
+            return due.Select(m =>
+            {
+                var e = endpoints[m.EndpointId];
+                return new WebhookDelivery(m.Id, m.WebhookId, m.Body, m.Attempts,
+                    new WebhookDeliveryEndpoint(e.Id, e.Url, e.Scheme, e.ProtectedSecret, e.KeyId, e.Algorithm, !e.IsEnabled, e.FailingSince));
+            }).ToList();
+        }
+        finally
+        {
+            if (owned is not null)
+                await owned.DisposeAsync().ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>Applies a batch of results to the messages and their endpoints, in the caller's transaction.</summary>
+    public static async Task RecordAsync(DbContext db, IReadOnlyList<WebhookDeliveryResult> results, CancellationToken cancellationToken)
+    {
+        var messageIds = results.Select(r => r.MessageId).ToList();
+        var endpointIds = results.Select(r => r.EndpointId).Distinct().ToList();
+        var messages = await db.Set<WebhookMessage>().Where(m => messageIds.Contains(m.Id))
+            .ToDictionaryAsync(m => m.Id, cancellationToken).ConfigureAwait(false);
+        var endpoints = await db.Set<WebhookEndpoint>().Where(e => endpointIds.Contains(e.Id))
+            .ToDictionaryAsync(e => e.Id, cancellationToken).ConfigureAwait(false);
+
+        // Endpoint state follows the attempts in the order they ended.
+        foreach (var result in results.OrderBy(r => r.At))
+        {
+            messages.GetValueOrDefault(result.MessageId)?.Record(result);
+            endpoints.GetValueOrDefault(result.EndpointId)?.Record(result);
+        }
+    }
+}
