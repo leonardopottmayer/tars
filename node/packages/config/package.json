@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-config",
-  "version": "0.16.0",
+  "version": "0.16.1",
   "description": "Tars configuration: environment variables read into a typed object, validated at startup with Zod.",
   "type": "module",
   "exports": {
