@@ -1,0 +1,19 @@
+{
+  "name": "tars-example-webhooks",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@leonardopottmayer/tars-caching": "workspace:*",
+    "@leonardopottmayer/tars-data-protection": "workspace:*",
+    "@leonardopottmayer/tars-data-sql": "workspace:*",
+    "@leonardopottmayer/tars-http": "workspace:*",
+    "@leonardopottmayer/tars-http-signatures": "workspace:*",
+    "@leonardopottmayer/tars-signatures": "workspace:*",
+    "@leonardopottmayer/tars-webhooks": "workspace:*",
+    "@leonardopottmayer/tars-webhooks-sql": "workspace:*",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6"
+  }
+}

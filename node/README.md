@@ -183,11 +183,15 @@ export const POST = withTarsHttp(withWebhook(handleAcme, receiver, 'acme'))
   without an answer included, retries on the Standard Webhooks schedule (5 s to 24 h, ten attempts, up to 10% jitter),
   no earlier than `Retry-After` on `429` and `503`. An endpoint failing for 5 days with nothing delivered is disabled.
   `repository.resend(messageId)` sends a message again with the same `webhook-id`. Delivery is at-least-once.
+  The dispatcher deletes delivered messages older than 7 days (its `retentionMs`; `0` keeps them), every hour
+  (`purgeIntervalMs`), `purgeBatchSize` (500) rows at a time; `purgeOnce()` does it now. Failed messages stay.
 - **Receiving**: each source names its scheme and keys, checked when the receiver is created. A repeated `webhook-id`
   is answered `204` without running the route; when the route throws or answers other than `2xx`, the id is released
   for the sender's retry. Ids are kept 4 days (`retentionMs`), past the last retry, since a retry is signed anew.
+  An RFC 9421 source with `httpSignatureKeys` trusts only those, instead of the verifier's shared resolver.
 - **Shared with .NET**: the tables, the payload and every signature (spec/conformance/webhooks.json), so either side
-  can send to or receive from the other.
+  can send to or receive from the other. `examples/webhooks` proves it: with `TARS_DOTNET_WEBHOOKS_EXAMPLE` set to the
+  built `dotnet/examples/Pottmayer.Tars.Examples.Webhooks` dll, its interop test has each send to the other.
 
 ## Health checks
 
@@ -551,6 +555,7 @@ The baseline follows the devkit: Node 24 (`.nvmrc`), pnpm, strict TypeScript, ES
 node/
   packages/<name>/       one folder per package: src/, test/, package.json, tsconfig.json
   examples/<framework>/  express, fastify, nest, next, awilix: each starts the app and calls it in a test
+  examples/webhooks/     sends and receives over SQLite, and against the .NET example
 ```
 
 ## Commands
