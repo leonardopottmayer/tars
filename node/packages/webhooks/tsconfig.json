@@ -9,7 +9,13 @@
   ],
   "references": [
     {
+      "path": "../caching"
+    },
+    {
       "path": "../core"
+    },
+    {
+      "path": "../data-protection"
     },
     {
       "path": "../http-signatures"

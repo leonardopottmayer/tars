@@ -105,6 +105,9 @@
     },
     {
       "path": "packages/webhooks"
+    },
+    {
+      "path": "packages/webhooks-sql"
     }
   ]
 }

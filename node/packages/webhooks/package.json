@@ -1,12 +1,24 @@
 {
   "name": "@leonardopottmayer/tars-webhooks",
   "version": "0.16.0",
-  "description": "Tars webhooks: Standard Webhooks v1 and v2a signatures and the RFC 9421 webhook profile, signed and verified with a timestamp tolerance (spec/webhooks.md).",
+  "description": "Tars webhooks: Standard Webhooks v1 and v2a signatures and the RFC 9421 webhook profile with a timestamp tolerance, delivery on the Standard Webhooks schedule, and receiving with duplicate detection for Express, Fastify and the Fetch API (spec/webhooks.md).",
   "type": "module",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./express": {
+      "types": "./dist/express.d.ts",
+      "default": "./dist/express.js"
+    },
+    "./fastify": {
+      "types": "./dist/fastify.d.ts",
+      "default": "./dist/fastify.js"
+    },
+    "./fetch": {
+      "types": "./dist/fetch.d.ts",
+      "default": "./dist/fetch.js"
     }
   },
   "files": [
@@ -26,8 +38,28 @@
     "registry": "https://npm.pkg.github.com"
   },
   "dependencies": {
+    "@leonardopottmayer/tars-caching": "workspace:*",
     "@leonardopottmayer/tars-core": "workspace:*",
+    "@leonardopottmayer/tars-data-protection": "workspace:*",
     "@leonardopottmayer/tars-http-signatures": "workspace:*",
     "@leonardopottmayer/tars-signatures": "workspace:*"
+  },
+  "devDependencies": {
+    "@leonardopottmayer/tars-http": "workspace:*",
+    "@types/express": "^5.0.6",
+    "express": "^5.3.0",
+    "fastify": "^5.12.9"
+  },
+  "peerDependencies": {
+    "express": ">=5",
+    "fastify": ">=5"
+  },
+  "peerDependenciesMeta": {
+    "express": {
+      "optional": true
+    },
+    "fastify": {
+      "optional": true
+    }
   }
 }
