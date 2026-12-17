@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-messaging",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "description": "Tars messaging: integration events with names, versions and routing keys from the spec, the Tars envelope and CloudEvents formats, retries and dead letters, and an in-process transport. Brokers come in tars-messaging-rabbitmq and tars-messaging-kafka.",
   "type": "module",
   "exports": {

@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-idempotency",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "description": "Tars Idempotency-Key (IETF draft): a retried POST or PATCH gets the first response again instead of running twice, with adapters for Express, Fastify, NestJS and the Fetch API (Next.js).",
   "type": "module",
   "exports": {

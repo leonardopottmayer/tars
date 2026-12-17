@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-ai-mcp",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "description": "Tars rules for the tools of an MCP server built with the official SDK: tools/list and tools/call follow tars-authorization, and a TarsError comes back as a tool error the agent reads.",
   "type": "module",
   "exports": {
