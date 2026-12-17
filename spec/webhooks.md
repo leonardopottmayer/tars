@@ -84,7 +84,7 @@ several instances of a field are joined with `, `. Derived components:
 | `@request-target` | path and query, as sent |
 | `@path` | the path; an empty one is `/` |
 | `@query` | `?` followed by the query as sent, not decoded; no query is `?` |
-| `@query-param;name="x"` | the value of the parameter `x`, read as `application/x-www-form-urlencoded` (a `+` is a space) and percent-encoded again (a space is `%20`); `name` is encoded the same way. A parameter that is missing or appears twice fails |
+| `@query-param;name="x"` | the value of the parameter `x`, read as `application/x-www-form-urlencoded` (a `+` is a space) and percent-encoded again with that format's set: every byte but `A-Z a-z 0-9 * - . _` (a space is `%20`, `~` is `%7E`); `name` is encoded the same way. A parameter that is missing or appears twice fails |
 | `@status` | the three-digit status code (responses only) |
 
 Not in v1: the `sf`, `key`, `bs`, `req` and `tr` parameters of a component. A signature that uses them fails

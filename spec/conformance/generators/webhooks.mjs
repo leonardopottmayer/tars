@@ -242,6 +242,7 @@ const componentCases = [
   { message: getRequest('https://www.example.com/parameters?var=this%20is%20a%20big%0Amultiline%20value&bar=with+plus+whitespace&fa%C3%A7ade%22%3A%20=something'), component: '"@query-param";name="var"', value: 'this%20is%20a%20big%0Amultiline%20value' },
   { message: getRequest('https://www.example.com/parameters?var=this%20is%20a%20big%0Amultiline%20value&bar=with+plus+whitespace&fa%C3%A7ade%22%3A%20=something'), component: '"@query-param";name="bar"', value: 'with%20plus%20whitespace' },
   { message: getRequest('https://www.example.com/parameters?var=this%20is%20a%20big%0Amultiline%20value&bar=with+plus+whitespace&fa%C3%A7ade%22%3A%20=something'), component: '"@query-param";name="fa%C3%A7ade%22%3A%20"', value: 'something' },
+  { message: getRequest('https://www.example.com/path?k=a~b*c%7E'), component: '"@query-param";name="k"', value: 'a%7Eb*c%7E' },
   { message: getRequest('https://www.example.com/path?a=1&a=2'), component: '"@query-param";name="a"', fails: true },
   { message: getRequest('https://www.example.com/path?a=1'), component: '"@query-param";name="b"', fails: true },
   { message: { status: 200, headers: [] }, component: '"@status"', value: '200' },

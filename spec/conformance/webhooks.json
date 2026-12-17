@@ -510,6 +510,15 @@
       {
         "message": {
           "method": "GET",
+          "url": "https://www.example.com/path?k=a~b*c%7E",
+          "headers": []
+        },
+        "component": "\"@query-param\";name=\"k\"",
+        "value": "a%7Eb*c%7E"
+      },
+      {
+        "message": {
+          "method": "GET",
           "url": "https://www.example.com/path?a=1&a=2",
           "headers": []
         },
@@ -669,7 +678,7 @@
               "webhook-id": "0193e9a2-6c1f-7b3a-9d2e-5f4c3b2a1908",
               "webhook-timestamp": "1797512700",
               "signature-input": "webhook=(\"@method\" \"@authority\" \"@path\" \"@query\" \"content-type\" \"content-digest\" \"webhook-id\");created=1797512700;keyid=\"test-key-ecc-p256\";alg=\"ecdsa-p256-sha256\";tag=\"tars-webhook\"",
-              "signature": "webhook=:dGD2oY20ORQPUI1D6bEflM0ZYmfDh0zEnLhr6hoo4JFOY5zF+/stfQugnMvn+24y4EYCH7G4FRw9jTR4PtIJZQ==:"
+              "signature": "webhook=:VI5zd7PoOSSWSrs69besWDxnyb/ll2wq0Q7+EkLrs7I9Jg3a8mXf/Tn1LyG9qeCU7vt4aqog7PCb8Lu1t0xmpg==:"
             }
           }
         },
@@ -685,7 +694,7 @@
               "webhook-id": "0193e9a2-6c1f-7b3a-9d2e-5f4c3b2a1908",
               "webhook-timestamp": "1797512700",
               "signature-input": "webhook=(\"@method\" \"@authority\" \"@path\" \"@query\" \"content-type\" \"content-digest\" \"webhook-id\");created=1797512700;keyid=\"test-key-rsa-pss\";alg=\"rsa-pss-sha512\";tag=\"tars-webhook\"",
-              "signature": "webhook=:pvCZS0oOd7DP2wOsVs7chLSle3lKPZsXZEQomQiSP0N1YeclBQ62di1ePCO8Dca1jAbUos6zi9nIP6Oo641C441ISeFox3nR+ItkGc+RKlYxjWi970UaJNcKarv/2bw5SK5MMnCGE7t21Q9gwqCS4QjCeL/+hDAZmfM6rt8WEXH0kr+e5AwY4xx4T6HywmddWVhIQJguFQpEJ2A/ubYQGteApYBVSSj96hn3K7hayg5Q9vhtOglB0eJqnlMvfeiPHpBvKM16bLgclA4c+3Lg2Ek6JtTFXVaQsmFYwwqmOGlV57dLxBDNIjg5z1AlaQ6VmEKgsax+DZmsYyIH6/aFWA==:"
+              "signature": "webhook=:XZy/t88cj9b9e82gVzieey10sdGpwV2/d63yX+KfEFVSZ2VkovSi7AQ/IXa3u7i+9JstLNVr7TTvGa6gNIGU7vVoJD3bFMgCDluq0RuuukV33cqR0coaPR2s1pCqQnZRUaWSVjFBHw/0z6WInpRoeIb34kOBvQ8AO1iDuE9bs6r4Ofexre67I7M8RhVwJvLVVHoitgqNuFWDHw6SCp9qzoyz0FK0kkiYn6oTOogLZDgnGxPJTr213DycVZ4T7AIeC+rO8XoTn6SZNfEbPKFpuIaIkXo/ENVeNTZjEusKviHdm4E3VfrjoDNLEdTN5araGL/Xtv3qqh8XEqKArrpBIQ==:"
             }
           }
         },
