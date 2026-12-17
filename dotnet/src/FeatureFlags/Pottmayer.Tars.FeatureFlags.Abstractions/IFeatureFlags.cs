@@ -1,16 +1,12 @@
 namespace Pottmayer.Tars.FeatureFlags.Abstractions;
 
 /// <summary>
-/// Answers whether a feature is on in the system, for every user alike.
+/// The flags' administration side: the state of every flag and the cache of overrides. Code reads a
+/// flag through OpenFeature (<c>IFeatureClient.GetBooleanValueAsync</c>), answered by the Tars provider
+/// from these states.
 /// </summary>
 public interface IFeatureFlags
 {
-    /// <summary>
-    /// Whether the flag is on: its override (or default) is on and so is every ancestor's.
-    /// </summary>
-    /// <exception cref="InvalidOperationException">The key was never declared.</exception>
-    ValueTask<bool> IsEnabledAsync(string key, CancellationToken cancellationToken = default);
-
     /// <summary>The state of every declared flag, in declaration order.</summary>
     ValueTask<IReadOnlyList<FeatureFlagState>> GetAllAsync(CancellationToken cancellationToken = default);
 

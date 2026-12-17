@@ -6,6 +6,8 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
+using OpenFeature;
+using OpenFeature.Hosting;
 using Pottmayer.Tars.Core.Primitives.Outcomes;
 using Pottmayer.Tars.FeatureFlags.AspNetCore.Attributes;
 using Pottmayer.Tars.FeatureFlags.DI;
@@ -14,6 +16,8 @@ using Pottmayer.Tars.Web.Http.AspNetCore.Problems;
 
 namespace Pottmayer.Tars.FeatureFlags.Tests.Unit;
 
+// OpenFeature keeps its provider in a process-wide singleton: tests that set it run one at a time.
+[Collection("OpenFeature")]
 public class RequiresFeatureAttributeTests
 {
     private static (ActionExecutingContext Context, InMemoryFeatureFlagStore Store) CreateContext()
@@ -28,8 +32,11 @@ public class RequiresFeatureAttributeTests
         services.AddTarsFeatureFlagCatalog();
         services.AddTarsFeatureFlagService();
         services.AddTarsInMemoryFeatureFlagStore();
+        services.AddLogging();
+        services.AddOpenFeature(o => o.AddTarsFeatureFlagProvider());
         services.AddSingleton(mapper.Object);
         var sp = services.BuildServiceProvider();
+        sp.GetRequiredService<IFeatureLifecycleManager>().EnsureInitializedAsync().GetAwaiter().GetResult();
 
         var http = new DefaultHttpContext { RequestServices = sp };
         var action = new ActionContext(http, new RouteData(), new ActionDescriptor());

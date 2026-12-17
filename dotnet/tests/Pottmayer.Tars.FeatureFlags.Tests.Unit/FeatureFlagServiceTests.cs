@@ -1,6 +1,8 @@
 using AwesomeAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using OpenFeature.Constant;
+using OpenFeature.Model;
 using Pottmayer.Tars.FeatureFlags.Abstractions;
 using Pottmayer.Tars.FeatureFlags.Configuration;
 using Pottmayer.Tars.FeatureFlags.DI;
@@ -26,29 +28,35 @@ public class FeatureFlagServiceTests
         f => f.Add("finances").Add("finances.import", parent: "finances"),
         f => f.Add("assistant.chat", defaultOn: false));
 
+    private static async Task<(bool Value, string? Reason, string? Variant, ErrorType Error)> Resolve(
+        ServiceProvider sp, string key, bool defaultValue = false)
+    {
+        var details = await new TarsFeatureProvider(sp.GetRequiredService<IFeatureFlags>())
+            .ResolveBooleanValueAsync(key, defaultValue, cancellationToken: Ct);
+        return (details.Value, details.Reason, details.Variant, details.ErrorType);
+    }
+
     [Fact]
     public async Task Default_applies_while_no_override_is_stored()
     {
         using var sp = BuildFinances();
-        var flags = sp.GetRequiredService<IFeatureFlags>();
 
-        (await flags.IsEnabledAsync("finances.import", Ct)).Should().BeTrue();
-        (await flags.IsEnabledAsync("assistant.chat", Ct)).Should().BeFalse();
+        (await Resolve(sp, "finances.import")).Should().Be((true, Reason.Default, "on", ErrorType.None));
+        (await Resolve(sp, "assistant.chat", defaultValue: true)).Should().Be((false, Reason.Default, "off", ErrorType.None));
     }
 
     [Fact]
     public async Task Override_wins_over_the_default_once_invalidated()
     {
         using var sp = BuildFinances();
-        var flags = sp.GetRequiredService<IFeatureFlags>();
         var store = sp.GetRequiredService<InMemoryFeatureFlagStore>();
-        (await flags.IsEnabledAsync("assistant.chat", Ct)).Should().BeFalse();
+        (await Resolve(sp, "assistant.chat")).Value.Should().BeFalse();
 
         store.Set("assistant.chat", true);
-        (await flags.IsEnabledAsync("assistant.chat", Ct)).Should().BeFalse("the overrides are cached");
+        (await Resolve(sp, "assistant.chat")).Value.Should().BeFalse("the overrides are cached");
 
-        flags.Invalidate();
-        (await flags.IsEnabledAsync("assistant.chat", Ct)).Should().BeTrue();
+        sp.GetRequiredService<IFeatureFlags>().Invalidate();
+        (await Resolve(sp, "assistant.chat")).Should().Be((true, Reason.Static, "on", ErrorType.None));
     }
 
     [Fact]
@@ -56,20 +64,32 @@ public class FeatureFlagServiceTests
     {
         using var sp = BuildFinances();
         sp.GetRequiredService<InMemoryFeatureFlagStore>().Set("finances", false);
-        var flags = sp.GetRequiredService<IFeatureFlags>();
 
-        (await flags.IsEnabledAsync("finances.import", Ct)).Should().BeFalse();
+        (await Resolve(sp, "finances")).Should().Be((false, Reason.Static, "off", ErrorType.None));
+        (await Resolve(sp, "finances.import")).Should().Be((false, Reason.Disabled, "off", ErrorType.None));
     }
 
     [Fact]
-    public async Task Undeclared_key_throws_and_names_the_fix()
+    public async Task Undeclared_key_answers_the_callers_default_as_not_found()
     {
         using var sp = BuildFinances();
-        var flags = sp.GetRequiredService<IFeatureFlags>();
 
-        var act = async () => await flags.IsEnabledAsync("finances.imprt", Ct);
+        (await Resolve(sp, "finances.imprt", defaultValue: true)).Should().Be((true, Reason.Error, null, ErrorType.FlagNotFound));
+    }
 
-        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("*finances.imprt*AddTarsFeatureFlagDefinitions*");
+    [Fact]
+    public async Task Types_other_than_boolean_answer_the_callers_default_as_a_mismatch()
+    {
+        using var sp = BuildFinances();
+        var provider = new TarsFeatureProvider(sp.GetRequiredService<IFeatureFlags>());
+
+        var text = await provider.ResolveStringValueAsync("finances", "x", cancellationToken: Ct);
+        var number = await provider.ResolveIntegerValueAsync("finances", 7, cancellationToken: Ct);
+        var structure = await provider.ResolveStructureValueAsync("finances", new Value("v"), cancellationToken: Ct);
+
+        (text.Value, text.ErrorType).Should().Be(("x", ErrorType.TypeMismatch));
+        (number.Value, number.ErrorType).Should().Be((7, ErrorType.TypeMismatch));
+        structure.ErrorType.Should().Be(ErrorType.TypeMismatch);
     }
 
     [Fact]
@@ -98,7 +118,7 @@ public class FeatureFlagServiceTests
         services.AddScoped<IFeatureFlagStore, OffStore>();
         using var sp = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
 
-        (await sp.GetRequiredService<IFeatureFlags>().IsEnabledAsync("notes", Ct)).Should().BeFalse();
+        (await sp.GetRequiredService<IFeatureFlags>().GetAllAsync(Ct)).Single().Enabled.Should().BeFalse();
     }
 
     [Theory]

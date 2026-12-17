@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using OpenFeature;
 using Pottmayer.Tars.Core.Primitives.Outcomes;
 using Pottmayer.Tars.FeatureFlags.Abstractions;
 using Pottmayer.Tars.Security.Authorization.Abstractions;
@@ -29,7 +30,7 @@ public sealed class AuthorizationGate(IPermissionCatalog catalog, IPermissionChe
                 $"Permission '{permission}' is not declared. Declare it with AddTarsPermissionDefinitions.");
 
             if (definition.Feature is { } feature
-                && !await services.GetRequiredService<IFeatureFlags>().IsEnabledAsync(feature, cancellationToken))
+                && !await services.GetRequiredService<IFeatureClient>().GetBooleanValueAsync(feature, false, cancellationToken: cancellationToken))
                 return Error.NotFound(FeatureFlagErrors.Disabled, $"Feature '{feature}' is disabled.");
         }
 

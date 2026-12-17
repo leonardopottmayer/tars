@@ -1,6 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
+using OpenFeature;
+using OpenFeature.Hosting;
 using Pottmayer.Tars.FeatureFlags.Abstractions;
 using Pottmayer.Tars.FeatureFlags.Configuration;
 
@@ -8,8 +10,8 @@ namespace Pottmayer.Tars.FeatureFlags.DI;
 
 /// <summary>
 /// The feature flag pieces, registered one at a time. There is deliberately no "register
-/// everything" method: declare flags (once per module), then add the catalog, the service and a
-/// store.
+/// everything" method: declare flags (once per module), then add the catalog, the service, a store
+/// and the OpenFeature provider.
 /// </summary>
 public static class FeatureFlagServicesDI
 {
@@ -47,6 +49,14 @@ public static class FeatureFlagServicesDI
         services.TryAddSingleton<IFeatureFlags, FeatureFlagService>();
         return services;
     }
+
+    /// <summary>
+    /// Makes <see cref="TarsFeatureProvider"/> OpenFeature's default provider, so
+    /// <c>IFeatureClient</c> reads the Tars flags. Needs <see cref="IFeatureFlags"/>:
+    /// <c>services.AddOpenFeature(o => o.AddHostedFeatureLifecycle().AddTarsFeatureFlagProvider())</c>.
+    /// </summary>
+    public static OpenFeatureBuilder AddTarsFeatureFlagProvider(this OpenFeatureBuilder builder) =>
+        builder.AddProvider(sp => new TarsFeatureProvider(sp.GetRequiredService<IFeatureFlags>()));
 
     /// <summary>
     /// Registers <see cref="InMemoryFeatureFlagStore"/> as the <see cref="IFeatureFlagStore"/>, also

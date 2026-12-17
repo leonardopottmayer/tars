@@ -35,7 +35,7 @@ written for one framework only: the core is plain TypeScript, and each framework
 | `tars-health` | health checks: `/health/live` and `/health/ready` in health+json, checks in parallel with a timeout, a replaceable body; adapters for Express, Fastify, NestJS and Next.js |
 | `tars-rate-limit` | rate limits (IETF RateLimit fields): named policies per caller over tars-caching, `429` with `Retry-After`; adapters for Express, Fastify, NestJS and Next.js |
 | `tars-idempotency` | Idempotency-Key (IETF draft): a retried `POST` or `PATCH` gets the first answer again instead of running twice; adapters for Express, Fastify, NestJS and Next.js |
-| `tars-feature-flags` | global switches declared in code with a default and a parent, overrides from your store cached in tars-caching, a 404 `Tars.FeatureDisabled`; plugs into tars-authorization; adapters for Express, Fastify, NestJS and Next.js |
+| `tars-feature-flags` | global switches declared in code with a default and a parent, overrides from your store cached in tars-caching, read through OpenFeature with the Tars provider, a 404 `Tars.FeatureDisabled`; plugs into tars-authorization; adapters for Express, Fastify, NestJS and Next.js |
 | `tars-email` | one `EmailSender` contract and a logging sender for development and tests |
 | `tars-email-smtp` | e-mail over SMTP with nodemailer |
 | `tars-telegram` | a stateless Telegram Bot API client over fetch: send, voice, inline keyboards, long polling, files, webhooks; several bots by name; failures that say whether a retry can help |
@@ -337,7 +337,7 @@ await totp.verify(userId, code) // after the password: { method: 'totp' | 'recov
 - **Permissions**: `module.resource.action`, declared in code and checked when the catalog is built. Grants come from
   your store (roles ∪ allows − denies, deny wins) and are cached for 5 minutes per user; call `invalidate(userId)`
   after a user's grants change and `invalidateAll()` after a role does. With a shared cache (Redis) it reaches every
-  instance. A permission with a feature needs `features`: `flags.isEnabled` from tars-feature-flags.
+  instance. A permission with a feature needs `features`: `(key) => client.getBooleanValue(key, false)` over OpenFeature.
 - **API keys**: a user whose claims carry `api_key_id` and `api_key_access: 'listed'` does only what the owner holds
   and `api_key_permission` lists.
 - **Protected data**: `{version}.{base64(nonce ‖ ciphertext ‖ tag)}`, the context as authenticated data: a value
@@ -391,14 +391,21 @@ const flags = featureFlags({
   store: { overrides: () => db.featureFlagOverrides() }, // Record<key, boolean>; or memoryFeatureFlagStore()
   cache: redisCache(redis), // optional: shared, so invalidate() reaches every instance
 })
-app.post('/imports', requireFeature(flags, 'finances.import'), handler) // Fastify: featureHook; NestJS: featureGuard; Next.js: withFeature
-authorization({ catalog, store, features: flags.isEnabled })
+await OpenFeature.setProviderAndWait(flags.provider) // @openfeature/server-sdk
+const features = OpenFeature.getClient()
+
+if (await features.getBooleanValue('finances.import', false)) { /* ... */ }
+app.post('/imports', requireFeature(features, 'finances.import'), handler) // Fastify: featureHook; NestJS: featureGuard; Next.js: withFeature
+authorization({ catalog, store, features: (key) => features.getBooleanValue(key, false) })
 ```
 
 - **Global, not per user**: a flag turns a module or a capability off for everyone; per-user rules are permissions.
 - **Parents**: a flag is on when its override (or default) is on and so is every ancestor's: `finances` off turns
-  `finances.import` off. The catalog refuses blank or duplicate keys, unknown parents and cycles when it is built, and
-  an undeclared key throws: it is a typo, not a disabled feature.
+  `finances.import` off. The catalog refuses blank or duplicate keys, unknown parents and cycles when it is built.
+- **Reads through OpenFeature**, so another provider (flagd, Unleash, a vendor) could replace the Tars flags without
+  touching the code that reads them. The provider answers like .NET's: reason `STATIC` (stored override), `DEFAULT`
+  (declared default) or `DISABLED` (an ancestor is off), variant `on`/`off`; an undeclared key answers the caller's
+  default with `FLAG_NOT_FOUND` (the guards read it as off), another type with `TYPE_MISMATCH`.
 - **Overrides**: the store only reads them; write them in your own unit of work (with an audit entry), then call
   `invalidate()`. They are cached for 5 minutes (`ttlMs`); overrides of keys no longer declared are ignored.
 - **Off**: a 404 `Tars.FeatureDisabled`, answered by tars-http's error handler like any other Tars error.
