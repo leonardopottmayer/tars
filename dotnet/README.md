@@ -23,7 +23,7 @@ Requires **.NET 10**.
 | **Caching** | Cache abstractions with in-memory and Redis providers | [Caching](docs/caching/overview.md) |
 | **Feature Flags** | Global switches declared in code, validated at startup, overrides from your own store, `[RequiresFeature]` for controllers | [Feature Flags](docs/feature-flags/overview.md) |
 | **Multitenancy** | Tenant resolution pipeline, tenant context, catalog and store, per-tenant execution | [Multitenancy](docs/multitenancy/overview.md) |
-| **Web** | HTTP response envelopes, error mapping, response wrapping and pagination for MVC and Minimal APIs | [Web](docs/web/overview.md) |
+| **Web** | HTTP response envelopes, error mapping, response wrapping and pagination for MVC and Minimal APIs; webhooks sent and received with Standard Webhooks or RFC 9421 signatures | [Web](docs/web/overview.md), [Webhooks](docs/web/webhooks.md) |
 | **User Context** | Current-user resolution from claims, typed or claims-based | [User Context](docs/user-context/overview.md) |
 | **Observability** | OpenTelemetry traces, metrics and logs over OTLP, native `ILogger` or Serilog, correlation id | [Observability](docs/observability/overview.md) |
 | **Communication** | E-mail (logging fake and MailKit SMTP) and the Telegram Bot API (multi-bot, long polling or webhook) | [Communication](docs/communication/overview.md) |

@@ -207,7 +207,7 @@ export interface WebhookDispatcherOptions {
   disableEndpointAfterMs?: number
   /** How often the dispatcher looks for due messages when the last pass found fewer than a batch. Default 5 s. */
   pollingIntervalMs?: number
-  /** Messages claimed per pass. Default 100. */
+  /** Messages claimed per pass. Default 50, as in .NET. */
   batchSize?: number
   /** How long a claimed message stays hidden from other dispatchers; above the timeout. Default 5 min. */
   leaseMs?: number
@@ -237,7 +237,7 @@ export function webhookDispatcher({
   maxJitter = 0.1,
   disableEndpointAfterMs = 5 * 24 * 3_600_000,
   pollingIntervalMs = 5_000,
-  batchSize = 100,
+  batchSize = 50,
   leaseMs = 300_000,
   onError,
   now = Date.now,
