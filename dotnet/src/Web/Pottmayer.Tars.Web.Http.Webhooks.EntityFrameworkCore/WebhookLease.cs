@@ -70,10 +70,10 @@ internal static class WebhookLease
         if (batchSize <= 0)
             return 0;
         var (table, column) = Names(db);
+        // The names come from the model; the date is a parameter.
+        var select = $"SELECT * FROM {table} WHERE {column(S.StatusColumn)} = 'delivered' AND {column(S.DeliveredAtColumn)} < {{0}}";
         var stale = await db.Set<WebhookMessage>()
-            .FromSqlRaw(
-                $"SELECT * FROM {table} WHERE {column(S.StatusColumn)} = 'delivered' AND {column(S.DeliveredAtColumn)} < {{0}}",
-                deliveredBefore)
+            .FromSqlRaw(select, deliveredBefore)
             .OrderBy(m => m.Id) // version 7: oldest first
             .Take(batchSize)
             .ToListAsync(cancellationToken).ConfigureAwait(false);

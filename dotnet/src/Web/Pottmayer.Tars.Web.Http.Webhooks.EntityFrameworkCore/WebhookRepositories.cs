@@ -61,8 +61,9 @@ internal sealed class WebhookEndpointRepository(IDataContextAccessor accessor) :
     public Task<WebhookEndpoint?> FindAsync(Guid id, CancellationToken cancellationToken = default)
         => Set.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
 
+    // Sorted in memory: SQLite can't order by DateTimeOffset, and an owner has few endpoints.
     public async Task<IReadOnlyList<WebhookEndpoint>> ListAsync(string? owner = null, CancellationToken cancellationToken = default)
-        => await Set.Where(e => e.Owner == owner).OrderBy(e => e.CreatedAt).ToListAsync(cancellationToken).ConfigureAwait(false);
+        => (await Set.Where(e => e.Owner == owner).ToListAsync(cancellationToken).ConfigureAwait(false)).OrderBy(e => e.CreatedAt).ToList();
 
     public void Remove(WebhookEndpoint endpoint) => Set.Remove(endpoint);
 }
