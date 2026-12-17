@@ -14,7 +14,8 @@ allowBuilds:
   prisma: false
   # esbuild (from Vitest) ships its binary as an optional dependency; the install script only checks it.
   esbuild: false
-  # @scarf/scarf (from swagger-ui-dist, tars-http/openapi) only sends install telemetry.
+  # @scarf/scarf (from swagger-ui-dist, tars-http/openapi, and @asyncapi/parser, tars-messaging's tests) only sends
+  # install telemetry.
   '@scarf/scarf': false
 
 # Fixed versions of vulnerable transitive dependencies whose parents still ask for the old line. They apply to this
