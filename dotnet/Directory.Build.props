@@ -83,6 +83,41 @@
         <Description>TOTP engine over Otp.NET for the Pottmayer.Tars framework.</Description>
       </PropertyGroup>
     </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Web.Http.Signatures.Abstractions'">
+      <PropertyGroup>
+        <Description>Abstractions for HTTP Message Signatures (RFC 9421) in the Pottmayer.Tars framework: the message, the signature input, the signer and the verifier.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Web.Http.Signatures'">
+      <PropertyGroup>
+        <Description>HTTP Message Signatures (RFC 9421) for the Pottmayer.Tars framework: the signature base, the signer and the verifier, and Content-Digest (RFC 9530).</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Web.Http.Webhooks.Abstractions'">
+      <PropertyGroup>
+        <Description>Abstractions for webhooks in the Pottmayer.Tars framework: Standard Webhooks and RFC 9421 signers and verifiers, the webhook profile, options and error codes.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Web.Http.Webhooks'">
+      <PropertyGroup>
+        <Description>Webhooks for the Pottmayer.Tars framework: Standard Webhooks v1 (HMAC) and v2a (Ed25519) signatures, the RFC 9421 webhook profile, and verification with a timestamp tolerance.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Signatures.Abstractions'">
+      <PropertyGroup>
+        <Description>Abstractions for signatures in the Pottmayer.Tars framework: the signature algorithm seam, keys and the key resolver.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Signatures'">
+      <PropertyGroup>
+        <Description>Signature algorithms for the Pottmayer.Tars framework over .NET: hmac-sha256, ecdsa-p256-sha256 and rsa-pss-sha512, the algorithm catalog and in-memory keys.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Signatures.BouncyCastle'">
+      <PropertyGroup>
+        <Description>The ed25519 signature algorithm over BouncyCastle for the Pottmayer.Tars framework.</Description>
+      </PropertyGroup>
+    </When>
     <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Authorization.Abstractions'">
       <PropertyGroup>
         <Description>Abstractions for per-action permissions in the Pottmayer.Tars framework: permission definitions, catalog, grants store, checker, actor resolver and the [RequiresPermission] attribute.</Description>

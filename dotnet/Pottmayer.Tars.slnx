@@ -75,6 +75,10 @@
     <Project Path="src/Web/Pottmayer.Tars.Web.Http.RateLimiting.AspNetCore/Pottmayer.Tars.Web.Http.RateLimiting.AspNetCore.csproj" Id="f365e899-85de-4431-a4ca-2665dcdc1dae" />
     <Project Path="src/Web/Pottmayer.Tars.Web.Http.Health.AspNetCore/Pottmayer.Tars.Web.Http.Health.AspNetCore.csproj" Id="572ee2dd-83ce-433f-b7b0-d64e9c9938ec" />
     <Project Path="src/Web/Pottmayer.Tars.Web.Http.OpenApi/Pottmayer.Tars.Web.Http.OpenApi.csproj" Id="a356e5e8-86e3-4f7b-a020-c5d4adbc87db" />
+    <Project Path="src/Web/Pottmayer.Tars.Web.Http.Signatures.Abstractions/Pottmayer.Tars.Web.Http.Signatures.Abstractions.csproj" Id="79908fe5-f787-494c-8c70-79b79273ccd5" />
+    <Project Path="src/Web/Pottmayer.Tars.Web.Http.Signatures/Pottmayer.Tars.Web.Http.Signatures.csproj" Id="b6be52c1-3f27-4793-8046-f90d305baad0" />
+    <Project Path="src/Web/Pottmayer.Tars.Web.Http.Webhooks.Abstractions/Pottmayer.Tars.Web.Http.Webhooks.Abstractions.csproj" Id="f86740bc-78da-4a03-8251-0e2d609b5d91" />
+    <Project Path="src/Web/Pottmayer.Tars.Web.Http.Webhooks/Pottmayer.Tars.Web.Http.Webhooks.csproj" Id="1125d60e-65ec-465b-a469-c888ef90c0ee" />
   </Folder>
   <Folder Name="/src/Security/">
     <Project Path="src/Security/Pottmayer.Tars.Security.Identity.Abstractions/Pottmayer.Tars.Security.Identity.Abstractions.csproj" Id="aa8c8763-f133-4200-b5ee-19ed24e0ea46" />
@@ -88,6 +92,9 @@
     <Project Path="src/Security/Pottmayer.Tars.Security.Totp.Abstractions/Pottmayer.Tars.Security.Totp.Abstractions.csproj" />
     <Project Path="src/Security/Pottmayer.Tars.Security.Totp/Pottmayer.Tars.Security.Totp.csproj" />
     <Project Path="src/Security/Pottmayer.Tars.Security.Totp.OtpNet/Pottmayer.Tars.Security.Totp.OtpNet.csproj" />
+    <Project Path="src/Security/Pottmayer.Tars.Security.Signatures.Abstractions/Pottmayer.Tars.Security.Signatures.Abstractions.csproj" Id="d4b72394-749d-4494-91b8-0fcc66a9d9ed" />
+    <Project Path="src/Security/Pottmayer.Tars.Security.Signatures/Pottmayer.Tars.Security.Signatures.csproj" Id="7d187519-8858-4484-9892-ebe0e6a9ac1c" />
+    <Project Path="src/Security/Pottmayer.Tars.Security.Signatures.BouncyCastle/Pottmayer.Tars.Security.Signatures.BouncyCastle.csproj" Id="15f3baf2-791f-43ca-bda8-53b25bcbdc80" />
     <Project Path="src/Security/Pottmayer.Tars.Security.Authorization.Abstractions/Pottmayer.Tars.Security.Authorization.Abstractions.csproj" />
     <Project Path="src/Security/Pottmayer.Tars.Security.Authorization/Pottmayer.Tars.Security.Authorization.csproj" />
     <Project Path="src/Security/Pottmayer.Tars.Security.Authorization.AspNetCore/Pottmayer.Tars.Security.Authorization.AspNetCore.csproj" />
