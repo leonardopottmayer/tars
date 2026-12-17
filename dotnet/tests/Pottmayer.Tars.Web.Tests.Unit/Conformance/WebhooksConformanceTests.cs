@@ -187,6 +187,7 @@ public class WebhooksConformanceTests
     {
         var services = new ServiceCollection();
         services.AddSingleton<TimeProvider>(new FixedClock(now));
+        services.AddTarsSignatureAlgorithmCatalog();
         services.AddTarsSignatureHmacSha256();
         services.AddTarsSignatureEcdsaP256Sha256();
         services.AddTarsSignatureRsaPssSha512();
@@ -194,6 +195,9 @@ public class WebhooksConformanceTests
         services.AddTarsSignatureKeys(Signatures.GetProperty("keys").EnumerateObject().Select(k => Key(k.Name)));
         services.AddTarsStandardWebhookSigner();
         services.AddTarsStandardWebhookVerifier();
+        services.AddTarsHttpMessageSigner();
+        services.AddTarsHttpMessageVerifier();
+        services.AddTarsHttpSignatureWebhookProfile();
         services.AddTarsHttpSignatureWebhookSigner();
         services.AddTarsHttpSignatureWebhookVerifier();
         return services.BuildServiceProvider();

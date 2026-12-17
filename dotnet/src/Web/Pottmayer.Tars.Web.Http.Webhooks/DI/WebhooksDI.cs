@@ -2,24 +2,45 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
-using Pottmayer.Tars.Security.Signatures.DI;
-using Pottmayer.Tars.Web.Http.Signatures.DI;
 using Pottmayer.Tars.Web.Http.Webhooks.Abstractions;
 using Pottmayer.Tars.Web.Http.Webhooks.Delivery;
 
 namespace Pottmayer.Tars.Web.Http.Webhooks.DI;
 
 /// <summary>
-/// Webhook signing and verification, one piece at a time. Each scheme needs its algorithms registered:
-/// <c>AddTarsSignatureHmacSha256</c> for Standard Webhooks <c>v1</c>, <c>AddTarsSignatureEd25519BouncyCastle</c>
-/// for <c>v2a</c>, and whichever the RFC 9421 keys use. The RFC 9421 verifier also needs an
-/// <c>ISignatureKeyResolver</c> (<c>AddTarsSignatureKeys</c>, or the application's own).
+/// Webhooks, one piece per method: each registers its own service and nothing else, with <c>TryAdd</c>, so any piece
+/// the application registers first wins. The application composes the pieces it uses.
 /// </summary>
 /// <remarks>
-/// Sending composes the serializer, the retry policy, the sender (with the signer of each scheme its endpoints
-/// use, and an <c>ISecretProtector</c>) and the dispatcher, which needs an <see cref="IWebhookDeliveryStore"/>
-/// (<c>AddTarsWebhookStore</c> from <c>Pottmayer.Tars.Web.Http.Webhooks.EntityFrameworkCore</c>, or the
-/// application's own). Any piece registered before these wins.
+/// <para>Signing and verifying need the algorithms (<c>Pottmayer.Tars.Security.Signatures</c>) and their catalog:</para>
+/// <code>
+/// builder.AddTarsWebhooksOptions();
+/// services.AddTarsSignatureAlgorithmCatalog();
+/// services.AddTarsSignatureHmacSha256();                 // Standard Webhooks v1
+/// services.AddTarsSignatureEd25519BouncyCastle();        // v2a, and RFC 9421 ed25519
+///
+/// // Standard Webhooks
+/// services.AddTarsStandardWebhookSigner();
+/// services.AddTarsStandardWebhookVerifier();
+///
+/// // RFC 9421 (Pottmayer.Tars.Web.Http.Signatures)
+/// services.AddTarsHttpMessageSigner();
+/// services.AddTarsHttpMessageVerifier();
+/// services.AddTarsSignatureKeys(trustedKeys);            // or your own ISignatureKeyResolver
+/// services.AddTarsHttpSignatureWebhookProfile();
+/// services.AddTarsHttpSignatureWebhookSigner();
+/// services.AddTarsHttpSignatureWebhookVerifier();
+/// </code>
+/// <para>Sending (also needs an <c>ISecretProtector</c> and the signer of each scheme the endpoints use):</para>
+/// <code>
+/// services.AddTarsWebhookPayloadSerializer();
+/// services.AddTarsWebhookRetryPolicy();
+/// services.AddTarsWebhookHttpClient();
+/// services.AddTarsWebhookSender();
+/// services.AddTarsWebhookDispatcher();
+/// services.AddTarsWebhookDispatcherService();
+/// // + a publisher and a store: AddTarsWebhookPublisher and AddTarsWebhookStore (EntityFrameworkCore), or your own
+/// </code>
 /// </remarks>
 public static class WebhooksDI
 {
@@ -29,6 +50,7 @@ public static class WebhooksDI
         string? sectionName = null,
         Action<WebhooksOptions>? configure = null)
     {
+        ArgumentNullException.ThrowIfNull(builder);
         var ob = builder.Services
             .AddOptions<WebhooksOptions>()
             .Bind(builder.Configuration.GetSection(sectionName ?? WebhooksOptions.SectionName))
@@ -42,7 +64,6 @@ public static class WebhooksDI
     /// <summary>Registers <see cref="StandardWebhookSigner"/> as the <see cref="IStandardWebhookSigner"/>.</summary>
     public static IServiceCollection AddTarsStandardWebhookSigner(this IServiceCollection services)
     {
-        services.AddTarsSignatureAlgorithmCatalog();
         services.TryAddSingleton<IStandardWebhookSigner, StandardWebhookSigner>();
         return services;
     }
@@ -50,7 +71,6 @@ public static class WebhooksDI
     /// <summary>Registers <see cref="StandardWebhookVerifier"/> as the <see cref="IStandardWebhookVerifier"/>.</summary>
     public static IServiceCollection AddTarsStandardWebhookVerifier(this IServiceCollection services)
     {
-        services.AddTarsSignatureAlgorithmCatalog();
         services.TryAddSingleton(TimeProvider.System);
         services.AddOptions();
         services.TryAddSingleton<IStandardWebhookVerifier, StandardWebhookVerifier>();
@@ -67,8 +87,6 @@ public static class WebhooksDI
     /// <summary>Registers <see cref="HttpSignatureWebhookSigner"/> as the <see cref="IHttpSignatureWebhookSigner"/>.</summary>
     public static IServiceCollection AddTarsHttpSignatureWebhookSigner(this IServiceCollection services)
     {
-        services.AddTarsHttpMessageSigner();
-        services.AddTarsHttpSignatureWebhookProfile();
         services.TryAddSingleton<IHttpSignatureWebhookSigner, HttpSignatureWebhookSigner>();
         return services;
     }
@@ -76,8 +94,6 @@ public static class WebhooksDI
     /// <summary>Registers <see cref="HttpSignatureWebhookVerifier"/> as the <see cref="IHttpSignatureWebhookVerifier"/>.</summary>
     public static IServiceCollection AddTarsHttpSignatureWebhookVerifier(this IServiceCollection services)
     {
-        services.AddTarsHttpMessageVerifier();
-        services.AddTarsHttpSignatureWebhookProfile();
         services.AddOptions();
         services.TryAddSingleton<IHttpSignatureWebhookVerifier, HttpSignatureWebhookVerifier>();
         return services;
@@ -99,29 +115,35 @@ public static class WebhooksDI
     }
 
     /// <summary>
-    /// Registers <see cref="HttpWebhookSender"/> as the <see cref="IWebhookSender"/>, and its <see cref="HttpClient"/>
-    /// (<see cref="HttpWebhookSender.ClientName"/>): redirects not followed, <see cref="WebhooksOptions.Timeout"/>.
+    /// Registers the <see cref="HttpClient"/> named <see cref="HttpWebhookSender.ClientName"/>: redirects not followed,
+    /// <see cref="WebhooksOptions.Timeout"/>. Returns its builder, to add a handler or a proxy.
     /// </summary>
+    public static IHttpClientBuilder AddTarsWebhookHttpClient(this IServiceCollection services)
+        => services.AddHttpClient(HttpWebhookSender.ClientName)
+            .ConfigureHttpClient((sp, client) => client.Timeout = sp.GetRequiredService<IOptions<WebhooksOptions>>().Value.Timeout)
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
+
+    /// <summary>Registers <see cref="HttpWebhookSender"/> as the <see cref="IWebhookSender"/>. It posts with <see cref="AddTarsWebhookHttpClient"/>'s client.</summary>
     public static IServiceCollection AddTarsWebhookSender(this IServiceCollection services)
     {
         services.TryAddSingleton(TimeProvider.System);
-        services.AddHttpClient(HttpWebhookSender.ClientName)
-            .ConfigureHttpClient((sp, client) => client.Timeout = sp.GetRequiredService<IOptions<WebhooksOptions>>().Value.Timeout)
-            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
         services.TryAddSingleton<IWebhookSender, HttpWebhookSender>();
         return services;
     }
 
-    /// <summary>
-    /// Registers the <see cref="WebhookDispatcher"/> and the background service that runs it. It needs an
-    /// <see cref="IWebhookDeliveryStore"/>, an <see cref="IWebhookSender"/> and an <see cref="IWebhookRetryPolicy"/>.
-    /// </summary>
+    /// <summary>Registers the <see cref="WebhookDispatcher"/>: one pass over the <see cref="IWebhookDeliveryStore"/>.</summary>
     public static IServiceCollection AddTarsWebhookDispatcher(this IServiceCollection services)
     {
         services.TryAddSingleton(TimeProvider.System);
         services.AddOptions();
         services.TryAddSingleton<WebhookDispatcher>();
-        services.AddHostedService<WebhookDispatcherService>();
+        return services;
+    }
+
+    /// <summary>Registers <see cref="WebhookDispatcherService"/>, which runs the dispatcher in the background.</summary>
+    public static IServiceCollection AddTarsWebhookDispatcherService(this IServiceCollection services)
+    {
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IHostedService, WebhookDispatcherService>());
         return services;
     }
 }

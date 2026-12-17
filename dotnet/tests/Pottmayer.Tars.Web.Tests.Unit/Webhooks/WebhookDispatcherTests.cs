@@ -146,6 +146,7 @@ public class WebhookDispatcherTests
     {
         var collection = new ServiceCollection();
         collection.AddSingleton<TimeProvider>(new Clock());
+        collection.AddTarsSignatureAlgorithmCatalog();
         collection.AddTarsSignatureHmacSha256();
         collection.AddTarsStandardWebhookSigner();
         collection.AddTarsStandardWebhookVerifier();
