@@ -88,7 +88,7 @@ Tars is an OAuth **client** today (sign-in with Google and Microsoft) and issues
 |---|---|---|
 | W3C Trace Context, OpenTelemetry | traces, metrics and logs across services | in |
 | OpenTelemetry semantic conventions | standard attribute names, so dashboards work unchanged | in: HTTP, client and runtime telemetry come from the official instrumentations; Tars adds only `url.full` (masked) and `tars.correlation_id` |
-| OpenFeature | a standard flag API with SDKs per language; Tars flags become a provider | planned |
+| OpenFeature | a standard flag API with SDKs per language; Tars flags become a provider | in |
 
 ### Cryptography
 
