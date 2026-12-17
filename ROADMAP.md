@@ -50,7 +50,7 @@ Tars is an OAuth **client** today (sign-in with Google and Microsoft) and issues
 | Client credentials | machine-to-machine tokens, beside API keys | planned |
 | Token introspection (RFC 7662) and revocation (RFC 7009) | checking and revoking tokens over HTTP | planned |
 | Passkeys (WebAuthn Level 3, FIDO2) | passwordless sign-in with device keys | in |
-| TOTP (RFC 6238) | authenticator-app second factor | planned |
+| TOTP (RFC 6238) | authenticator-app second factor | in |
 | Device authorization (RFC 8628) | sign-in on TVs, CLIs and devices without a browser | planned |
 | Token exchange (RFC 8693) | a service calling another on behalf of the user | planned |
 | DPoP (RFC 9449) | tokens bound to the client's key, useless if stolen | planned |
@@ -87,7 +87,7 @@ Tars is an OAuth **client** today (sign-in with Google and Microsoft) and issues
 | Standard | What it gives | Status |
 |---|---|---|
 | W3C Trace Context, OpenTelemetry | traces, metrics and logs across services | in |
-| OpenTelemetry semantic conventions | standard attribute names, so dashboards work unchanged | planned (audit what Tars emits) |
+| OpenTelemetry semantic conventions | standard attribute names, so dashboards work unchanged | in: HTTP, client and runtime telemetry come from the official instrumentations; Tars adds only `url.full` (masked) and `tars.correlation_id` |
 | OpenFeature | a standard flag API with SDKs per language; Tars flags become a provider | planned |
 
 ### Cryptography
@@ -104,5 +104,5 @@ Tars is an OAuth **client** today (sign-in with Google and Microsoft) and issues
 | Standard | What it gives | Status |
 |---|---|---|
 | Dependabot, pinned actions | known-vulnerable and moving dependencies caught | in |
-| Build provenance (SLSA, GitHub artifact attestations) | proof that a package was built by this repository's CI from a given commit | planned |
-| SBOM (CycloneDX) | the list of everything inside each release, for vulnerability scanning | planned |
+| Build provenance (SLSA, GitHub artifact attestations) | proof that a package was built by this repository's CI from a given commit | in |
+| SBOM (CycloneDX) | the list of everything inside each release, for vulnerability scanning | in |

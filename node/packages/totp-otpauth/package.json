@@ -1,0 +1,32 @@
+{
+  "name": "@leonardopottmayer/tars-totp-otpauth",
+  "version": "0.15.0",
+  "description": "The Tars TOTP engine over otpauth.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Leonardo Gian Pottmayer",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/leonardopottmayer/tars",
+    "directory": "node/packages/totp-otpauth"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "dependencies": {
+    "@leonardopottmayer/tars-totp": "workspace:*",
+    "otpauth": "^9.6.0"
+  }
+}

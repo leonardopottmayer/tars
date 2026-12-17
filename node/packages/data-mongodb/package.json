@@ -29,11 +29,11 @@
     "@leonardopottmayer/tars-data": "workspace:*"
   },
   "peerDependencies": {
-    "mongodb": ">=6"
+    "mongodb": ">=7.8"
   },
   "devDependencies": {
     "@leonardopottmayer/tars-messaging": "workspace:*",
-    "mongodb": ">=6",
+    "mongodb": ">=7.8",
     "mongoose": "^9.13.4"
   }
 }

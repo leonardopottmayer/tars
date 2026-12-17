@@ -85,15 +85,19 @@ jobs:
             --body "Brings the release commit of v$VERSION back to dev. Merged automatically, with a merge commit, once CI passes.")
           gh pr merge "$url" --auto --merge
 
-  # Publishes every package of the release to GitHub Packages (nuget.org later).
+  # Publishes every package of the release to GitHub Packages (nuget.org later), with a CycloneDX SBOM and attestations
+  # of build provenance and of the SBOM: `gh attestation verify <package> --repo <owner>/tars` checks a package.
   publish:
     name: Publish
     needs: release
     if: always() && (needs.release.outputs.version != '' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     permissions:
-      contents: read
-      packages: write   # GitHub Packages
+      contents: write             # the SBOM on the GitHub Release
+      packages: write             # GitHub Packages
+      id-token: write             # signs the attestations (Sigstore)
+      attestations: write         # stores them
+      artifact-metadata: write
     env:
       VERSION: ${{ needs.release.outputs.version || inputs.version }}
 
@@ -113,6 +117,32 @@ jobs:
       - name: Pack
         working-directory: dotnet
         run: dotnet pack --configuration Release --output ./packages
+
+      # One SBOM for the release: every package and what it depends on, test projects left out.
+      - name: Generate the SBOM
+        working-directory: dotnet
+        run: |
+          dotnet tool install --global CycloneDX --version 6.3.2
+          dotnet CycloneDX Pottmayer.Tars.slnx --exclude-test-projects --output-format Json \
+            --output ./sbom --filename "tars-dotnet-$VERSION.cdx.json" --set-name Pottmayer.Tars --set-version "$VERSION"
+
+      # Before the push, so a package never goes out without them.
+      - name: Attest the build provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dotnet/packages/*.nupkg
+
+      - name: Attest the SBOM
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dotnet/packages/*.nupkg
+          sbom-path: dotnet/sbom/tars-dotnet-${{ env.VERSION }}.cdx.json
+
+      - name: Add the SBOM to the GitHub Release
+        working-directory: dotnet
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "dotnet-v$VERSION" "sbom/tars-dotnet-$VERSION.cdx.json" --clobber
 
       - name: Push to GitHub Packages (NuGet)
         working-directory: dotnet

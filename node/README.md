@@ -16,11 +16,11 @@ written for one framework only: the core is plain TypeScript, and each framework
 | `tars-config` | typed configuration from environment variables, validated at startup with Zod |
 | `tars-di` | registration descriptors (token, factory, dependencies, lifetime); adapters for Awilix and NestJS. Without a container, call a family's factories directly |
 | `tars-caching` | a cache contract with memory and Redis providers, an atomic `setIfAbsent` and `increment`, and `redisCheck` for tars-health |
-| `tars-http` | errors as Problem Details (RFC 9457), validation with any Standard Schema library, the JSON conventions, pagination headers and the optional envelope; adapters for Express, Fastify, NestJS and Next.js |
+| `tars-http` | errors as Problem Details (RFC 9457), validation with any Standard Schema library, the JSON conventions, pagination headers, the optional envelope and the error responses in an OpenAPI document; adapters for Express, Fastify, NestJS and Next.js |
 | `tars-user-context` | the current user from a verified access token (RFC 9068, keys from OpenID Connect Discovery), on AsyncLocalStorage; adapters for Node HTTP (Express, NestJS), Fastify and Next.js |
 | `tars-messaging` | integration events (names, versions, routing keys from the spec), the Tars envelope and CloudEvents formats, retries and dead letters, and an in-process transport |
 | `tars-messaging-rabbitmq` | the RabbitMQ transport (rabbitmq-client), with the topology of the .NET packages, and `rabbitMqCheck` |
-| `tars-messaging-kafka` | the Kafka transport (Confluent's client, librdkafka), broadcast events only |
+| `tars-messaging-kafka` | the Kafka transport (Confluent's client, librdkafka), broadcast events only, and `kafkaCheck` |
 | `tars-data` | the unit of work on AsyncLocalStorage for any database or ORM, the transactional outbox and its relay, and the inbox, as ports |
 | `tars-data-sql` | the outbox and inbox in SQL tables shared with .NET; dialects for PostgreSQL, MySQL, SQL Server, SQLite and Oracle; connectors for pg, Postgres.js, mysql2, mssql, oracledb, node:sqlite, better-sqlite3, Prisma, Drizzle, Kysely, TypeORM, Knex (and Objection), MikroORM and Sequelize; `sqlCheck` |
 | `tars-data-mongodb` | the unit of work on MongoDB sessions and the outbox and inbox in collections; Mongoose models join it; `mongoCheck` |
@@ -29,6 +29,8 @@ written for one framework only: the core is plain TypeScript, and each framework
 | `tars-data-protection` | secrets encrypted at rest with AES-256-GCM, bound to a context, with versioned keys: the format of .NET (spec/protected-data.md) |
 | `tars-passkeys` | WebAuthn sign-in (spec/passkeys.md): single-use ceremonies, unique credentials, owner and counter checks, over a swappable engine |
 | `tars-passkeys-simplewebauthn` | the passkeys engine over SimpleWebAuthn |
+| `tars-totp` | authenticator-app second factor (spec/totp.md): enrollment, no replay, recovery codes, the secret as protected data, over a swappable engine |
+| `tars-totp-otpauth` | the TOTP engine over otpauth |
 | `tars-multitenancy` | the current tenant on AsyncLocalStorage, resolved from the token, `X-Tenant-Key`, the subdomain or your own source, refused when sources disagree (spec/headers.md); one instance per tenant and work per tenant; adapters for Express, Fastify, NestJS and Next.js |
 | `tars-health` | health checks: `/health/live` and `/health/ready` in health+json, checks in parallel with a timeout, a replaceable body; adapters for Express, Fastify, NestJS and Next.js |
 | `tars-rate-limit` | rate limits (IETF RateLimit fields): named policies per caller over tars-caching, `429` with `Retry-After`; adapters for Express, Fastify, NestJS and Next.js |
@@ -49,7 +51,7 @@ feature flags (done), communication (done), AI (done) ([roadmap](../ROADMAP.md))
 
 `tars-observability` starts the official OpenTelemetry SDK and ties it to `tars-context`: a request without
 `traceparent` takes its trace id from the trace started here, its correlation id goes on the HTTP server span as
-`CorrelationId` (the name the .NET packages use), and `correlationFields` adds it to every log line.
+`tars.correlation_id` (the name the .NET packages use), and `correlationFields` adds it to every log line.
 
 Configuration is the standard `OTEL_*` variables, which the .NET SDK reads too: `OTEL_SERVICE_NAME`,
 `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_PROTOCOL`, `OTEL_TRACES_EXPORTER` / `OTEL_METRICS_EXPORTER` /
@@ -101,6 +103,12 @@ reveals nothing; an error a library raises with a 4xx `status` (a malformed body
 - **Options**: `includeTraceId` puts the request's trace id in error bodies and envelopes (off by default, as in .NET);
   `details` replaces the default English `detail` per error type.
 - **Pagination**: `paginationHeaders({ page, pageSize, totalCount })` gives the four `X-Pagination-*` headers.
+- **OpenAPI** (`/openapi`): `withTarsErrors(document)` takes the document of any generator and adds the `HttpProblem`
+  schema and, on every operation, a `application/problem+json` response for 400, 401, 403, 404, 409, 422 and 500 (the
+  ones an operation declares are kept; `statuses` picks others). `DECIMAL_SCHEMA`, `INT64_SCHEMA` and
+  `envelopeSchema(data)` describe the JSON conventions and the envelope in your own schemas.
+  Fastify: `transformObject: (d) => withTarsErrors('openapiObject' in d ? d.openapiObject : d.swaggerObject)` in
+  `@fastify/swagger`; NestJS: `withTarsErrors(SwaggerModule.createDocument(app, config))`.
 - Next.js answers a route that doesn't exist with its own HTML page, not Problem Details.
 
 ## Idempotency
@@ -214,6 +222,10 @@ await bus.publish(Interaction, { text: 'done' }, { key: 'agenda.task_done' })
   Keyed events are refused at startup and at publish (spec/events.md). The client is native: pnpm needs
   `allowBuilds: '@confluentinc/kafka-javascript': true`.
 - `memoryTransport()` delivers inside the process: tests, and modules of one process.
+- **AsyncAPI**: `asyncApi({ info, publishes: [OrderPlaced], consumes: [Interaction] })` gives the AsyncAPI 3.0 document
+  of the service's events: a channel per event (`{suffix}` for keyed ones), the message as its format writes it, the
+  payload's JSON Schema when the schema library exposes one (Standard JSON Schema: Zod 4.2+, ArkType), and a `send`
+  or `receive` operation each.
 - The outbox and the inbox are in the data family (below). Not yet: the MassTransit envelope (only to talk to MassTransit services), and OpenTelemetry spans for the brokers (OpenTelemetry's own
   instrumentations cover amqplib and kafkajs, not these two clients; community ones exist for the Kafka client).
 
@@ -305,6 +317,12 @@ const passkeys = passkeyService({
 })
 const { ceremonyId, optionsJson } = await passkeys.beginSignIn()        // send optionsJson to the browser
 const { userHandle } = await passkeys.finishSignIn(ceremonyId, responseJson) // credential.toJSON() from the browser
+
+// TOTP (authenticator app)
+const totp = totpService({ engine: otpauthTotpEngine(), credentials: myTotpStore, protector, options: { issuer: 'Pandora' } })
+const { secret, uri } = await totp.beginEnrollment(userId, 'ana@example.com') // uri → QR code
+const recoveryCodes = await totp.confirmEnrollment(userId, codeFromTheApp)    // show once
+await totp.verify(userId, code) // after the password: { method: 'totp' | 'recovery-code' }, or Tars.Totp.InvalidCode
 ```
 
 - **Tokens**: `tokenIssuer` signs ES256 with one key and keeps older public keys in the JWKS while their tokens
@@ -328,6 +346,10 @@ const { userHandle } = await passkeys.finishSignIn(ceremonyId, responseJson) // 
   WebAuthn Level 3 JSON (`PublicKeyCredential.parse…OptionsFromJSON`, `credential.toJSON()`). The engine checks origin,
   RP ID, challenge and signature; the service checks the rest, so another library only writes the four engine methods.
   `finishSignIn` says who signed in; issuing tokens is yours. Failures are `Tars.Passkey.*` errors, the same as .NET.
+- **TOTP**: SHA-1, 6 digits, 30 s, one step of drift each way; a code whose step isn't after the last accepted one is
+  refused (no replay). The engine only computes codes; the service does the rest. Your store must make
+  `tryRecordStep` and `tryConsumeRecoveryCode` atomic (a conditional `UPDATE`). Recovery codes are `XXXXX-XXXXX`,
+  stored as SHA-256; the secret is protected data with the context `tars.totp.{userId}`, the same as .NET.
 - Not yet: signing in with Google or Microsoft (OAuth client) and Tars as an OAuth/OIDC provider ([roadmap](../ROADMAP.md)).
 
 ## Multitenancy

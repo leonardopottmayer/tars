@@ -4,8 +4,8 @@ import { getRPCMetadata } from '@opentelemetry/core'
 import { startNodeSdk, type StartSdkFromEnvOptions } from '@opentelemetry/sdk-node'
 import { currentContext, setContextHooks } from '@leonardopottmayer/tars-context'
 
-/** The span attribute and log field holding the correlation id; the same name as the .NET packages. */
-export const CORRELATION_ATTRIBUTE = 'CorrelationId'
+/** The span attribute and log field holding the correlation id (spec/headers.md); the same name as the .NET packages. */
+export const CORRELATION_ATTRIBUTE = 'tars.correlation_id'
 
 /**
  * Starts OpenTelemetry (traces, metrics and logs) and ties it to tars-context. Exporters, sampler and resource come
@@ -14,7 +14,7 @@ export const CORRELATION_ATTRIBUTE = 'CorrelationId'
  * instrument: from a file loaded with `node --import`, or from Next.js's `instrumentation.ts`.
  *
  * Every request context then takes the trace id of its request when it has no `traceparent`, and its correlation id
- * goes on the HTTP server span as `CorrelationId`.
+ * goes on the HTTP server span as `tars.correlation_id`.
  */
 /** What `startObservability` returns: `shutdown()` sends what is buffered; call it before the process exits. */
 export type ObservabilitySdk = { shutdown(): Promise<void> }

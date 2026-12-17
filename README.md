@@ -18,6 +18,21 @@ Each implementation is versioned and released on its own, with its own tags (`do
 
 What comes next, and which market standards Tars adopts, is in the [roadmap](ROADMAP.md).
 
+## Supply chain
+
+Every release ships a CycloneDX SBOM on its GitHub Release (`tars-dotnet-<version>.cdx.json`,
+`tars-node-<version>.cdx.json`), and every package carries two signed attestations: its build provenance (built by this
+repository's release workflow, from the tagged commit) and the SBOM. To check a package before trusting it:
+
+```sh
+npm pack @leonardopottmayer/tars-core@0.15.0                       # the published tarball
+gh attestation verify leonardopottmayer-tars-core-0.15.0.tgz --repo leonardopottmayer/tars
+gh attestation verify leonardopottmayer-tars-core-0.15.0.tgz --repo leonardopottmayer/tars --predicate-type https://cyclonedx.org/bom
+```
+
+A NuGet package is checked the same way, from the `.nupkg` in the global packages folder
+(`~/.nuget/packages/<id>/<version>/`). Releases before this were published without them.
+
 ## License
 
 Tars is **proprietary, not open source**. See [LICENSE](LICENSE).
