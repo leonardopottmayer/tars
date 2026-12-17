@@ -7,7 +7,7 @@ import { correlationFields } from '../src/index.js'
 
 it('adds the correlation id to log lines inside a request only', () => {
   expect(correlationFields()).toEqual({})
-  expect(runWithContext({ correlationId: 'req-1' }, correlationFields)).toEqual({ CorrelationId: 'req-1' })
+  expect(runWithContext({ correlationId: 'req-1' }, correlationFields)).toEqual({ 'tars.correlation_id': 'req-1' })
 })
 
 it('register: refuses an unknown instrumentation name, listing the known ones', () => {

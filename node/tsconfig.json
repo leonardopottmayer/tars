@@ -74,6 +74,12 @@
       "path": "packages/passkeys-simplewebauthn"
     },
     {
+      "path": "packages/totp"
+    },
+    {
+      "path": "packages/totp-otpauth"
+    },
+    {
       "path": "packages/ai"
     },
     {

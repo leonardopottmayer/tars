@@ -94,7 +94,8 @@ Register the authorization behavior **after** the exception-mapping behavior. Th
 itself with `TryAdd`, so it is skipped if any pipeline behavior was registered before it. Running it
 first also makes it outermost, so a store failure is mapped too.
 
-When a permission has a feature, `IFeatureFlags` must also be registered (see
+When a permission has a feature, the gate reads it through OpenFeature's `IFeatureClient`, so the flags and
+`AddOpenFeature(o => o.AddHostedFeatureLifecycle().AddTarsFeatureFlagProvider())` must also be registered (see
 [Feature Flags](../../feature-flags/overview.md)).
 
 ## Marking requests and controllers

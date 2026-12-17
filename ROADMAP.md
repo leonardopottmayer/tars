@@ -7,10 +7,10 @@ Where the Tars ecosystem is going, in order. The [spec](spec/README.md) fixes wh
 | # | Stage | Status |
 |---|---|---|
 | 1 | Repository reorganized: .NET in `dotnet/`, releases per language (`dotnet-v*`), breaking changes release a minor while in `0.x` | done |
-| 2 | Spec v1: JSON, HTTP responses, events, tokens, permissions, headers, with conformance vectors | written; each contract stays `draft` until .NET and Node both pass its conformance vectors; JSON and HTTP responses are final |
+| 2 | Spec v1: JSON, HTTP responses, events, tokens, permissions, headers, with conformance vectors | written; each contract stays `draft` until .NET and Node both pass its conformance vectors; final so far: JSON, HTTP responses, events, tokens, permissions, protected data, headers, passkeys and health checks (see [spec/README.md](spec/README.md)) |
 | 3 | .NET adopts the spec (see below) | done (`dotnet-v0.11.0`, adopted by pandora 1.17.0) |
-| 4 | Node phase 0: monorepo, core, context (AsyncLocalStorage), config, DI descriptors, and the first family (caching), each piece working in Express, Fastify, NestJS and Next.js, with and without a container (Awilix) | next |
-| 5 | Node families, in order: observability, HTTP, user context, messaging, data, security, multitenancy, feature flags, communication, AI | |
+| 4 | Node phase 0: monorepo, core, context (AsyncLocalStorage), config, DI descriptors, and the first family (caching), each piece working in Express, Fastify, NestJS and Next.js, with and without a container (Awilix) | done (`node-v0.1.0`) |
+| 5 | Node families, in order: observability, HTTP, user context, messaging, data, security, multitenancy, feature flags, communication, AI | done (`node-v0.11.0`) |
 
 ### Stage 3: .NET adopting the spec
 
@@ -42,15 +42,15 @@ Tars is an OAuth **client** today (sign-in with Google and Microsoft) and issues
 
 | Standard | What it gives | Status |
 |---|---|---|
-| JWT (RFC 7519), JWS, JWK/JWKS (RFC 7517) | tokens and published keys | in (.NET) |
-| JWT access token profile (RFC 9068) | interoperable access tokens | in (.NET) |
-| OpenID Connect Discovery | verifiers configured from the issuer URL | in (.NET) |
+| JWT (RFC 7519), JWS, JWK/JWKS (RFC 7517) | tokens and published keys | in |
+| JWT access token profile (RFC 9068) | interoperable access tokens | in |
+| OpenID Connect Discovery | verifiers configured from the issuer URL | in |
 | OAuth 2.1 (consolidates RFC 6749 with PKCE, RFC 7636) | authorization code flow for SPAs and mobile apps | planned |
 | OpenID Connect Core | ID tokens, userinfo: Tars as an identity provider | planned (adapters above) |
 | Client credentials | machine-to-machine tokens, beside API keys | planned |
 | Token introspection (RFC 7662) and revocation (RFC 7009) | checking and revoking tokens over HTTP | planned |
 | Passkeys (WebAuthn Level 3, FIDO2) | passwordless sign-in with device keys | in |
-| TOTP (RFC 6238) | authenticator-app second factor | planned |
+| TOTP (RFC 6238) | authenticator-app second factor | in |
 | Device authorization (RFC 8628) | sign-in on TVs, CLIs and devices without a browser | planned |
 | Token exchange (RFC 8693) | a service calling another on behalf of the user | planned |
 | DPoP (RFC 9449) | tokens bound to the client's key, useless if stolen | planned |
@@ -63,21 +63,21 @@ Tars is an OAuth **client** today (sign-in with Google and Microsoft) and issues
 
 | Standard | What it gives | Status |
 |---|---|---|
-| OpenAPI 3.1 | HTTP contract, generated clients | in (.NET) |
-| Problem Details (RFC 9457) | one error format | in (.NET) |
-| CloudEvents 1.0 | one event format across languages and tools | in (.NET) |
-| AsyncAPI 3.0 | the event contract, documented and generated like OpenAPI | planned |
+| OpenAPI 3.1 | HTTP contract, generated clients | in |
+| Problem Details (RFC 9457) | one error format | in |
+| CloudEvents 1.0 | one event format across languages and tools | in |
+| AsyncAPI 3.0 | the event contract, documented and generated like OpenAPI | in |
 | Standard Webhooks, HTTP Message Signatures (RFC 9421) | signed, verifiable webhooks in and out | planned |
 | Server-Sent Events, WebSocket | server push to browsers | planned |
 | gRPC | typed service-to-service calls | planned |
-| MCP | tools for AI agents | in (.NET) |
+| MCP | tools for AI agents | in |
 
 ### Reliability
 
 | Standard | What it gives | Status |
 |---|---|---|
 | Transactional outbox | no lost events | in |
-| Inbox | no duplicate processing | in (.NET) |
+| Inbox | no duplicate processing | in |
 | Idempotency-Key (IETF draft) | safe retries of POST/PATCH | in |
 | RateLimit fields (IETF draft) + `429`/`Retry-After` | clients slow down before being refused | in |
 | Health checks (`/health/live`, `/health/ready`) | orchestrators and Docker know when to restart or route | in |
@@ -87,8 +87,8 @@ Tars is an OAuth **client** today (sign-in with Google and Microsoft) and issues
 | Standard | What it gives | Status |
 |---|---|---|
 | W3C Trace Context, OpenTelemetry | traces, metrics and logs across services | in |
-| OpenTelemetry semantic conventions | standard attribute names, so dashboards work unchanged | planned (audit what Tars emits) |
-| OpenFeature | a standard flag API with SDKs per language; Tars flags become a provider | planned |
+| OpenTelemetry semantic conventions | standard attribute names, so dashboards work unchanged | in: HTTP, client and runtime telemetry come from the official instrumentations; Tars adds only `url.full` (masked) and `tars.correlation_id` |
+| OpenFeature | a standard flag API with SDKs per language; Tars flags become a provider | in |
 
 ### Cryptography
 
@@ -104,5 +104,5 @@ Tars is an OAuth **client** today (sign-in with Google and Microsoft) and issues
 | Standard | What it gives | Status |
 |---|---|---|
 | Dependabot, pinned actions | known-vulnerable and moving dependencies caught | in |
-| Build provenance (SLSA, GitHub artifact attestations) | proof that a package was built by this repository's CI from a given commit | planned |
-| SBOM (CycloneDX) | the list of everything inside each release, for vulnerability scanning | planned |
+| Build provenance (SLSA, GitHub artifact attestations) | proof that a package was built by this repository's CI from a given commit | in |
+| SBOM (CycloneDX) | the list of everything inside each release, for vulnerability scanning | in |

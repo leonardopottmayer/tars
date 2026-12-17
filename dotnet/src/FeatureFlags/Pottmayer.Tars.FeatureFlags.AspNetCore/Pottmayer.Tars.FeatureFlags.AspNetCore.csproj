@@ -5,6 +5,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="OpenFeature" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 

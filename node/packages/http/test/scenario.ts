@@ -1,4 +1,4 @@
-import { type ErrorType, isErrorCode, TarsError, conflict } from '@leonardopottmayer/tars-core'
+import { type ErrorType, type HttpProblem, isErrorCode, TarsError, conflict } from '@leonardopottmayer/tars-core'
 import { expect } from 'vitest'
 import { z } from 'zod'
 import { vectors } from '../../../test-support/conformance.js'
@@ -36,7 +36,7 @@ export async function checkAdapter(base: string) {
   const get = (path: string) => fetch(base + path)
   const problemOf = async (res: Response) => {
     expect(res.headers.get('content-type')).toMatch(/^application\/problem\+json/)
-    return res.json()
+    return (await res.json()) as HttpProblem
   }
 
   // The spec's vectors: every error type answers its status, with a valid code.
@@ -66,7 +66,7 @@ export async function checkAdapter(base: string) {
   expect(invalid.status).toBe(400)
   const invalidBody = await problemOf(invalid)
   expect(invalidBody.code).toBe('Tars.Validation')
-  expect(invalidBody.errors.map((e: { pointer: string }) => e.pointer)).toEqual(['#/quantity', '#/items/0/sku'])
+  expect(invalidBody.errors?.map((e) => e.pointer)).toEqual(['#/quantity', '#/items/0/sku'])
 
   const created = await fetch(base + '/orders', {
     method: 'POST',

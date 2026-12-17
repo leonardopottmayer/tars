@@ -85,6 +85,9 @@
     <Project Path="src/Security/Pottmayer.Tars.Security.Passkeys.Abstractions/Pottmayer.Tars.Security.Passkeys.Abstractions.csproj" />
     <Project Path="src/Security/Pottmayer.Tars.Security.Passkeys/Pottmayer.Tars.Security.Passkeys.csproj" />
     <Project Path="src/Security/Pottmayer.Tars.Security.Passkeys.Fido2/Pottmayer.Tars.Security.Passkeys.Fido2.csproj" />
+    <Project Path="src/Security/Pottmayer.Tars.Security.Totp.Abstractions/Pottmayer.Tars.Security.Totp.Abstractions.csproj" />
+    <Project Path="src/Security/Pottmayer.Tars.Security.Totp/Pottmayer.Tars.Security.Totp.csproj" />
+    <Project Path="src/Security/Pottmayer.Tars.Security.Totp.OtpNet/Pottmayer.Tars.Security.Totp.OtpNet.csproj" />
     <Project Path="src/Security/Pottmayer.Tars.Security.Authorization.Abstractions/Pottmayer.Tars.Security.Authorization.Abstractions.csproj" />
     <Project Path="src/Security/Pottmayer.Tars.Security.Authorization/Pottmayer.Tars.Security.Authorization.csproj" />
     <Project Path="src/Security/Pottmayer.Tars.Security.Authorization.AspNetCore/Pottmayer.Tars.Security.Authorization.AspNetCore.csproj" />

@@ -1,0 +1,145 @@
+{
+  "description": "TOTP as spec/totp.md says. 'secret' is RFC 6238's SHA-1 key in Base32. 'codes': the code of the step of each unix time. 'uris': the enrollment URI for an issuer and account. 'verify': at unix time 'now', with 'lastUsedStep' already recorded (null: none), 'code' gives the matched 'step', or fails when 'fails' is true. 'recoveryCodes': each input normalizes to 'normalized' and is stored as 'hash'.",
+  "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+  "codes": [
+    {
+      "unix": 59,
+      "step": 1,
+      "code": "287082"
+    },
+    {
+      "unix": 1111111109,
+      "step": 37037036,
+      "code": "081804"
+    },
+    {
+      "unix": 1111111111,
+      "step": 37037037,
+      "code": "050471"
+    },
+    {
+      "unix": 1234567890,
+      "step": 41152263,
+      "code": "005924"
+    },
+    {
+      "unix": 2000000000,
+      "step": 66666666,
+      "code": "279037"
+    },
+    {
+      "unix": 20000000000,
+      "step": 666666666,
+      "code": "353130"
+    }
+  ],
+  "uris": [
+    {
+      "issuer": "Tars",
+      "account": "ana@example.com",
+      "uri": "otpauth://totp/Tars:ana%40example.com?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&issuer=Tars&algorithm=SHA1&digits=6&period=30"
+    },
+    {
+      "issuer": "Tars Example",
+      "account": "O'Brien (ops)",
+      "uri": "otpauth://totp/Tars%20Example:O%27Brien%20%28ops%29?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&issuer=Tars%20Example&algorithm=SHA1&digits=6&period=30"
+    }
+  ],
+  "now": 1111111111,
+  "verify": [
+    {
+      "reason": "the current step",
+      "code": "050471",
+      "lastUsedStep": null,
+      "step": 37037037
+    },
+    {
+      "reason": "one step behind (drift)",
+      "code": "081804",
+      "lastUsedStep": null,
+      "step": 37037036
+    },
+    {
+      "reason": "one step ahead (drift)",
+      "code": "266759",
+      "lastUsedStep": null,
+      "step": 37037038
+    },
+    {
+      "reason": "spaces are ignored",
+      "code": "050 471",
+      "lastUsedStep": null,
+      "step": 37037037
+    },
+    {
+      "reason": "a step after the last used one",
+      "code": "050471",
+      "lastUsedStep": 37037036,
+      "step": 37037037
+    },
+    {
+      "reason": "two steps behind",
+      "code": "731029",
+      "lastUsedStep": null,
+      "fails": true
+    },
+    {
+      "reason": "two steps ahead",
+      "code": "306183",
+      "lastUsedStep": null,
+      "fails": true
+    },
+    {
+      "reason": "replayed: the step was already used",
+      "code": "050471",
+      "lastUsedStep": 37037037,
+      "fails": true
+    },
+    {
+      "reason": "an older step than the last used one",
+      "code": "081804",
+      "lastUsedStep": 37037037,
+      "fails": true
+    },
+    {
+      "reason": "wrong code",
+      "code": "000000",
+      "lastUsedStep": null,
+      "fails": true
+    },
+    {
+      "reason": "five digits",
+      "code": "50471",
+      "lastUsedStep": null,
+      "fails": true
+    },
+    {
+      "reason": "not digits",
+      "code": "abcdef",
+      "lastUsedStep": null,
+      "fails": true
+    }
+  ],
+  "recoveryCodes": [
+    {
+      "input": "ABCDE-FGHIJ",
+      "normalized": "ABCDEFGHIJ",
+      "hash": "261305762671a58cae5b74990bcfc236c2336fb04a0fbac626166d9491d2884c"
+    },
+    {
+      "input": "abcde-fghij",
+      "normalized": "ABCDEFGHIJ",
+      "hash": "261305762671a58cae5b74990bcfc236c2336fb04a0fbac626166d9491d2884c"
+    },
+    {
+      "input": " ABCDE FGHIJ ",
+      "normalized": "ABCDEFGHIJ",
+      "hash": "261305762671a58cae5b74990bcfc236c2336fb04a0fbac626166d9491d2884c"
+    },
+    {
+      "input": "KLMNO-PQ234",
+      "normalized": "KLMNOPQ234",
+      "hash": "f41f57d2dc724a3afc30b76b3b74aaa642c53fe455830ff86383e161bf805ac8"
+    }
+  ]
+}

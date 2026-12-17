@@ -78,11 +78,11 @@ export async function observe(cwd: string, instrumentations: string, script: str
 export function expectCorrelated({ spans, logs }: { spans: ExportedSpan[]; logs: ExportedLog[] }, correlationId: string) {
   const server = spans.find((s) => s.kind === 2) // SPAN_KIND_SERVER
   expect(server, `no server span in ${JSON.stringify(spans.map((s) => s.name))}`).toBeDefined()
-  expect(attribute(server!.attributes, 'CorrelationId')).toBe(correlationId)
+  expect(attribute(server!.attributes, 'tars.correlation_id')).toBe(correlationId)
 
   const log = logs.find((l) => l.body?.stringValue === 'said hello')
   expect(log, `no "said hello" log in ${JSON.stringify(logs)}`).toBeDefined()
-  expect(attribute(log!.attributes, 'CorrelationId')).toBe(correlationId)
+  expect(attribute(log!.attributes, 'tars.correlation_id')).toBe(correlationId)
   expect(log!.traceId).toBe(server!.traceId)
 }
 
