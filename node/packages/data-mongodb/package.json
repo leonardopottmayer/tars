@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-data-mongodb",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "description": "Tars data for MongoDB: the unit of work on driver sessions and transactions, and the outbox and inbox in collections. Works under Mongoose too.",
   "type": "module",
   "exports": {

@@ -1,3 +1,39 @@
+## [0.16.0](https://github.com/leonardopottmayer/tars/compare/node-v0.15.0...node-v0.16.0) (2026-12-17)
+
+### ⚠ BREAKING CHANGES
+
+* **spec:** spans and logs carry the correlation id as tars.correlation_id instead of
+CorrelationId; dashboards, alerts and log searches that filter by CorrelationId must use the new name.
+* **node/feature-flags:** featureFlags() no longer has isEnabled and require; set flags.provider on
+OpenFeature and read with client.getBooleanValue. The guards take the client instead of the flags,
+tars-authorization's features becomes (key) => client.getBooleanValue(key, false), and an
+undeclared key now reads as off instead of throwing.
+* **dotnet/feature-flags:** IFeatureFlags.IsEnabledAsync is gone; read a flag with OpenFeature's
+IFeatureClient.GetBooleanValueAsync. [RequiresFeature] and feature-gated permissions need
+AddOpenFeature(o => o.AddHostedFeatureLifecycle().AddTarsFeatureFlagProvider()), and an undeclared
+key now reads as off instead of throwing.
+
+### Features
+
+* **dotnet/feature-flags:** read flags through OpenFeature, with a Tars provider ([deab01b](https://github.com/leonardopottmayer/tars/commit/deab01ba350a1cc52fe709ea9fadbf9b8cfe2ccc))
+* **dotnet/messaging:** describe a service's events as an AsyncAPI 3.0 document ([d6f4d7b](https://github.com/leonardopottmayer/tars/commit/d6f4d7bc97ab3431f0cfeddb149b67599084f875))
+* **dotnet/security:** TOTP second factor with an Otp.NET engine ([2e96193](https://github.com/leonardopottmayer/tars/commit/2e961938c16a8ab848d59cf01509c8d5245720d0))
+* **node/feature-flags:** read flags through OpenFeature, with a Tars provider ([f28a9cd](https://github.com/leonardopottmayer/tars/commit/f28a9cd4d15f14f3830375cefaf54872acd5e61a))
+* **node/http:** describe the Tars errors in an OpenAPI document ([0f20b6c](https://github.com/leonardopottmayer/tars/commit/0f20b6ca18cd7dcbcc5f04c92f38bd8ef5b71064))
+* **node/messaging-kafka:** a readiness check for tars-health ([0edb86c](https://github.com/leonardopottmayer/tars/commit/0edb86c9f415caa76872e2de106f5138ddfda590))
+* **node/messaging:** describe a service's events as an AsyncAPI 3.0 document ([612e0fa](https://github.com/leonardopottmayer/tars/commit/612e0fae20e0003a902942f0c4104eede00174c9))
+* **node/totp:** TOTP second factor with an otpauth engine ([36d021f](https://github.com/leonardopottmayer/tars/commit/36d021f1132241cd10088caa1d13efa5e9e066dc))
+* **spec:** the correlation id is the attribute tars.correlation_id ([b47a2f9](https://github.com/leonardopottmayer/tars/commit/b47a2f9b8528e5e04b5931420a283d1cd403e5a2))
+* **spec:** the TOTP contract and its conformance vectors ([1029cd9](https://github.com/leonardopottmayer/tars/commit/1029cd98597a7a3356a1a3c89693f36e5bc037fa))
+
+### Bug Fixes
+
+* **node/messaging-kafka:** accept a client config without brokers ([7be7e52](https://github.com/leonardopottmayer/tars/commit/7be7e520a1abb4a74180aa14861dee2d54dbcad9))
+* **node/messaging-kafka:** close() no longer hangs when Kafka was never reached ([b03ac6f](https://github.com/leonardopottmayer/tars/commit/b03ac6facfec0dba2b472d7d222130b036509bd3))
+* **node:** keep node-pre-gyp on tar 7 ([53b2884](https://github.com/leonardopottmayer/tars/commit/53b2884ebd5d5a81bf142ce2dff92769664a9cab))
+* **node:** move off the versions the Dependabot alerts name ([58c4afa](https://github.com/leonardopottmayer/tars/commit/58c4afa2737be3f47286632391742010c94359ca))
+* **node:** skip scarf's install telemetry from swagger-ui-dist ([b55a0d2](https://github.com/leonardopottmayer/tars/commit/b55a0d27627835c04c788529293f59aefbb587d8))
+
 ## [0.15.0](https://github.com/leonardopottmayer/tars/compare/node-v0.14.0...node-v0.15.0) (2026-12-16)
 
 ### ⚠ BREAKING CHANGES

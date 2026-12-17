@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-identity",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "description": "Tars identity: access tokens issued as spec/tokens.md says (ES256, JWKS, OpenID Connect Discovery), refresh tokens with rotation and reuse detection, revocation, magic links, and sign-in endpoints with header, cookie or body delivery for Express, Fastify, NestJS and Next.js.",
   "type": "module",
   "exports": {

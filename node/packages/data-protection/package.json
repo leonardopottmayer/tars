@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-data-protection",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "description": "Tars data protection: secrets encrypted at rest with AES-256-GCM, bound to a context, with versioned keys; the same format as the .NET packages (spec/protected-data.md).",
   "type": "module",
   "exports": {

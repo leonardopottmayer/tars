@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-health",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "description": "Tars health checks (spec/health.md): /health/live and /health/ready in application/health+json, checks run in parallel with a timeout, a replaceable body, with adapters for Express, Fastify, NestJS and the Fetch API (Next.js).",
   "type": "module",
   "exports": {
