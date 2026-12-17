@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using Pottmayer.Tars.Core.Primitives.Outcomes;
 using Pottmayer.Tars.Security.DataProtection.Abstractions;
 using Pottmayer.Tars.Security.Totp.Abstractions;
+using Pottmayer.Tars.Security.Totp.Options;
 
 namespace Pottmayer.Tars.Security.Totp;
 

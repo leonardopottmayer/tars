@@ -1,5 +1,3 @@
-using Pottmayer.Tars.Security.Totp.Abstractions;
-
 namespace Pottmayer.Tars.Security.Totp.Options;
 
 /// <summary>Validates <see cref="TotpOptions"/>.</summary>

@@ -3,6 +3,7 @@ using Moq;
 using Pottmayer.Tars.Security.DataProtection.Abstractions;
 using Pottmayer.Tars.Security.Totp;
 using Pottmayer.Tars.Security.Totp.Abstractions;
+using Pottmayer.Tars.Security.Totp.Options;
 using Pottmayer.Tars.Security.Totp.OtpNet;
 
 namespace Pottmayer.Tars.Security.Tests.Unit.Totp;
