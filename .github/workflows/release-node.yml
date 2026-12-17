@@ -165,5 +165,6 @@ jobs:
           for tarball in tarballs/*.tgz; do
             id=$(tar -xOzf "$tarball" package/package.json | node -p 'const p = JSON.parse(require("fs").readFileSync(0)); p.name + "@" + p.version')
             if npm view "$id" version >/dev/null 2>&1; then echo "$id is already published"; continue; fi
-            npm publish "$tarball" --access restricted
+            # A leading ./ keeps npm from reading "tarballs/x.tgz" as a GitHub owner/repo shorthand.
+            npm publish "./$tarball" --access restricted
           done
