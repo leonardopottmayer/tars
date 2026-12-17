@@ -34,6 +34,7 @@
     <ProjectReference Include="..\..\src\Web\Pottmayer.Tars.Web.Http.Webhooks.Abstractions\Pottmayer.Tars.Web.Http.Webhooks.Abstractions.csproj" />
     <ProjectReference Include="..\..\src\Web\Pottmayer.Tars.Web.Http.Webhooks\Pottmayer.Tars.Web.Http.Webhooks.csproj" />
     <ProjectReference Include="..\..\src\Web\Pottmayer.Tars.Web.Http.Webhooks.EntityFrameworkCore\Pottmayer.Tars.Web.Http.Webhooks.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="..\..\src\Web\Pottmayer.Tars.Web.Http.Webhooks.AspNetCore\Pottmayer.Tars.Web.Http.Webhooks.AspNetCore.csproj" />
     <ProjectReference Include="..\..\src\Caching\Pottmayer.Tars.Caching.Memory\Pottmayer.Tars.Caching.Memory.csproj" />
     <ProjectReference Include="..\..\src\Caching\Pottmayer.Tars.Caching\Pottmayer.Tars.Caching.csproj" />
   </ItemGroup>

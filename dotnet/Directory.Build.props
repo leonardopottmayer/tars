@@ -100,7 +100,12 @@
     </When>
     <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Web.Http.Webhooks'">
       <PropertyGroup>
-        <Description>Webhooks for the Pottmayer.Tars framework: Standard Webhooks v1 (HMAC) and v2a (Ed25519) signatures, the RFC 9421 webhook profile, verification with a timestamp tolerance, and delivery with the Standard Webhooks retry schedule.</Description>
+        <Description>Webhooks for the Pottmayer.Tars framework: Standard Webhooks v1 (HMAC) and v2a (Ed25519) signatures, the RFC 9421 webhook profile, verification with a timestamp tolerance, delivery with the Standard Webhooks retry schedule, and a duplicate store over the Tars cache.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Web.Http.Webhooks.AspNetCore'">
+      <PropertyGroup>
+        <Description>Receiving webhooks in ASP.NET Core for the Pottmayer.Tars framework: a middleware that verifies the signature of the endpoints marked as webhooks, answers 401 with Problem Details, and skips duplicates.</Description>
       </PropertyGroup>
     </When>
     <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Web.Http.Webhooks.EntityFrameworkCore'">

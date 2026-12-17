@@ -9,8 +9,14 @@ public sealed class WebhooksOptions
     /// <summary>Message reported when validation fails at startup.</summary>
     public const string ValidationErrorMessage =
         "Invalid WebhooksOptions: Tolerance, Timeout, PollingInterval, LeaseDuration and DisableEndpointAfter must be " +
-        "positive, LeaseDuration longer than Timeout, BatchSize at least 1, MaxJitter between 0 and 1, and Schedule " +
-        "(when set) must start at zero and hold no negative delay.";
+        "positive, DuplicateRetention at least Tolerance, LeaseDuration longer than Timeout, BatchSize at least 1, " +
+        "MaxJitter between 0 and 1, and Schedule (when set) must start at zero and hold no negative delay.";
+
+    /// <summary>
+    /// How long a processed <c>webhook-id</c> is remembered. A sender signs each retry anew, so this covers its whole
+    /// retry window, not only the tolerance. Default 4 days (Standard Webhooks retries for about 3).
+    /// </summary>
+    public TimeSpan DuplicateRetention { get; set; } = TimeSpan.FromDays(4);
 
     /// <summary>The delays of spec/webhooks.md: before attempt 1, 2, ... 10.</summary>
     public static IReadOnlyList<TimeSpan> DefaultSchedule { get; } =
@@ -49,6 +55,7 @@ public sealed class WebhooksOptions
     /// <summary>Whether the settings are usable.</summary>
     public bool IsValid() =>
         Tolerance > TimeSpan.Zero
+        && DuplicateRetention >= Tolerance
         && Timeout > TimeSpan.Zero
         && PollingInterval > TimeSpan.Zero
         && LeaseDuration > Timeout
