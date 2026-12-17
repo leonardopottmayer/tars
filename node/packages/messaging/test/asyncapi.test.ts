@@ -10,7 +10,7 @@ const doc = asyncApi({ info: { title: 'Orders', version: '1.0.0' }, publishes: [
 
 describe('asyncApi', () => {
   it('is a valid AsyncAPI 3.0 document', async () => {
-    const { diagnostics } = await new Parser().parse(doc)
+    const { diagnostics } = await new Parser().parse(JSON.stringify(doc))
     expect(diagnostics.filter((d) => d.severity === 0)).toEqual([])
   })
 
