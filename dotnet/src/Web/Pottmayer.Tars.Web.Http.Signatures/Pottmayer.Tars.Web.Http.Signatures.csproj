@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Pottmayer.Tars.Web.Http.Signatures.Abstractions\Pottmayer.Tars.Web.Http.Signatures.Abstractions.csproj" />
+    <ProjectReference Include="..\..\Security\Pottmayer.Tars.Security.Signatures\Pottmayer.Tars.Security.Signatures.csproj" />
+  </ItemGroup>
+
+</Project>

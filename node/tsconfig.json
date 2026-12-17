@@ -96,6 +96,18 @@
     },
     {
       "path": "packages/health"
+    },
+    {
+      "path": "packages/signatures"
+    },
+    {
+      "path": "packages/http-signatures"
+    },
+    {
+      "path": "packages/webhooks"
+    },
+    {
+      "path": "packages/webhooks-sql"
     }
   ]
 }

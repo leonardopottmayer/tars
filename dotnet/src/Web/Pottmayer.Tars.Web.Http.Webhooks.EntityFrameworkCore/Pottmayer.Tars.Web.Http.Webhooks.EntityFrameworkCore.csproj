@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Data\Pottmayer.Tars.Data.Abstractions\Pottmayer.Tars.Data.Abstractions.csproj" />
+    <ProjectReference Include="..\..\Data\Pottmayer.Tars.Data.Relational\Pottmayer.Tars.Data.Relational.csproj" />
+    <ProjectReference Include="..\..\Messaging\Pottmayer.Tars.Messaging.EntityFrameworkCore\Pottmayer.Tars.Messaging.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="..\..\Security\Pottmayer.Tars.Security.DataProtection.Abstractions\Pottmayer.Tars.Security.DataProtection.Abstractions.csproj" />
+    <ProjectReference Include="..\Pottmayer.Tars.Web.Http.Webhooks.Abstractions\Pottmayer.Tars.Web.Http.Webhooks.Abstractions.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Pottmayer.Tars.Web.Tests.Unit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Ship the DDL inside the package so it can be fed to migris. -->
+    <None Include="Sql\**\*.sql" Pack="true" PackagePath="sql\" />
+  </ItemGroup>
+
+</Project>

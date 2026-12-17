@@ -700,6 +700,12 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
 
+  packages/http-signatures:
+    dependencies:
+      '@leonardopottmayer/tars-signatures':
+        specifier: workspace:*
+        version: link:../signatures
+
   packages/idempotency:
     dependencies:
       '@leonardopottmayer/tars-caching':
@@ -932,6 +938,8 @@ importers:
         specifier: ^7.8.2
         version: 7.8.2
 
+  packages/signatures: {}
+
   packages/telegram: {}
 
   packages/totp:
@@ -970,6 +978,49 @@ importers:
       fastify:
         specifier: ^5.12.9
         version: 5.12.9
+
+  packages/webhooks:
+    dependencies:
+      '@leonardopottmayer/tars-caching':
+        specifier: workspace:*
+        version: link:../caching
+      '@leonardopottmayer/tars-core':
+        specifier: workspace:*
+        version: link:../core
+      '@leonardopottmayer/tars-data-protection':
+        specifier: workspace:*
+        version: link:../data-protection
+      '@leonardopottmayer/tars-http-signatures':
+        specifier: workspace:*
+        version: link:../http-signatures
+      '@leonardopottmayer/tars-signatures':
+        specifier: workspace:*
+        version: link:../signatures
+    devDependencies:
+      '@leonardopottmayer/tars-http':
+        specifier: workspace:*
+        version: link:../http
+      '@types/express':
+        specifier: ^5.0.6
+        version: 5.0.6
+      express:
+        specifier: ^5.3.0
+        version: 5.3.0
+      fastify:
+        specifier: ^5.12.9
+        version: 5.12.9
+
+  packages/webhooks-sql:
+    dependencies:
+      '@leonardopottmayer/tars-data':
+        specifier: workspace:*
+        version: link:../data
+      '@leonardopottmayer/tars-data-sql':
+        specifier: workspace:*
+        version: link:../data-sql
+      '@leonardopottmayer/tars-webhooks':
+        specifier: workspace:*
+        version: link:../webhooks
 
 packages:
 

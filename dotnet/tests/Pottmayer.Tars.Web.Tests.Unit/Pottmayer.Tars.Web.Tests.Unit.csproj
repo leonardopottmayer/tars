@@ -13,6 +13,7 @@
   <ItemGroup>
     <PackageReference Include="AwesomeAssertions" />
     <PackageReference Include="Microsoft.AspNetCore.TestHost" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
     <PackageReference Include="Moq" />
     <PackageReference Include="xunit.v3" />
   </ItemGroup>
@@ -25,6 +26,15 @@
     <ProjectReference Include="..\..\src\Web\Pottmayer.Tars.Web.Http.Idempotency.AspNetCore\Pottmayer.Tars.Web.Http.Idempotency.AspNetCore.csproj" />
     <ProjectReference Include="..\..\src\Web\Pottmayer.Tars.Web.Http.RateLimiting.AspNetCore\Pottmayer.Tars.Web.Http.RateLimiting.AspNetCore.csproj" />
     <ProjectReference Include="..\..\src\Web\Pottmayer.Tars.Web.Http.Health.AspNetCore\Pottmayer.Tars.Web.Http.Health.AspNetCore.csproj" />
+    <ProjectReference Include="..\..\src\Web\Pottmayer.Tars.Web.Http.Signatures.Abstractions\Pottmayer.Tars.Web.Http.Signatures.Abstractions.csproj" />
+    <ProjectReference Include="..\..\src\Web\Pottmayer.Tars.Web.Http.Signatures\Pottmayer.Tars.Web.Http.Signatures.csproj" />
+    <ProjectReference Include="..\..\src\Security\Pottmayer.Tars.Security.Signatures.Abstractions\Pottmayer.Tars.Security.Signatures.Abstractions.csproj" />
+    <ProjectReference Include="..\..\src\Security\Pottmayer.Tars.Security.Signatures\Pottmayer.Tars.Security.Signatures.csproj" />
+    <ProjectReference Include="..\..\src\Security\Pottmayer.Tars.Security.Signatures.BouncyCastle\Pottmayer.Tars.Security.Signatures.BouncyCastle.csproj" />
+    <ProjectReference Include="..\..\src\Web\Pottmayer.Tars.Web.Http.Webhooks.Abstractions\Pottmayer.Tars.Web.Http.Webhooks.Abstractions.csproj" />
+    <ProjectReference Include="..\..\src\Web\Pottmayer.Tars.Web.Http.Webhooks\Pottmayer.Tars.Web.Http.Webhooks.csproj" />
+    <ProjectReference Include="..\..\src\Web\Pottmayer.Tars.Web.Http.Webhooks.EntityFrameworkCore\Pottmayer.Tars.Web.Http.Webhooks.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="..\..\src\Web\Pottmayer.Tars.Web.Http.Webhooks.AspNetCore\Pottmayer.Tars.Web.Http.Webhooks.AspNetCore.csproj" />
     <ProjectReference Include="..\..\src\Caching\Pottmayer.Tars.Caching.Memory\Pottmayer.Tars.Caching.Memory.csproj" />
     <ProjectReference Include="..\..\src\Caching\Pottmayer.Tars.Caching\Pottmayer.Tars.Caching.csproj" />
   </ItemGroup>
