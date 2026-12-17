@@ -1,0 +1,28 @@
+{
+  "name": "@leonardopottmayer/tars-signatures",
+  "version": "0.16.0",
+  "description": "Tars signature algorithms over node:crypto: hmac-sha256, ecdsa-p256-sha256, rsa-pss-sha512 and ed25519, a catalog an application adds its own to, and the trusted keys by id (spec/webhooks.md).",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Leonardo Gian Pottmayer",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/leonardopottmayer/tars",
+    "directory": "node/packages/signatures"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  }
+}

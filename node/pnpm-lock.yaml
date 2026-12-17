@@ -700,6 +700,12 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
 
+  packages/http-signatures:
+    dependencies:
+      '@leonardopottmayer/tars-signatures':
+        specifier: workspace:*
+        version: link:../signatures
+
   packages/idempotency:
     dependencies:
       '@leonardopottmayer/tars-caching':
@@ -932,6 +938,8 @@ importers:
         specifier: ^7.8.2
         version: 7.8.2
 
+  packages/signatures: {}
+
   packages/telegram: {}
 
   packages/totp:
@@ -970,6 +978,18 @@ importers:
       fastify:
         specifier: ^5.12.9
         version: 5.12.9
+
+  packages/webhooks:
+    dependencies:
+      '@leonardopottmayer/tars-core':
+        specifier: workspace:*
+        version: link:../core
+      '@leonardopottmayer/tars-http-signatures':
+        specifier: workspace:*
+        version: link:../http-signatures
+      '@leonardopottmayer/tars-signatures':
+        specifier: workspace:*
+        version: link:../signatures
 
 packages:
 

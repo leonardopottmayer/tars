@@ -1,0 +1,33 @@
+{
+  "name": "@leonardopottmayer/tars-webhooks",
+  "version": "0.16.0",
+  "description": "Tars webhooks: Standard Webhooks v1 and v2a signatures and the RFC 9421 webhook profile, signed and verified with a timestamp tolerance (spec/webhooks.md).",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Leonardo Gian Pottmayer",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/leonardopottmayer/tars",
+    "directory": "node/packages/webhooks"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "dependencies": {
+    "@leonardopottmayer/tars-core": "workspace:*",
+    "@leonardopottmayer/tars-http-signatures": "workspace:*",
+    "@leonardopottmayer/tars-signatures": "workspace:*"
+  }
+}
