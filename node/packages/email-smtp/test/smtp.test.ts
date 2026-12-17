@@ -28,14 +28,15 @@ describe.skipIf(!api)('smtp', () => {
     expect(result.provider).toBe('smtp')
     expect(result.providerMessageId).toMatch(/^250/)
 
-    const found = await (await fetch(`${api}/api/v1/search?query=${encodeURIComponent(`subject:"${subject}"`)}`)).json()
-    const bySubject = Object.fromEntries(found.messages.map((m: { Subject: string }) => [m.Subject, m]))
+    type Message = { ID: string; Subject: string; HTML: string; Text: string }
+    const found = (await (await fetch(`${api}/api/v1/search?query=${encodeURIComponent(`subject:"${subject}"`)}`)).json()) as { messages: Message[] }
+    const bySubject = Object.fromEntries(found.messages.map((m) => [m.Subject, m]))
     expect(bySubject[subject]).toMatchObject({ From: { Name: 'Tars', Address: 'noreply@tars.test' }, To: [{ Address: 'ana@tars.test' }], Cc: [{ Address: 'bia@tars.test' }] })
     expect(bySubject[`${subject} plain`]).toMatchObject({ From: { Name: 'Ops', Address: 'ops@tars.test' } })
 
-    const html = await (await fetch(`${api}/api/v1/message/${bySubject[subject].ID}`)).json()
+    const html = (await (await fetch(`${api}/api/v1/message/${bySubject[subject]!.ID}`)).json()) as Message
     expect(html.HTML).toContain('<h1>Hi</h1>')
-    const plain = await (await fetch(`${api}/api/v1/message/${bySubject[`${subject} plain`].ID}`)).json()
+    const plain = (await (await fetch(`${api}/api/v1/message/${bySubject[`${subject} plain`]!.ID}`)).json()) as Message
     expect(plain.Text.trim()).toBe('Hi')
     expect(plain.HTML).toBe('')
   })

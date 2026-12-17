@@ -1,6 +1,6 @@
-# Health checks
+# Health checks (v1)
 
-`v1, draft`. How a Tars service tells an orchestrator (Docker, Kubernetes, a load balancer) whether to restart it or
+How a Tars service tells an orchestrator (Docker, Kubernetes, a load balancer) whether to restart it or
 send it traffic. The body follows the IETF draft `draft-inadarei-api-health-check` (revision -06), the format monitoring
 tools read; the draft expired without becoming an RFC, so the rules below pin it.
 

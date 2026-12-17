@@ -27,7 +27,7 @@ it('fetch (Next.js route handlers)', async () => {
     const url = new URL(req.url!, 'http://localhost')
     const chunks: Buffer[] = []
     for await (const chunk of req) chunks.push(chunk)
-    const request = new Request(url, { method: req.method, headers: req.headers as HeadersInit, body: req.method === 'POST' ? Buffer.concat(chunks) : undefined })
+    const request = new Request(url, { method: req.method, headers: req.headers as Record<string, string>, body: req.method === 'POST' ? Buffer.concat(chunks) : undefined })
     const typed = url.pathname.match(/^\/typed\/(.+)$/)
     const route = typed ? withTarsHttp(() => handlers.typed(typed[1]!)) : routes[`${req.method} ${url.pathname}`]
     // No route: what Next.js's own 404 would be, in the Tars shape.

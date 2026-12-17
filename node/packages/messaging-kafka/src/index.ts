@@ -10,10 +10,16 @@ export interface KafkaOptions {
   /** Creates the topics this service consumes (and its dead-letter topic) when missing. Default true. */
   createTopics?: boolean
   /** More client settings (SASL, SSL...), merged into the KafkaJS-style config. */
-  config?: KafkaJS.KafkaConfig
+  config?: Partial<KafkaJS.KafkaConfig>
 }
 
 const CONTENT_TYPE = 'content-type'
+
+/** The Kafka transport, with a probe of its connection for readiness checks. */
+export interface KafkaTransport extends Transport {
+  /** Lists the topics over the producer's connection: rejects while the brokers can't be reached. */
+  ping(): Promise<void>
+}
 
 /**
  * The Kafka transport: a topic named after each event, a consumer group per service, the format in the `content-type`
@@ -21,12 +27,15 @@ const CONTENT_TYPE = 'content-type'
  * with the original topic in `tars-dead-letter-topic`, and committed. Kafka can't filter by routing key, so keyed
  * events are refused (spec/events.md).
  */
-export function kafkaTransport(options: KafkaOptions): Transport {
+export function kafkaTransport(options: KafkaOptions): KafkaTransport {
   const kafka = new KafkaJS.Kafka({ kafkaJS: { brokers: options.brokers, clientId: options.clientId ?? options.group, ...options.config } })
   const producer = kafka.producer()
   const connected = producer.connect()
   const deadLetters = `${options.group}.dlq`
   let consumer: KafkaJS.Consumer | undefined
+  // An admin over the producer's own connection, opened on the first ping; dropped when a ping fails, so the next one
+  // connects again.
+  let admin: Promise<KafkaJS.Admin> | undefined
 
   async function createTopics(topics: string[]) {
     const admin = kafka.admin()
@@ -75,10 +84,37 @@ export function kafkaTransport(options: KafkaOptions): Transport {
         if (Date.now() - started > 30_000) throw new Error(`The consumer group ${options.group} got no partitions in 30 s.`)
     },
 
+    async ping() {
+      // The producer connects at creation and, without brokers, keeps retrying: give it 5 s before calling the ping failed.
+      admin ??= within(connected, 5_000).then(async () => {
+        const a = producer.dependentAdmin()
+        await a.connect()
+        return a
+      })
+      try {
+        await (await admin).listTopics({ timeout: 5_000 })
+      } catch (error) {
+        const failed = admin
+        admin = undefined
+        void failed.then((a) => a.disconnect()).catch(() => {})
+        throw error
+      }
+    },
+
     async close() {
+      await (await admin?.catch(() => undefined))?.disconnect()
       await consumer?.disconnect()
-      await connected
+      await Promise.race([connected.catch(() => {}), new Promise((r) => setTimeout(r, 5_000).unref())])
       await producer.disconnect()
     },
   }
 }
+
+const within = <T>(work: Promise<T>, ms: number): Promise<T> =>
+  Promise.race([work, new Promise<never>((_, reject) => setTimeout(() => reject(new Error(`No answer from Kafka in ${ms} ms.`)), ms).unref())])
+
+/** A readiness check for tars-health: fails while the transport can't reach the brokers. */
+export const kafkaCheck =
+  (transport: Pick<KafkaTransport, 'ping'>): (() => Promise<void>) =>
+  () =>
+    transport.ping()
