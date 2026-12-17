@@ -169,7 +169,7 @@ public class WebhooksConformanceTests
             Encoding.UTF8.GetBytes(r.GetProperty("body").GetString()!));
 
         var result = await Services(Now(Signatures.GetProperty("profileVerify"))).GetRequiredService<IHttpSignatureWebhookVerifier>()
-            .VerifyAsync(incoming, TestContext.Current.CancellationToken);
+            .VerifyAsync(incoming, cancellationToken: TestContext.Current.CancellationToken);
 
         ExpectOutcome(c, result.IsSuccess, result.IsSuccess ? null : result.Errors[0].Code);
     }

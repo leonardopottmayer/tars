@@ -8,7 +8,8 @@ namespace Pottmayer.Tars.Web.Http.Webhooks.Delivery;
 
 /// <summary>
 /// Runs <see cref="WebhookDispatcher"/> every <see cref="WebhooksOptions.PollingInterval"/>, draining while full
-/// batches come back. A failed pass is logged and the next tick tries again.
+/// batches come back, and purges delivered messages every <see cref="WebhooksOptions.PurgeInterval"/>. A failed pass
+/// is logged and the next tick tries again.
 /// </summary>
 public sealed class WebhookDispatcherService(
     WebhookDispatcher dispatcher,
@@ -19,6 +20,7 @@ public sealed class WebhookDispatcherService(
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         var o = options.Value;
+        var nextPurge = time.GetUtcNow() + o.PurgeInterval;
         using var timer = new PeriodicTimer(o.PollingInterval, time);
         do
         {
@@ -27,6 +29,15 @@ public sealed class WebhookDispatcherService(
                 while (await dispatcher.DispatchOnceAsync(stoppingToken).ConfigureAwait(false) == o.BatchSize
                        && !stoppingToken.IsCancellationRequested)
                 {
+                }
+
+                if (o.PurgeEnabled && time.GetUtcNow() >= nextPurge)
+                {
+                    while (await dispatcher.PurgeOnceAsync(stoppingToken).ConfigureAwait(false) == o.PurgeBatchSize
+                           && !stoppingToken.IsCancellationRequested)
+                    {
+                    }
+                    nextPurge = time.GetUtcNow() + o.PurgeInterval;
                 }
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)

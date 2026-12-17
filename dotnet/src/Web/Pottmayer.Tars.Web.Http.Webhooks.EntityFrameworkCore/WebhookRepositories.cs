@@ -43,6 +43,12 @@ public interface IWebhookMessageRepository : IRepository<WebhookMessage>
 
     /// <summary>Applies attempt results to the messages and their endpoints; saved when the unit of work commits.</summary>
     Task RecordAsync(IReadOnlyList<WebhookDeliveryResult> results, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Stages the deletion of up to <paramref name="batchSize"/> messages delivered before <paramref name="deliveredBefore"/>,
+    /// oldest recorded first; deleted when the unit of work commits. Returns how many.
+    /// </summary>
+    Task<int> PurgeDeliveredAsync(DateTimeOffset deliveredBefore, int batchSize, CancellationToken cancellationToken = default);
 }
 
 internal sealed class WebhookEndpointRepository(IDataContextAccessor accessor) : RepositoryBase(accessor), IWebhookEndpointRepository
@@ -81,6 +87,9 @@ internal sealed class WebhookMessageRepository(IDataContextAccessor accessor, IO
 
     public Task RecordAsync(IReadOnlyList<WebhookDeliveryResult> results, CancellationToken cancellationToken = default)
         => WebhookLease.RecordAsync(DbContext, results, cancellationToken);
+
+    public Task<int> PurgeDeliveredAsync(DateTimeOffset deliveredBefore, int batchSize, CancellationToken cancellationToken = default)
+        => WebhookLease.PurgeAsync(DbContext, deliveredBefore, batchSize, cancellationToken);
 
     private IOutboxDialect Dialect()
     {

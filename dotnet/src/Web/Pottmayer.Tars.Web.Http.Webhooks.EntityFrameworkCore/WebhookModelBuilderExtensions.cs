@@ -61,6 +61,7 @@ public static class WebhookModelBuilderExtensions
             // The same event never goes twice to one endpoint.
             b.HasIndex(m => new { m.EndpointId, m.WebhookId }).IsUnique().HasDatabaseName($"ux_{S.MessageTable}_endpoint_webhook");
             b.HasIndex(m => new { m.NextAttemptAt, m.Id }).HasDatabaseName($"ix_{S.MessageTable}_due");
+            b.HasIndex(m => m.DeliveredAt).HasDatabaseName($"ix_{S.MessageTable}_delivered");
         });
 
         return modelBuilder;

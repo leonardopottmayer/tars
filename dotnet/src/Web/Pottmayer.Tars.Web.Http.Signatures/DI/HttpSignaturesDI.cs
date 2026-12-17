@@ -19,8 +19,9 @@ public static class HttpSignaturesDI
     }
 
     /// <summary>
-    /// Registers <see cref="HttpMessageVerifier"/> as the <see cref="IHttpMessageVerifier"/>. It needs an
-    /// <c>ISignatureKeyResolver</c>: <c>AddTarsSignatureKeys</c>, or the application's own.
+    /// Registers <see cref="HttpMessageVerifier"/> as the <see cref="IHttpMessageVerifier"/>. It trusts the keys of the
+    /// registered <c>ISignatureKeyResolver</c> (<c>AddTarsSignatureKeys</c>, or the application's own) unless the
+    /// policy brings its own.
     /// </summary>
     public static IServiceCollection AddTarsHttpMessageVerifier(this IServiceCollection services)
     {

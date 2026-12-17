@@ -79,6 +79,9 @@ public sealed record HttpSignatureVerificationPolicy
 
     /// <summary>The algorithms accepted; <c>null</c> accepts every registered one.</summary>
     public IReadOnlyCollection<string>? AllowedAlgorithms { get; init; }
+
+    /// <summary>The keys trusted for this check; <c>null</c> uses the registered <see cref="ISignatureKeyResolver"/>.</summary>
+    public ISignatureKeyResolver? Keys { get; init; }
 }
 
 /// <summary>How a verification ended.</summary>

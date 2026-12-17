@@ -10,6 +10,7 @@ public sealed class WebhooksOptions
     public const string ValidationErrorMessage =
         "Invalid WebhooksOptions: Tolerance, Timeout, PollingInterval, LeaseDuration and DisableEndpointAfter must be " +
         "positive, DuplicateRetention at least Tolerance, LeaseDuration longer than Timeout, BatchSize at least 1, " +
+        "RetentionPeriod and PurgeInterval positive, PurgeBatchSize at least 1, " +
         "MaxJitter between 0 and 1, and Schedule (when set) must start at zero and hold no negative delay.";
 
     /// <summary>
@@ -52,6 +53,18 @@ public sealed class WebhooksOptions
     /// <summary>How long claimed messages stay hidden from other dispatchers. Longer than a batch takes. Default 5 minutes.</summary>
     public TimeSpan LeaseDuration { get; set; } = TimeSpan.FromMinutes(5);
 
+    /// <summary>Whether delivered messages are deleted after <see cref="RetentionPeriod"/>. Default true.</summary>
+    public bool PurgeEnabled { get; set; } = true;
+
+    /// <summary>How long a delivered message is kept, to inspect or resend, before the purge deletes it. Default 7 days.</summary>
+    public TimeSpan RetentionPeriod { get; set; } = TimeSpan.FromDays(7);
+
+    /// <summary>How often the purge runs. Default 1 hour.</summary>
+    public TimeSpan PurgeInterval { get; set; } = TimeSpan.FromHours(1);
+
+    /// <summary>Messages deleted per purge pass, so a large backlog is cleared in bounded chunks. Default 500.</summary>
+    public int PurgeBatchSize { get; set; } = 500;
+
     /// <summary>Whether the settings are usable.</summary>
     public bool IsValid() =>
         Tolerance > TimeSpan.Zero
@@ -61,6 +74,9 @@ public sealed class WebhooksOptions
         && LeaseDuration > Timeout
         && DisableEndpointAfter > TimeSpan.Zero
         && BatchSize >= 1
+        && RetentionPeriod > TimeSpan.Zero
+        && PurgeInterval > TimeSpan.Zero
+        && PurgeBatchSize >= 1
         && MaxJitter is >= 0 and <= 1
         && (Schedule is null || (Schedule.Length > 0 && Schedule[0] == TimeSpan.Zero && Schedule.All(d => d >= TimeSpan.Zero)));
 }

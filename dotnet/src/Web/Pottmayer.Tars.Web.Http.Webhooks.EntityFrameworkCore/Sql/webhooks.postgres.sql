@@ -54,3 +54,8 @@ create unique index if not exists ux_tars_webhook_message_endpoint_webhook
 create index if not exists ix_tars_webhook_message_due
     on {schema}.tars_webhook_message (next_attempt_at, id)
     where status = 'pending';
+
+-- The purge: delivered messages past the retention, oldest first.
+create index if not exists ix_tars_webhook_message_delivered
+    on {schema}.tars_webhook_message (delivered_at)
+    where status = 'delivered';
