@@ -1,4 +1,4 @@
-namespace Pottmayer.Tars.Security.Passkeys.Abstractions;
+namespace Pottmayer.Tars.Security.Passkeys.Options;
 
 /// <summary>The relying party, bound from <c>Tars:Security:Passkeys</c>.</summary>
 public sealed class PasskeysOptions

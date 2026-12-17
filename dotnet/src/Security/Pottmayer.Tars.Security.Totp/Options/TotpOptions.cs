@@ -1,4 +1,4 @@
-namespace Pottmayer.Tars.Security.Totp.Abstractions;
+namespace Pottmayer.Tars.Security.Totp.Options;
 
 /// <summary>TOTP settings, bound from <c>Tars:Security:Totp</c>.</summary>
 public sealed class TotpOptions

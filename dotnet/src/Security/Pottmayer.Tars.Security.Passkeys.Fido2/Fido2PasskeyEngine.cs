@@ -3,6 +3,7 @@ using Fido2NetLib;
 using Fido2NetLib.Objects;
 using Microsoft.Extensions.Options;
 using Pottmayer.Tars.Security.Passkeys.Abstractions;
+using Pottmayer.Tars.Security.Passkeys.Options;
 
 namespace Pottmayer.Tars.Security.Passkeys.Fido2;
 

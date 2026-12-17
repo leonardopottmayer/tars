@@ -2,6 +2,7 @@ using System.Text.Json;
 using AwesomeAssertions;
 using Pottmayer.Tars.Security.Passkeys;
 using Pottmayer.Tars.Security.Passkeys.Abstractions;
+using Pottmayer.Tars.Security.Passkeys.Options;
 using Pottmayer.Tars.Security.Passkeys.Fido2;
 using Pottmayer.Tars.Security.Passkeys.Stores;
 using Pottmayer.Tars.Security.Tests.Unit.Passkeys;

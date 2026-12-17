@@ -1,5 +1,3 @@
-using Pottmayer.Tars.Security.Passkeys.Abstractions;
-
 namespace Pottmayer.Tars.Security.Passkeys.Options;
 
 /// <summary>Validates <see cref="PasskeysOptions"/>.</summary>
