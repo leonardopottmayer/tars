@@ -5,8 +5,6 @@ packages:
 # protobufjs (from the OpenTelemetry gRPC exporters) has an install script that only checks its own CLI: not needed.
 allowBuilds:
   protobufjs: false
-  # Install analytics pulled by @asyncapi/parser (tars-messaging's tests): nothing to build.
-  '@scarf/scarf': false
   # librdkafka for tars-messaging-kafka: the install script fetches Confluent's prebuilt binary.
   '@confluentinc/kafka-javascript': true
   # oracledb's install script only checks the Thick mode binaries; tars-data-sql uses Thin mode, pure JavaScript.
@@ -16,3 +14,19 @@ allowBuilds:
   prisma: false
   # esbuild (from Vitest) ships its binary as an optional dependency; the install script only checks it.
   esbuild: false
+  # @scarf/scarf (from swagger-ui-dist, tars-http/openapi, and @asyncapi/parser, tars-messaging's tests) only sends
+  # install telemetry.
+  '@scarf/scarf': false
+
+# Fixed versions of vulnerable transitive dependencies whose parents still ask for the old line. They apply to this
+# workspace only (tests, CI); an application installing tars-messaging-kafka gets the tar its Kafka client asks for.
+overrides:
+  # @confluentinc/kafka-javascript asks for tar ^7; tar 8 fixes the extraction advisories.
+  tar: ^8.1.9
+  # Except @mapbox/node-pre-gyp, which breaks on tar 8's API ("extract needs input or file"). It only unpacks
+  # Confluent's prebuilt librdkafka at install; move it to tar 8 once node-pre-gyp supports it.
+  '@mapbox/node-pre-gyp>tar': ^7.5.24
+  # @prisma/config (tars-data-sql's tests) pins effect 3.20.0; 3.22.1 fixes a ReDoS.
+  effect: ^3.22.6
+  # sequelize 6 (tars-data-sql's tests) asks for uuid ^8; 11.1.1 fixes a bounds check.
+  uuid: ^11.1.1

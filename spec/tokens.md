@@ -1,4 +1,4 @@
-# Tokens (v1, draft)
+# Tokens (v1)
 
 What an access token carries and how a service that didn't issue it verifies it, so one login is accepted by every service of the system, whatever its language. The token follows RFC 9068 (JWT profile for OAuth 2.0 access tokens); the keys are discovered with OpenID Connect Discovery.
 
