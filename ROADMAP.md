@@ -7,7 +7,7 @@ Where the Tars ecosystem is going, in order. The [spec](spec/README.md) fixes wh
 | # | Stage | Status |
 |---|---|---|
 | 1 | Repository reorganized: .NET in `dotnet/`, releases per language (`dotnet-v*`), breaking changes release a minor while in `0.x` | done |
-| 2 | Spec v1: JSON, HTTP responses, events, tokens, permissions, headers, with conformance vectors | written; each contract stays `draft` until .NET and Node both pass its conformance vectors; final so far: JSON, HTTP responses, permissions and protected data (see [spec/README.md](spec/README.md)) |
+| 2 | Spec v1: JSON, HTTP responses, events, tokens, permissions, headers, with conformance vectors | written; each contract stays `draft` until .NET and Node both pass its conformance vectors; final so far: JSON, HTTP responses, events, tokens, permissions, protected data, headers, passkeys and health checks (see [spec/README.md](spec/README.md)) |
 | 3 | .NET adopts the spec (see below) | done (`dotnet-v0.11.0`, adopted by pandora 1.17.0) |
 | 4 | Node phase 0: monorepo, core, context (AsyncLocalStorage), config, DI descriptors, and the first family (caching), each piece working in Express, Fastify, NestJS and Next.js, with and without a container (Awilix) | done (`node-v0.1.0`) |
 | 5 | Node families, in order: observability, HTTP, user context, messaging, data, security, multitenancy, feature flags, communication, AI | done (`node-v0.11.0`) |
@@ -63,10 +63,10 @@ Tars is an OAuth **client** today (sign-in with Google and Microsoft) and issues
 
 | Standard | What it gives | Status |
 |---|---|---|
-| OpenAPI 3.1 | HTTP contract, generated clients | in (.NET) |
+| OpenAPI 3.1 | HTTP contract, generated clients | in |
 | Problem Details (RFC 9457) | one error format | in |
 | CloudEvents 1.0 | one event format across languages and tools | in |
-| AsyncAPI 3.0 | the event contract, documented and generated like OpenAPI | planned |
+| AsyncAPI 3.0 | the event contract, documented and generated like OpenAPI | in |
 | Standard Webhooks, HTTP Message Signatures (RFC 9421) | signed, verifiable webhooks in and out | planned |
 | Server-Sent Events, WebSocket | server push to browsers | planned |
 | gRPC | typed service-to-service calls | planned |
