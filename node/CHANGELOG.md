@@ -1,3 +1,9 @@
+## [0.16.1](https://github.com/leonardopottmayer/tars/compare/node-v0.16.0...node-v0.16.1) (2026-12-17)
+
+### Bug Fixes
+
+* **node/data-mongodb:** require mongodb 7.9 or later ([a787e5d](https://github.com/leonardopottmayer/tars/commit/a787e5d3ffc29a5f5eceb7c0863e57b8788bc030))
+
 ## [0.16.0](https://github.com/leonardopottmayer/tars/compare/node-v0.15.0...node-v0.16.0) (2026-12-17)
 
 ### ⚠ BREAKING CHANGES

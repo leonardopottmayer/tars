@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-totp",
-  "version": "0.16.0",
+  "version": "0.16.1",
   "description": "Tars TOTP: authenticator-app second factor with two-step enrollment, a one-step window, no replay, one-time recovery codes and the secret kept as protected data, over a swappable engine (spec/totp.md).",
   "type": "module",
   "exports": {
