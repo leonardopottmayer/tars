@@ -104,5 +104,5 @@ Tars is an OAuth **client** today (sign-in with Google and Microsoft) and issues
 | Standard | What it gives | Status |
 |---|---|---|
 | Dependabot, pinned actions | known-vulnerable and moving dependencies caught | in |
-| Build provenance (SLSA, GitHub artifact attestations) | proof that a package was built by this repository's CI from a given commit | planned |
-| SBOM (CycloneDX) | the list of everything inside each release, for vulnerability scanning | planned |
+| Build provenance (SLSA, GitHub artifact attestations) | proof that a package was built by this repository's CI from a given commit | in |
+| SBOM (CycloneDX) | the list of everything inside each release, for vulnerability scanning | in |
