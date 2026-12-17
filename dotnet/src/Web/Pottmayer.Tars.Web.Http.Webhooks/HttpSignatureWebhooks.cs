@@ -5,6 +5,7 @@ using Pottmayer.Tars.Security.Signatures.Abstractions;
 using Pottmayer.Tars.Web.Http.Signatures;
 using Pottmayer.Tars.Web.Http.Signatures.Abstractions;
 using Pottmayer.Tars.Web.Http.Webhooks.Abstractions;
+using Pottmayer.Tars.Web.Http.Webhooks.Options;
 
 namespace Pottmayer.Tars.Web.Http.Webhooks;
 

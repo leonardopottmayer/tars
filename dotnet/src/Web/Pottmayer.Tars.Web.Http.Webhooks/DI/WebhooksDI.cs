@@ -4,6 +4,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Pottmayer.Tars.Web.Http.Webhooks.Abstractions;
 using Pottmayer.Tars.Web.Http.Webhooks.Delivery;
+using Pottmayer.Tars.Web.Http.Webhooks.Options;
 using Pottmayer.Tars.Web.Http.Webhooks.Receiving;
 
 namespace Pottmayer.Tars.Web.Http.Webhooks.DI;
@@ -44,9 +45,9 @@ namespace Pottmayer.Tars.Web.Http.Webhooks.DI;
 /// </code>
 /// <para>Receiving (also needs the verifier of each scheme the sources use, and an <c>ICacheStore</c>):</para>
 /// <code>
-/// builder.AddTarsWebhookSource("stripe");                // Tars:Web:Http:Webhooks:Sources:stripe
 /// services.AddTarsWebhookDuplicateStore();
-/// app.UseTarsWebhooks();                                 // Pottmayer.Tars.Web.Http.Webhooks.AspNetCore
+/// builder.AddTarsWebhookSource("stripe");                // Pottmayer.Tars.Web.Http.Webhooks.AspNetCore
+/// app.UseTarsWebhooks();                                 // same package
 /// </code>
 /// </remarks>
 public static class WebhooksDI
@@ -62,28 +63,6 @@ public static class WebhooksDI
             .AddOptions<WebhooksOptions>()
             .Bind(builder.Configuration.GetSection(sectionName ?? WebhooksOptions.SectionName))
             .Validate(o => o.IsValid(), WebhooksOptions.ValidationErrorMessage)
-            .ValidateOnStart();
-        if (configure is not null)
-            ob.Configure(configure);
-        return ob;
-    }
-
-    /// <summary>
-    /// Binds the <see cref="WebhookSourceOptions"/> named <paramref name="name"/> (default section
-    /// <c>Tars:Web:Http:Webhooks:Sources:{name}</c>), validated at startup.
-    /// </summary>
-    public static OptionsBuilder<WebhookSourceOptions> AddTarsWebhookSource(
-        this IHostApplicationBuilder builder,
-        string name,
-        string? sectionName = null,
-        Action<WebhookSourceOptions>? configure = null)
-    {
-        ArgumentNullException.ThrowIfNull(builder);
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        var ob = builder.Services
-            .AddOptions<WebhookSourceOptions>(name)
-            .Bind(builder.Configuration.GetSection(sectionName ?? $"{WebhooksOptions.SectionName}:{WebhookSourceOptions.SourcesSection}:{name}"))
-            .Validate(o => o.IsValid(), $"Invalid webhook source '{name}': Standard Webhooks needs Keys, and EndpointId with whpk_ keys.")
             .ValidateOnStart();
         if (configure is not null)
             ob.Configure(configure);

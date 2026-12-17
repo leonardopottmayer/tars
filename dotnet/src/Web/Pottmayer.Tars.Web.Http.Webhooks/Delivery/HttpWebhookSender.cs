@@ -2,6 +2,7 @@ using System.Net.Http.Headers;
 using Pottmayer.Tars.Security.DataProtection.Abstractions;
 using Pottmayer.Tars.Security.Signatures.Abstractions;
 using Pottmayer.Tars.Web.Http.Webhooks.Abstractions;
+using Pottmayer.Tars.Web.Http.Webhooks.Options;
 
 namespace Pottmayer.Tars.Web.Http.Webhooks.Delivery;
 

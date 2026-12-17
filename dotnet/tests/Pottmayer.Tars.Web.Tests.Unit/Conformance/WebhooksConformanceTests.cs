@@ -12,6 +12,7 @@ using Pottmayer.Tars.Web.Http.Signatures.DI;
 using Pottmayer.Tars.Web.Http.Webhooks.Abstractions;
 using Pottmayer.Tars.Web.Http.Webhooks.DI;
 using Pottmayer.Tars.Web.Http.Webhooks.Delivery;
+using Pottmayer.Tars.Web.Http.Webhooks.Options;
 
 namespace Pottmayer.Tars.Web.Tests.Unit.Conformance;
 

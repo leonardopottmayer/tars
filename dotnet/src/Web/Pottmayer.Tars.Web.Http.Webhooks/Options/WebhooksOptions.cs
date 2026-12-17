@@ -1,4 +1,4 @@
-namespace Pottmayer.Tars.Web.Http.Webhooks.Abstractions;
+namespace Pottmayer.Tars.Web.Http.Webhooks.Options;
 
 /// <summary>Webhook settings, bound from <c>Tars:Web:Http:Webhooks</c>.</summary>
 public sealed class WebhooksOptions

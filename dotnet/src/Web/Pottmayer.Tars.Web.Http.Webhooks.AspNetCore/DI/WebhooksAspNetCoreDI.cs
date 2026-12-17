@@ -1,18 +1,43 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
 using Pottmayer.Tars.Web.Http.Webhooks.Abstractions;
 using Pottmayer.Tars.Web.Http.Webhooks.AspNetCore.Middleware;
+using Pottmayer.Tars.Web.Http.Webhooks.AspNetCore.Options;
 
 namespace Pottmayer.Tars.Web.Http.Webhooks.AspNetCore.DI;
 
 /// <summary>
-/// Receiving webhooks: register each source (<c>AddTarsWebhookSource</c>), the verifier of each scheme they use and an
+/// Receiving webhooks: register each source (<see cref="AddTarsWebhookSource"/>), the verifier of each scheme they use and an
 /// <see cref="IWebhookDuplicateStore"/> (<c>AddTarsWebhookDuplicateStore</c>) from <c>Pottmayer.Tars.Web.Http.Webhooks</c>,
 /// put <see cref="UseTarsWebhooks"/> in the pipeline, and mark the endpoints with <see cref="TarsWebhookAttribute"/> or
 /// <see cref="RequireTarsWebhook{TBuilder}"/>.
 /// </summary>
 public static class WebhooksAspNetCoreDI
 {
+    /// <summary>
+    /// Binds the <see cref="WebhookSourceOptions"/> named <paramref name="name"/> (default section
+    /// <c>Tars:Web:Http:Webhooks:Sources:{name}</c>), validated at startup.
+    /// </summary>
+    public static OptionsBuilder<WebhookSourceOptions> AddTarsWebhookSource(
+        this IHostApplicationBuilder builder,
+        string name,
+        string? sectionName = null,
+        Action<WebhookSourceOptions>? configure = null)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        var ob = builder.Services
+            .AddOptions<WebhookSourceOptions>(name)
+            .Bind(builder.Configuration.GetSection(sectionName ?? $"{WebhookSourceOptions.SectionPrefix}:{name}"))
+            .Validate(o => o.IsValid(), $"Invalid webhook source '{name}': Standard Webhooks needs Keys, and EndpointId with whpk_ keys.")
+            .ValidateOnStart();
+        if (configure is not null)
+            ob.Configure(configure);
+        return ob;
+    }
+
     /// <summary>Adds the middleware. Fails at startup when no <see cref="IWebhookDuplicateStore"/> is registered.</summary>
     public static IApplicationBuilder UseTarsWebhooks(this IApplicationBuilder app)
     {

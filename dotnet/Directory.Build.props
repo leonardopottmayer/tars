@@ -95,7 +95,7 @@
     </When>
     <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Web.Http.Webhooks.Abstractions'">
       <PropertyGroup>
-        <Description>Abstractions for webhooks in the Pottmayer.Tars framework: Standard Webhooks and RFC 9421 signers and verifiers, the webhook profile, the delivery contracts (publisher, sender, retry policy, store), options and error codes.</Description>
+        <Description>Abstractions for webhooks in the Pottmayer.Tars framework: Standard Webhooks and RFC 9421 signers and verifiers, the webhook profile, the delivery and receiving contracts (publisher, sender, retry policy, store, duplicate store) and error codes.</Description>
       </PropertyGroup>
     </When>
     <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Web.Http.Webhooks'">

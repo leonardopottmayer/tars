@@ -6,6 +6,7 @@ using Pottmayer.Tars.Core.Primitives.Outcomes;
 using Pottmayer.Tars.Web.Http.Abstractions;
 using Pottmayer.Tars.Web.Http.AspNetCore.Extensions;
 using Pottmayer.Tars.Web.Http.Webhooks.Abstractions;
+using Pottmayer.Tars.Web.Http.Webhooks.AspNetCore.Options;
 
 namespace Pottmayer.Tars.Web.Http.Webhooks.AspNetCore.Middleware;
 
