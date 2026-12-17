@@ -6,6 +6,8 @@
     <PackageReference Include="Microsoft.Extensions.Configuration.Binder" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
     <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Http" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
     <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
   </ItemGroup>
 
@@ -13,6 +15,7 @@
     <ProjectReference Include="..\Pottmayer.Tars.Web.Http.Webhooks.Abstractions\Pottmayer.Tars.Web.Http.Webhooks.Abstractions.csproj" />
     <ProjectReference Include="..\Pottmayer.Tars.Web.Http.Signatures\Pottmayer.Tars.Web.Http.Signatures.csproj" />
     <ProjectReference Include="..\..\Security\Pottmayer.Tars.Security.Signatures\Pottmayer.Tars.Security.Signatures.csproj" />
+    <ProjectReference Include="..\..\Security\Pottmayer.Tars.Security.DataProtection.Abstractions\Pottmayer.Tars.Security.DataProtection.Abstractions.csproj" />
   </ItemGroup>
 
 </Project>

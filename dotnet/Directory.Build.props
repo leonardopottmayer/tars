@@ -95,12 +95,17 @@
     </When>
     <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Web.Http.Webhooks.Abstractions'">
       <PropertyGroup>
-        <Description>Abstractions for webhooks in the Pottmayer.Tars framework: Standard Webhooks and RFC 9421 signers and verifiers, the webhook profile, options and error codes.</Description>
+        <Description>Abstractions for webhooks in the Pottmayer.Tars framework: Standard Webhooks and RFC 9421 signers and verifiers, the webhook profile, the delivery contracts (publisher, sender, retry policy, store), options and error codes.</Description>
       </PropertyGroup>
     </When>
     <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Web.Http.Webhooks'">
       <PropertyGroup>
-        <Description>Webhooks for the Pottmayer.Tars framework: Standard Webhooks v1 (HMAC) and v2a (Ed25519) signatures, the RFC 9421 webhook profile, and verification with a timestamp tolerance.</Description>
+        <Description>Webhooks for the Pottmayer.Tars framework: Standard Webhooks v1 (HMAC) and v2a (Ed25519) signatures, the RFC 9421 webhook profile, verification with a timestamp tolerance, and delivery with the Standard Webhooks retry schedule.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Web.Http.Webhooks.EntityFrameworkCore'">
+      <PropertyGroup>
+        <Description>Webhook endpoints and messages over EF Core for the Pottmayer.Tars framework: messages recorded in the publisher's transaction and claimed by the dispatcher with skip-locked leases.</Description>
       </PropertyGroup>
     </When>
     <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Signatures.Abstractions'">

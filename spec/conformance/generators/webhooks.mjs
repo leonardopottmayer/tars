@@ -342,7 +342,7 @@ const nextAttempt = [
   { failedAttempt: 2, delaySeconds: 300 },
   { failedAttempt: 3, retryAfter: '120', delaySeconds: 1800 },
   { failedAttempt: 3, retryAfter: '3600', delaySeconds: 3600 },
-  { failedAttempt: 2, retryAfter: 'Wed, 17 Dec 2026 14:05:00 GMT', failedAt: NOW, delaySeconds: 3600 },
+  { failedAttempt: 2, retryAfter: 'Thu, 17 Dec 2026 14:05:00 GMT', failedAt: NOW, delaySeconds: 3600 },
   { failedAttempt: 2, retryAfter: 'soon', delaySeconds: 300 },
   { failedAttempt: 9, delaySeconds: 86400 },
   { failedAttempt: 10, delaySeconds: null },

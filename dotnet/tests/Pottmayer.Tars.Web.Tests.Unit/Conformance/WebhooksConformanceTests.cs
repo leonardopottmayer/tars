@@ -11,6 +11,7 @@ using Pottmayer.Tars.Web.Http.Signatures.Abstractions;
 using Pottmayer.Tars.Web.Http.Signatures.DI;
 using Pottmayer.Tars.Web.Http.Webhooks.Abstractions;
 using Pottmayer.Tars.Web.Http.Webhooks.DI;
+using Pottmayer.Tars.Web.Http.Webhooks.Delivery;
 
 namespace Pottmayer.Tars.Web.Tests.Unit.Conformance;
 
@@ -29,6 +30,50 @@ public class WebhooksConformanceTests
     public static TheoryData<string> Profile => Cases("httpSignatures", "profile");
     public static TheoryData<string> ProfileVerify => Cases("httpSignatures", "profileVerify", "cases");
     public static TheoryData<string> Digests => Cases("contentDigests");
+    public static TheoryData<string> Outcomes => Cases("delivery", "outcomes");
+    public static TheoryData<string> NextAttempts => Cases("delivery", "nextAttempt");
+
+    [Fact]
+    public void Delivers_with_the_spec_defaults()
+    {
+        var d = Vectors.GetProperty("delivery");
+        var o = new WebhooksOptions();
+        o.Timeout.Should().Be(TimeSpan.FromSeconds(d.GetProperty("timeoutSeconds").GetInt32()));
+        o.EffectiveSchedule.Should().HaveCount(d.GetProperty("maxAttempts").GetInt32());
+        o.EffectiveSchedule.Select(t => (long)t.TotalSeconds).Should().Equal(d.GetProperty("scheduleSeconds").EnumerateArray().Select(e => e.GetInt64()));
+    }
+
+    [Theory, MemberData(nameof(Outcomes))]
+    public void Classifies_answers(string json)
+    {
+        var c = JsonDocument.Parse(json).RootElement;
+        int? status = c.GetProperty("status").ValueKind == JsonValueKind.Null ? null : c.GetProperty("status").GetInt32();
+        var expected = c.GetProperty("outcome").GetString() switch
+        {
+            "delivered" => WebhookOutcome.Delivered,
+            "disable" => WebhookOutcome.Disable,
+            _ => WebhookOutcome.Retry,
+        };
+        Policy().Classify(status).Should().Be(expected);
+    }
+
+    [Theory, MemberData(nameof(NextAttempts))]
+    public void Schedules_the_next_attempt(string json)
+    {
+        var c = JsonDocument.Parse(json).RootElement;
+        var failedAt = c.TryGetProperty("failedAt", out var at) ? DateTimeOffset.FromUnixTimeSeconds(at.GetInt64()) : DateTimeOffset.UnixEpoch;
+        var delay = Policy().NextDelay(
+            c.GetProperty("failedAttempt").GetInt32(),
+            c.TryGetProperty("retryAfter", out var ra) ? ra.GetString() : null,
+            failedAt);
+        var expected = c.GetProperty("delaySeconds");
+        if (expected.ValueKind == JsonValueKind.Null)
+            delay.Should().BeNull();
+        else
+            delay.Should().Be(TimeSpan.FromSeconds(expected.GetInt64()));
+    }
+
+    private static StandardWebhookRetryPolicy Policy() => new(Microsoft.Extensions.Options.Options.Create(new WebhooksOptions()));
 
     [Theory, MemberData(nameof(V1))]
     public void Signs_standard_webhooks_v1(string json)
