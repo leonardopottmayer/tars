@@ -928,6 +928,24 @@ importers:
 
   packages/telegram: {}
 
+  packages/totp:
+    dependencies:
+      '@leonardopottmayer/tars-core':
+        specifier: workspace:*
+        version: link:../core
+      '@leonardopottmayer/tars-data-protection':
+        specifier: workspace:*
+        version: link:../data-protection
+
+  packages/totp-otpauth:
+    dependencies:
+      '@leonardopottmayer/tars-totp':
+        specifier: workspace:*
+        version: link:../totp
+      otpauth:
+        specifier: ^9.6.0
+        version: 9.6.0
+
   packages/user-context:
     dependencies:
       '@leonardopottmayer/tars-core':
@@ -1715,6 +1733,10 @@ packages:
   '@noble/hashes@1.8.2':
     resolution: {integrity: sha512-VikVyIydzTgljeRv24Tm3dC6OlUzV9maz6WNtXgNsXXqSWsLggZ5SiVRjnIOuPIscCxpV/8PszvRW2mpsVgKBA==}
     engines: {node: ^14.21.3 || >=16}
+
+  '@noble/hashes@2.4.0':
+    resolution: {integrity: sha512-X5XaVWZIBCT7HHZGm5I7ZQXDwLG+bGXuSrMQAW+7Zvl87h1kmc1ZB1VSRJcpUfoUrGQp4Fkoxm5kZ+Ms+aW+eA==}
+    engines: {node: '>= 20.19.0'}
 
   '@nodelib/fs.scandir@2.1.5':
     resolution: {integrity: sha512-vq24Bq3ym5HEQm2NKCr3yXDwjc7vTsEThRDnkp2DK9p1uqLR+DHurm/NOTo0KG7HYHU7eppKZj3MyqYuMBf62g==}
@@ -4243,6 +4265,9 @@ packages:
     resolution: {integrity: sha512-pfxAMA9WrUU/vjTpbWEvB3y/XyKz5dnJRgcGnMDWVJricDqXUt1vjrYmPGiBesQrlOBbJMw+HD29aLdANnzu+Q==}
     engines: {node: '>=18.12'}
 
+  otpauth@9.6.0:
+    resolution: {integrity: sha512-qQXHTxcXohDhQjF1ZEbUVEpTIssFL2rd+2kHfw/McIVCbTLD6qAsbTCQxpXRLyeyUw6Ipjpykw4dWZL/zfIVqA==}
+
   own-keys@1.0.2:
     resolution: {integrity: sha512-19YVAg7T+WTrxggPukVq7DjTv6+PJ867TmhCvBsYwmbFCsZd344rq2Ld1p0wo8f8Qrrhgp82c6FJRqdXWtSEhg==}
     engines: {node: '>= 0.4'}
@@ -5892,6 +5917,8 @@ snapshots:
     optional: true
 
   '@noble/hashes@1.8.2': {}
+
+  '@noble/hashes@2.4.0': {}
 
   '@nodelib/fs.scandir@2.1.5':
     dependencies:
@@ -8538,6 +8565,10 @@ snapshots:
   openapi-types@12.1.3: {}
 
   oracledb@26.1.0: {}
+
+  otpauth@9.6.0:
+    dependencies:
+      '@noble/hashes': 2.4.0
 
   own-keys@1.0.2:
     dependencies:

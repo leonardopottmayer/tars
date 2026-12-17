@@ -68,6 +68,21 @@
         <Description>Passkey engine over Fido2NetLib for the Pottmayer.Tars framework.</Description>
       </PropertyGroup>
     </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Totp.Abstractions'">
+      <PropertyGroup>
+        <Description>Abstractions for TOTP (authenticator app) second factor in the Pottmayer.Tars framework: the TOTP service, the engine seam, the credential store, options and error codes.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Totp'">
+      <PropertyGroup>
+        <Description>TOTP service for the Pottmayer.Tars framework: two-step enrollment, a one-step window, no replay, one-time recovery codes and the secret kept as protected data.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Totp.OtpNet'">
+      <PropertyGroup>
+        <Description>TOTP engine over Otp.NET for the Pottmayer.Tars framework.</Description>
+      </PropertyGroup>
+    </When>
     <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Authorization.Abstractions'">
       <PropertyGroup>
         <Description>Abstractions for per-action permissions in the Pottmayer.Tars framework: permission definitions, catalog, grants store, checker, actor resolver and the [RequiresPermission] attribute.</Description>
