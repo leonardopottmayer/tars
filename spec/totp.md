@@ -1,4 +1,4 @@
-# TOTP (v1, draft)
+# TOTP (v1)
 
 A second factor from an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password...): time-based
 one-time passwords, RFC 6238. This contract fixes what an app shows the user, how a code is checked and what is

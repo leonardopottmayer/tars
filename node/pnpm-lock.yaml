@@ -470,7 +470,7 @@ importers:
         specifier: workspace:*
         version: link:../messaging
       mongodb:
-        specifier: '>=7.8'
+        specifier: '>=7.9'
         version: 7.10.0
       mongoose:
         specifier: ^9.13.4
