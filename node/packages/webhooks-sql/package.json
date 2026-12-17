@@ -30,5 +30,9 @@
     "@leonardopottmayer/tars-data": "workspace:*",
     "@leonardopottmayer/tars-data-sql": "workspace:*",
     "@leonardopottmayer/tars-webhooks": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1",
+    "pg": "^8.23.1"
   }
 }

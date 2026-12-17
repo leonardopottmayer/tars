@@ -61,7 +61,7 @@ async function dispatch(leased: WebhookDelivery, answer: WebhookAttemptResult | 
   const recorded: WebhookDeliveryResult[] = []
   const errors: unknown[] = []
   const dispatcher = webhookDispatcher({
-    store: { lease: async () => [leased], record: async (r) => void recorded.push(...r) },
+    store: { lease: async () => [leased], record: async (r) => void recorded.push(...r), purge: async () => 0 },
     sender: async () => (typeof answer === 'function' ? answer() : answer),
     now: () => T0,
     random: () => 1,
@@ -121,6 +121,35 @@ describe('webhookDispatcher', () => {
     expect(result).toMatchObject({ delivered: false, error: 'no secret' })
     expect(result.nextAttemptAt!.getTime()).toBe(T0 + 5_000 * 1.1)
     expect(errors).toHaveLength(1)
+  })
+})
+
+describe('webhook purge', () => {
+  const store = (calls: [Date, number][], answers: number[]) => ({
+    lease: async () => [],
+    record: async () => {},
+    purge: async (before: Date, size: number) => (calls.push([before, size]), answers.shift() ?? 0),
+  })
+
+  it('deletes what was delivered before the retention, and nothing when kept for good', async () => {
+    const calls: [Date, number][] = []
+    expect(await webhookDispatcher({ store: store(calls, [3]), sender: async () => ({}), now: () => T0 }).purgeOnce()).toBe(3)
+    expect(calls).toEqual([[new Date(T0 - 7 * 86_400_000), 500]])
+    expect(await webhookDispatcher({ store: store(calls, [3]), sender: async () => ({}), retentionMs: 0 }).purgeOnce()).toBe(0)
+    expect(calls).toHaveLength(1)
+  })
+
+  it('purges a backlog in batches while polling, once per interval', async () => {
+    const calls: [Date, number][] = []
+    let t = T0
+    const dispatcher = webhookDispatcher({ store: store(calls, [2, 2, 1]), sender: async () => ({}), now: () => t, purgeBatchSize: 2, pollingIntervalMs: 1 })
+    dispatcher.start()
+    await new Promise((r) => setTimeout(r, 20))
+    expect(calls, 'not before the first interval').toHaveLength(0)
+    t += 3_600_000
+    await new Promise((r) => setTimeout(r, 20))
+    await dispatcher.stop()
+    expect(calls).toHaveLength(3)
   })
 })
 

@@ -194,6 +194,11 @@ export interface WebhookDeliveryStore {
   lease(now: Date, until: Date, batchSize: number): Promise<WebhookDelivery[]>
   /** Records a batch of results: the messages, and the endpoints' failing runs and disabling. */
   record(results: WebhookDeliveryResult[]): Promise<void>
+  /**
+   * Deletes up to `batchSize` messages delivered before `deliveredBefore`, oldest recorded first. Failed messages stay,
+   * to be resent or inspected. Resolves to how many were deleted.
+   */
+  purge(deliveredBefore: Date, batchSize: number): Promise<number>
 }
 
 export interface WebhookDispatcherOptions {
@@ -211,6 +216,12 @@ export interface WebhookDispatcherOptions {
   batchSize?: number
   /** How long a claimed message stays hidden from other dispatchers; above the timeout. Default 5 min. */
   leaseMs?: number
+  /** How long delivered messages are kept, to inspect or resend; 0 keeps them for good. Default 7 days. */
+  retentionMs?: number
+  /** How often delivered messages are purged. Default 1 hour. */
+  purgeIntervalMs?: number
+  /** Messages deleted per purge pass. Default 500. */
+  purgeBatchSize?: number
   /** Called when a send or a pass fails, and when an endpoint is disabled. */
   onError?: (error: unknown) => void
   now?: () => number
@@ -220,7 +231,9 @@ export interface WebhookDispatcherOptions {
 export interface WebhookDispatcher {
   /** One pass: claims the due messages, sends them at once and records each outcome. Resolves to how many it claimed. */
   dispatchOnce(): Promise<number>
-  /** Polls until `stop`. */
+  /** Deletes one batch of messages delivered more than `retentionMs` ago. Resolves to how many. */
+  purgeOnce(): Promise<number>
+  /** Polls until `stop`, and purges every `purgeIntervalMs`. */
   start(): void
   /** Stops polling and waits for the pass in flight. */
   stop(): Promise<void>
@@ -239,6 +252,9 @@ export function webhookDispatcher({
   pollingIntervalMs = 5_000,
   batchSize = 50,
   leaseMs = 300_000,
+  retentionMs = 7 * 24 * 3_600_000,
+  purgeIntervalMs = 3_600_000,
+  purgeBatchSize = 500,
   onError,
   now = Date.now,
   random = Math.random,
@@ -280,13 +296,22 @@ export function webhookDispatcher({
     return leased.length
   }
 
+  const purgeOnce = () => (retentionMs > 0 ? store.purge(new Date(now() - retentionMs), purgeBatchSize) : Promise.resolve(0))
+
   let timer: NodeJS.Timeout | undefined
   let running: Promise<unknown> = Promise.resolve()
   let stopped = true
+  let nextPurge = 0
   async function pass() {
     let full = false
     try {
       full = (await dispatchOnce()) >= batchSize
+      if (now() >= nextPurge) {
+        while (!stopped && (await purgeOnce()) >= purgeBatchSize) {
+          // a backlog: keep going
+        }
+        nextPurge = now() + purgeIntervalMs
+      }
     } catch (error) {
       onError?.(error)
     }
@@ -295,9 +320,11 @@ export function webhookDispatcher({
 
   return {
     dispatchOnce,
+    purgeOnce,
     start() {
       if (!stopped) return
       stopped = false
+      nextPurge = now() + purgeIntervalMs
       running = pass()
     },
     async stop() {

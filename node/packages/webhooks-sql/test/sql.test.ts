@@ -1,20 +1,49 @@
 import { readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
+import type { SqlDatabase } from '@leonardopottmayer/tars-data-sql'
+import { pgDatabase } from '@leonardopottmayer/tars-data-sql/pg'
 import { nodeSqliteDatabase } from '@leonardopottmayer/tars-data-sql/sqlite'
-import { expect, it } from 'vitest'
+import pg from 'pg'
+import { afterAll, describe, expect, it } from 'vitest'
 import type { WebhookEvent } from '../../webhooks/src/index.js'
 import { sqlWebhooks, type WebhookEndpoint } from '../src/index.js'
 
 const T0 = Date.parse('2026-12-17T13:00:00Z')
+const { POSTGRES_URL } = process.env
+const pgPool = POSTGRES_URL ? new pg.Pool({ connectionString: POSTGRES_URL }) : undefined
+afterAll(() => pgPool?.end())
 
-function setup() {
-  const db = new DatabaseSync(':memory:')
-  const script = readFileSync(new URL('../sql/webhooks.sqlite.sql', import.meta.url), 'utf8')
-  for (const statement of script.replace(/--.*$/gm, '').replaceAll('{schema}', 'main').split(';').map((s) => s.trim()).filter(Boolean)) db.exec(statement)
-  const database = nodeSqliteDatabase(db)
+const statements = (file: string, schema: string) =>
+  readFileSync(new URL(`../sql/${file}`, import.meta.url), 'utf8').replace(/--.*$/gm, '').replaceAll('{schema}', schema).split(';').map((s) => s.trim()).filter(Boolean)
+
+// The tables from the shipped script: in memory on SQLite, in a fresh schema on PostgreSQL.
+const backends = {
+  sqlite: async () => {
+    const db = new DatabaseSync(':memory:')
+    for (const statement of statements('webhooks.sqlite.sql', 'main')) db.exec(statement)
+    return { database: nodeSqliteDatabase(db), prefix: '', count: async (table: string) => Number((db.prepare(`select count(*) as n from ${table}`).get() as { n: number }).n) }
+  },
+  postgres: async () => {
+    const schema = `tars_webhooks_${crypto.randomUUID().slice(0, 8)}`
+    await pgPool!.query(`create schema ${schema}`)
+    for (const statement of statements('webhooks.postgres.sql', schema)) await pgPool!.query(statement)
+    return {
+      database: pgDatabase(pgPool!),
+      prefix: `${schema}.`,
+      count: async (table: string) => Number((await pgPool!.query(`select count(*) as n from ${schema}.${table}`)).rows[0].n),
+    }
+  },
+}
+
+describe.each([
+  ['sqlite', false],
+  ['postgres', !POSTGRES_URL],
+] as const)('%s', (backend, skip) => {
+async function setup() {
+  const { database, prefix, count } = (await backends[backend]()) as { database: SqlDatabase<unknown>; prefix: string; count: (table: string) => Promise<number> }
   let now = T0
-  const webhooks = sqlWebhooks(database, { now: () => now })
-  return { db, database, ...webhooks, at: (t: number) => void (now = t) }
+  const webhooks = sqlWebhooks(database, { now: () => now, endpointTable: `${prefix}tars_webhook_endpoint`, messageTable: `${prefix}tars_webhook_message` })
+  return { database, count, ...webhooks, at: (t: number) => void (now = t) }
 }
 
 const endpoint = (id: string, over: Partial<WebhookEndpoint> = {}): WebhookEndpoint => ({
@@ -35,8 +64,8 @@ const event = (type = 'orders.order-paid'): WebhookEvent => ({
   data: { orderId: '42' },
 })
 
-it('publishes in the caller transaction to the subscribed, enabled endpoints of the owner', async () => {
-  const s = setup()
+it.skipIf(skip)('publishes in the caller transaction to the subscribed, enabled endpoints of the owner', async () => {
+  const s = await setup()
   const [all, paid, shipped, off, other] = ['a', 'b', 'c', 'd', 'e'].map(() => crypto.randomUUID()) as [string, string, string, string, string]
   await s.repository.addEndpoint(endpoint(all))
   await s.repository.addEndpoint(endpoint(paid, { eventTypes: ['orders.order-paid', 'orders.order-refunded'] }))
@@ -58,8 +87,8 @@ it('publishes in the caller transaction to the subscribed, enabled endpoints of 
   expect(await s.repository.listMessages(other)).toHaveLength(1)
 })
 
-it('leases due messages once, records outcomes, and fails and disables as told', async () => {
-  const s = setup()
+it.skipIf(skip)('leases due messages once, records outcomes, and fails and disables as told', async () => {
+  const s = await setup()
   const ep = crypto.randomUUID()
   await s.repository.addEndpoint(endpoint(ep, { scheme: 'http-signatures', keyId: 'k', algorithm: 'ed25519' }))
   const e = event()
@@ -93,8 +122,8 @@ it('leases due messages once, records outcomes, and fails and disables as told',
   expect(await s.deliveryStore.lease(new Date(T0 + 10 * 86_400_000), new Date(T0 + 11 * 86_400_000), 10), 'a failed message is never claimed again').toHaveLength(0)
 })
 
-it('updates and removes endpoints, and never records one event twice for an endpoint', async () => {
-  const s = setup()
+it.skipIf(skip)('updates and removes endpoints, and never records one event twice for an endpoint', async () => {
+  const s = await setup()
   const ep = crypto.randomUUID()
   await s.repository.addEndpoint(endpoint(ep, { owner: 'tenant-1' }))
   const found = (await s.repository.findEndpoint(ep))!
@@ -105,9 +134,36 @@ it('updates and removes endpoints, and never records one event twice for an endp
   await s.repository.updateEndpoint({ ...found, disabledAt: undefined })
   const e = event()
   await s.database.unitOfWork.run(() => s.publisher.publish(e, 'tenant-1'))
-  await expect(s.database.unitOfWork.run(() => s.publisher.publish(e, 'tenant-1'))).rejects.toThrow(/UNIQUE/)
+  await expect(s.database.unitOfWork.run(() => s.publisher.publish(e, 'tenant-1'))).rejects.toThrow(/unique/i)
 
   await s.repository.removeEndpoint(ep)
   expect(await s.repository.findEndpoint(ep)).toBeUndefined()
-  expect(s.db.prepare('select count(*) as n from tars_webhook_message').get()).toEqual({ n: 0 })
+  expect(await s.count('tars_webhook_message')).toBe(0)
+})
+
+it.skipIf(skip)('purges what was delivered before the cutoff, in batches, and keeps the rest', async () => {
+  const s = await setup()
+  const ep = crypto.randomUUID()
+  await s.repository.addEndpoint(endpoint(ep))
+  for (let i = 0; i < 6; i++) await s.database.unitOfWork.run(() => s.publisher.publish(event()))
+  const leased = await s.deliveryStore.lease(new Date(T0), new Date(T0 + 60_000), 10)
+  expect(leased).toHaveLength(6)
+  // Four delivered long ago, one just now, one failed.
+  await s.deliveryStore.record(
+    leased.map((d, i) =>
+      i < 5
+        ? { messageId: d.messageId, endpointId: ep, at: new Date(i < 4 ? T0 - 8 * 86_400_000 : T0), delivered: true, disableEndpoint: false, status: 204 }
+        : { messageId: d.messageId, endpointId: ep, at: new Date(T0), delivered: false, disableEndpoint: false, status: 500 },
+    ),
+  )
+  // One old delivery is resent: pending again, it must survive.
+  await s.repository.resend(leased[0]!.messageId)
+
+  const cutoff = new Date(T0 - 7 * 86_400_000)
+  expect(await s.deliveryStore.purge(cutoff, 2)).toBe(2)
+  expect(await s.deliveryStore.purge(cutoff, 2)).toBe(1)
+  expect(await s.deliveryStore.purge(cutoff, 2)).toBe(0)
+  const left = await s.repository.listMessages(ep)
+  expect(left.map((m) => m.status).sort()).toEqual(['delivered', 'failed', 'pending'])
+})
 })

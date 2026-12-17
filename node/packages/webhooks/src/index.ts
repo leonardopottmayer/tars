@@ -6,7 +6,7 @@ import {
   type HttpMessageVerifier,
   type HttpSignatureMessage,
 } from '@leonardopottmayer/tars-http-signatures'
-import { type SignatureAlgorithmCatalog, type SignatureKey, signatureAlgorithmCatalog } from '@leonardopottmayer/tars-signatures'
+import { type SignatureAlgorithmCatalog, type SignatureKey, type SignatureKeyResolver, signatureAlgorithmCatalog } from '@leonardopottmayer/tars-signatures'
 
 /** The header names of spec/webhooks.md. */
 export const WebhookHeaders = {
@@ -232,8 +232,11 @@ export function httpSignatureWebhookSigner(
 
 /** Verifies a webhook signed with the RFC 9421 webhook profile, against the keys the message verifier trusts. */
 export interface HttpSignatureWebhookVerifier {
-  /** Resolves when the signature verifies and meets the profile; otherwise rejects with a 401 `TarsError`. */
-  verify(webhook: IncomingWebhook): Promise<void>
+  /**
+   * Resolves when the signature verifies and meets the profile; otherwise rejects with a 401 `TarsError`. `trusted`
+   * are the sender's keys; undefined trusts the message verifier's.
+   */
+  verify(webhook: IncomingWebhook, trusted?: SignatureKeyResolver): Promise<void>
 }
 
 export interface HttpSignatureWebhookVerifierOptions {
@@ -247,11 +250,11 @@ export function httpSignatureWebhookVerifier(
   { profile = defaultWebhookProfile, toleranceMs = DEFAULT_TOLERANCE_MS }: HttpSignatureWebhookVerifierOptions = {},
 ): HttpSignatureWebhookVerifier {
   return {
-    async verify(webhook) {
+    async verify(webhook, trusted) {
       const { outcome } = await verifier.verify(
         { method: webhook.method, targetUri: webhook.url, headers: webhook.headers },
         webhook.body,
-        { label: profile.label, requiredComponents: profile.components, toleranceMs },
+        { label: profile.label, requiredComponents: profile.components, toleranceMs, ...(trusted && { keys: trusted }) },
       )
       if (outcome === 'out-of-time') throw timestampOutOfRange()
       if (outcome !== 'valid') throw invalidSignature()

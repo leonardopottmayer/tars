@@ -37,3 +37,6 @@ create unique index if not exists {schema}.ux_tars_webhook_message_endpoint_webh
 
 -- The dispatcher's hot path: pending, due, oldest first.
 create index if not exists {schema}.ix_tars_webhook_message_due on tars_webhook_message (next_attempt_at, id) where status = 'pending';
+
+-- The purge: delivered messages past the retention, oldest first.
+create index if not exists {schema}.ix_tars_webhook_message_delivered on tars_webhook_message (delivered_at) where status = 'delivered';

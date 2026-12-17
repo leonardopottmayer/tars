@@ -226,6 +226,20 @@ export function sqlWebhooks<Tx>(
           )
         }
       }),
+
+    purge: (deliveredBefore, batchSize) =>
+      run(async (sql) => {
+        const select = dialect.select({
+          columns: 'id',
+          table: messageTable,
+          where: `status = 'delivered' AND delivered_at < ?`,
+          order: 'delivered_at, id',
+          limit: batchSize,
+        })
+        const ids = (await sql.query(select, [dialect.time(deliveredBefore)])).map((r) => lowerKeys(r).id)
+        if (ids.length > 0) await sql.query(`DELETE FROM ${messageTable} WHERE id IN (${inList(ids)})`, ids)
+        return ids.length
+      }),
   }
 
   return { repository, publisher, deliveryStore }
