@@ -63,11 +63,11 @@ public static class AuthorizationServicesDI
     /// <summary>
     /// Registers <see cref="AuthorizationGate"/>, the feature-then-permission check shared by the
     /// mediator behavior and the MVC filter. Needs OpenFeature's <c>IFeatureClient</c> when a permission is gated by
-    /// a feature.
+    /// a feature. Scoped, like the <c>IFeatureClient</c> it reads.
     /// </summary>
     public static IServiceCollection AddTarsAuthorizationGate(this IServiceCollection services)
     {
-        services.TryAddSingleton<AuthorizationGate>();
+        services.TryAddScoped<AuthorizationGate>();
         return services;
     }
 

@@ -1,4 +1,4 @@
-# gRPC (v1, draft)
+# gRPC (v1)
 
 How Tars services call each other over [gRPC](https://grpc.io/docs/guides/), so a failure raised in one implementation
 arrives in the other with the same error code, and a call carries the same correlation, tenant and credentials an HTTP

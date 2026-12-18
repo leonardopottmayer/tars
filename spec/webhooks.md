@@ -1,4 +1,4 @@
-# Webhooks (v1, draft)
+# Webhooks (v1)
 
 How an application sends events to URLs that other systems registered, and how it checks the webhooks it receives,
 so a webhook signed by one implementation verifies in the other, and in any library that follows the same standards.
