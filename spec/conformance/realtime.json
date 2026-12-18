@@ -1,0 +1,374 @@
+{
+  "description": "Realtime as spec/realtime.md says. 'sse': the first frame, the heartbeat, and the frame of each message (exact text). 'targets': which of 'connections' each target reaches. 'replay': an instance kept 'kept' (oldest first; each case may keep its own) and 'connection' reconnects with 'lastEventId': it is sent the ids in 'sends', in order, or a tars.reset whose id is 'reset'. 'clientMessages': a text frame from a client, with 'handles' the types the application handles: the request it reads ('request', absent fields left out) or the error code it fails with. 'backplane': the Redis message of each published message (exact text, absent target fields not written).",
+  "sse": {
+    "open": "retry: 3000\n\n",
+    "heartbeat": ": ping\n\n",
+    "messages": [
+      {
+        "reason": "an event",
+        "message": {
+          "id": "0193e9a2-6c1f-7b3a-9d2e-5f4c3b2a1908",
+          "type": "orders.order-paid",
+          "version": 1,
+          "timestamp": "2026-12-17T13:05:00Z",
+          "data": {
+            "orderId": "42",
+            "total": "149.90"
+          }
+        },
+        "frame": "id: 0193e9a2-6c1f-7b3a-9d2e-5f4c3b2a1908\nevent: orders.order-paid\ndata: {\"id\":\"0193e9a2-6c1f-7b3a-9d2e-5f4c3b2a1908\",\"type\":\"orders.order-paid\",\"version\":1,\"timestamp\":\"2026-12-17T13:05:00Z\",\"data\":{\"orderId\":\"42\",\"total\":\"149.90\"}}\n\n"
+      },
+      {
+        "reason": "a later version",
+        "message": {
+          "id": "0193e9a2-6c1f-7b3a-9d2e-5f4c3b2a1909",
+          "type": "orders.order-paid",
+          "version": 2,
+          "timestamp": "2026-12-17T13:05:00Z",
+          "data": {
+            "orderId": "43"
+          }
+        },
+        "frame": "id: 0193e9a2-6c1f-7b3a-9d2e-5f4c3b2a1909\nevent: orders.order-paid\ndata: {\"id\":\"0193e9a2-6c1f-7b3a-9d2e-5f4c3b2a1909\",\"type\":\"orders.order-paid\",\"version\":2,\"timestamp\":\"2026-12-17T13:05:00Z\",\"data\":{\"orderId\":\"43\"}}\n\n"
+      },
+      {
+        "reason": "line breaks and unicode in the payload stay on one line",
+        "message": {
+          "id": "m-2",
+          "type": "chat.message-sent",
+          "version": 1,
+          "timestamp": "2026-12-17T13:05:00Z",
+          "data": {
+            "text": "linha 1\nlinha 2 ✓"
+          }
+        },
+        "frame": "id: m-2\nevent: chat.message-sent\ndata: {\"id\":\"m-2\",\"type\":\"chat.message-sent\",\"version\":1,\"timestamp\":\"2026-12-17T13:05:00Z\",\"data\":{\"text\":\"linha 1\\nlinha 2 ✓\"}}\n\n"
+      },
+      {
+        "reason": "null data",
+        "message": {
+          "id": "m-3",
+          "type": "tars.reset",
+          "version": 1,
+          "timestamp": "2026-12-17T13:06:00Z",
+          "data": null
+        },
+        "frame": "id: m-3\nevent: tars.reset\ndata: {\"id\":\"m-3\",\"type\":\"tars.reset\",\"version\":1,\"timestamp\":\"2026-12-17T13:06:00Z\",\"data\":null}\n\n"
+      },
+      {
+        "reason": "an array payload",
+        "message": {
+          "id": "m-4",
+          "type": "inventory.levels-changed",
+          "version": 1,
+          "timestamp": "2026-12-17T13:05:00Z",
+          "data": [
+            {
+              "sku": "A-1",
+              "quantity": 3
+            }
+          ]
+        },
+        "frame": "id: m-4\nevent: inventory.levels-changed\ndata: {\"id\":\"m-4\",\"type\":\"inventory.levels-changed\",\"version\":1,\"timestamp\":\"2026-12-17T13:05:00Z\",\"data\":[{\"sku\":\"A-1\",\"quantity\":3}]}\n\n"
+      }
+    ]
+  },
+  "targets": {
+    "connections": [
+      {
+        "id": "c1",
+        "tenant": "acme",
+        "user": "42",
+        "groups": [
+          "room-1"
+        ]
+      },
+      {
+        "id": "c2",
+        "groups": []
+      },
+      {
+        "id": "c3",
+        "tenant": "globex",
+        "user": "42",
+        "groups": []
+      }
+    ],
+    "cases": [
+      {
+        "target": {},
+        "delivered": [
+          "c1",
+          "c2",
+          "c3"
+        ]
+      },
+      {
+        "target": {
+          "tenant": "acme"
+        },
+        "delivered": [
+          "c1"
+        ]
+      },
+      {
+        "target": {
+          "user": "42"
+        },
+        "delivered": [
+          "c1",
+          "c3"
+        ]
+      },
+      {
+        "target": {
+          "tenant": "acme",
+          "user": "42"
+        },
+        "delivered": [
+          "c1"
+        ]
+      },
+      {
+        "target": {
+          "group": "room-1"
+        },
+        "delivered": [
+          "c1"
+        ]
+      },
+      {
+        "target": {
+          "connection": "c2"
+        },
+        "delivered": [
+          "c2"
+        ]
+      },
+      {
+        "target": {
+          "tenant": "acme",
+          "group": "room-2"
+        },
+        "delivered": []
+      },
+      {
+        "target": {
+          "user": "7"
+        },
+        "delivered": []
+      }
+    ]
+  },
+  "replay": {
+    "kept": [
+      {
+        "target": {},
+        "message": {
+          "id": "a",
+          "type": "orders.order-paid",
+          "version": 1,
+          "timestamp": "2026-12-17T13:05:00Z",
+          "data": {
+            "orderId": "1"
+          }
+        }
+      },
+      {
+        "target": {
+          "user": "42"
+        },
+        "message": {
+          "id": "b",
+          "type": "orders.order-paid",
+          "version": 1,
+          "timestamp": "2026-12-17T13:05:00Z",
+          "data": {
+            "orderId": "2"
+          }
+        }
+      },
+      {
+        "target": {
+          "tenant": "acme"
+        },
+        "message": {
+          "id": "c",
+          "type": "orders.order-paid",
+          "version": 1,
+          "timestamp": "2026-12-17T13:05:00Z",
+          "data": {
+            "orderId": "3"
+          }
+        }
+      },
+      {
+        "target": {},
+        "message": {
+          "id": "d",
+          "type": "orders.order-paid",
+          "version": 1,
+          "timestamp": "2026-12-17T13:05:00Z",
+          "data": {
+            "orderId": "4"
+          }
+        }
+      }
+    ],
+    "connection": {
+      "id": "c9",
+      "tenant": "acme",
+      "user": "7",
+      "groups": []
+    },
+    "cases": [
+      {
+        "reason": "the messages after it that the connection matches",
+        "lastEventId": "a",
+        "sends": [
+          "c",
+          "d"
+        ]
+      },
+      {
+        "reason": "the newest: nothing to send",
+        "lastEventId": "d",
+        "sends": []
+      },
+      {
+        "reason": "an id the instance did not keep",
+        "lastEventId": "zzz",
+        "reset": "d"
+      },
+      {
+        "reason": "an instance that kept nothing",
+        "lastEventId": "a",
+        "kept": [],
+        "reset": ""
+      }
+    ]
+  },
+  "clientMessages": {
+    "handles": [
+      "chat.send-message",
+      "chat.typing"
+    ],
+    "cases": [
+      {
+        "text": "{\"type\":\"chat.send-message\",\"id\":\"c-17\",\"data\":{\"text\":\"hi\"}}",
+        "request": {
+          "type": "chat.send-message",
+          "id": "c-17",
+          "data": {
+            "text": "hi"
+          }
+        }
+      },
+      {
+        "text": "{\"type\":\"chat.typing\"}",
+        "request": {
+          "type": "chat.typing"
+        }
+      },
+      {
+        "text": "{\"type\":\"chat.send-message\",\"data\":null}",
+        "request": {
+          "type": "chat.send-message",
+          "data": null
+        }
+      },
+      {
+        "text": "{\"data\":1,\"type\":\"chat.typing\",\"extra\":true}",
+        "request": {
+          "type": "chat.typing",
+          "data": 1
+        }
+      },
+      {
+        "text": "not json",
+        "fails": "Tars.Realtime.InvalidMessage"
+      },
+      {
+        "text": "[1,2]",
+        "fails": "Tars.Realtime.InvalidMessage"
+      },
+      {
+        "text": "\"chat.typing\"",
+        "fails": "Tars.Realtime.InvalidMessage"
+      },
+      {
+        "text": "{\"id\":\"1\"}",
+        "fails": "Tars.Realtime.InvalidMessage"
+      },
+      {
+        "text": "{\"type\":\"Chat.Send\"}",
+        "fails": "Tars.Realtime.InvalidMessage"
+      },
+      {
+        "text": "{\"type\":\"chat\"}",
+        "fails": "Tars.Realtime.InvalidMessage"
+      },
+      {
+        "text": "{\"type\":\"chat.send-message\",\"id\":17}",
+        "fails": "Tars.Realtime.InvalidMessage"
+      },
+      {
+        "text": "{\"type\":\"chat.delete-message\"}",
+        "fails": "Tars.Realtime.UnknownMessage"
+      },
+      {
+        "text": "{\"type\":\"tars.ack\"}",
+        "fails": "Tars.Realtime.UnknownMessage"
+      }
+    ]
+  },
+  "backplane": [
+    {
+      "target": {},
+      "message": {
+        "id": "a",
+        "type": "orders.order-paid",
+        "version": 1,
+        "timestamp": "2026-12-17T13:05:00Z",
+        "data": {
+          "orderId": "1"
+        }
+      },
+      "text": "{\"target\":{},\"message\":{\"id\":\"a\",\"type\":\"orders.order-paid\",\"version\":1,\"timestamp\":\"2026-12-17T13:05:00Z\",\"data\":{\"orderId\":\"1\"}}}"
+    },
+    {
+      "target": {
+        "tenant": "acme",
+        "user": "42"
+      },
+      "message": {
+        "id": "0193e9a2-6c1f-7b3a-9d2e-5f4c3b2a1908",
+        "type": "orders.order-paid",
+        "version": 1,
+        "timestamp": "2026-12-17T13:05:00Z",
+        "data": {
+          "orderId": "42"
+        }
+      },
+      "text": "{\"target\":{\"tenant\":\"acme\",\"user\":\"42\"},\"message\":{\"id\":\"0193e9a2-6c1f-7b3a-9d2e-5f4c3b2a1908\",\"type\":\"orders.order-paid\",\"version\":1,\"timestamp\":\"2026-12-17T13:05:00Z\",\"data\":{\"orderId\":\"42\"}}}"
+    },
+    {
+      "target": {
+        "tenant": "acme",
+        "user": "42",
+        "group": "room-1",
+        "connection": "c1"
+      },
+      "message": {
+        "id": "m-9",
+        "type": "chat.message-sent",
+        "version": 1,
+        "timestamp": "2026-12-17T13:05:00Z",
+        "data": {
+          "text": "oi"
+        }
+      },
+      "text": "{\"target\":{\"tenant\":\"acme\",\"user\":\"42\",\"group\":\"room-1\",\"connection\":\"c1\"},\"message\":{\"id\":\"m-9\",\"type\":\"chat.message-sent\",\"version\":1,\"timestamp\":\"2026-12-17T13:05:00Z\",\"data\":{\"text\":\"oi\"}}}"
+    }
+  ]
+}
