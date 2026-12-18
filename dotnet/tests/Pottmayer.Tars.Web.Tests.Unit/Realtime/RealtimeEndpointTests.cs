@@ -57,6 +57,14 @@ public sealed class RealtimeEndpointTests : IAsyncLifetime
         _app.MapTarsServerSentEvents("/events", o => o.OnConnect = (c, _) => { c.Join("room-1"); return ValueTask.CompletedTask; });
         _app.MapTarsServerSentEvents("/public", o => o.AllowAnonymous = true);
         _app.MapTarsWebSocket("/ws");
+        // Queues one frame more than fits before anything is written: the connection is too far behind from the start.
+        _app.MapTarsWebSocket("/ws-behind", o => o.OnConnect = (c, context) =>
+        {
+            var capacity = context.RequestServices.GetRequiredService<IOptions<Pottmayer.Tars.Web.Realtime.Options.RealtimeOptions>>().Value.SendQueueCapacity;
+            for (var i = 0; i <= capacity; i++)
+                ((Pottmayer.Tars.Web.Realtime.RealtimeConnection)c).SendFrame("{}");
+            return ValueTask.CompletedTask;
+        });
         await _app.StartAsync(Ct);
         _base = new Uri(_app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.First());
         _publisher = _app.Services.GetRequiredService<IRealtimePublisher>();
@@ -187,6 +195,17 @@ public sealed class RealtimeEndpointTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_connection_too_far_behind_closes_with_1013()
+    {
+        using var socket = await OpenSocketAsync("u1", path: "/ws-behind");
+        var buffer = new byte[64];
+        WebSocketReceiveResult result;
+        do result = await socket.ReceiveAsync(buffer, Ct);
+        while (result.MessageType != WebSocketMessageType.Close);
+        ((int?)socket.CloseStatus).Should().Be(1013);
+    }
+
+    [Fact]
     public async Task The_connection_closes_with_4401_when_the_token_expires()
     {
         using var socket = await OpenSocketAsync("u1", expiresIn: TimeSpan.FromSeconds(1));
@@ -219,12 +238,12 @@ public sealed class RealtimeEndpointTests : IAsyncLifetime
 
     private Uri WsBase => new($"ws://{_base.Authority}");
 
-    private async Task<ClientWebSocket> OpenSocketAsync(string user, TimeSpan? expiresIn = null)
+    private async Task<ClientWebSocket> OpenSocketAsync(string user, TimeSpan? expiresIn = null, string path = "/ws")
     {
         var socket = new ClientWebSocket();
         socket.Options.AddSubProtocol("tars.v1");
         socket.Options.SetRequestHeader("Authorization", $"Bearer {TestAuthentication.Token(user, expiresIn)}");
-        await socket.ConnectAsync(new Uri(WsBase, "/ws"), Ct);
+        await socket.ConnectAsync(new Uri(WsBase, path), Ct);
         return socket;
     }
 

@@ -192,4 +192,23 @@ describe('websocket', () => {
     socket.send('x'.repeat(64 * 1024 + 1))
     expect(await code).toBe(1009)
   })
+
+  it('closes a connection that fell too far behind (1013)', async () => {
+    const slow = realtimeHub({ maxBufferedBytes: 64 * 1024 })
+    const slowServer = createServer().listen(0)
+    await new Promise((r) => slowServer.once('listening', r))
+    const slowWs = attachWebSocket(slowServer, '/ws', { ...options, hub: slow })
+    try {
+      const socket = await open(`ws://127.0.0.1:${(slowServer.address() as AddressInfo).port}/ws`, undefined, { authorization: `Bearer ${await token({ sub: 's1' })}` })
+      const code = closed(socket)
+      // A client that stops reading: what the server writes piles up until it passes the limit.
+      socket.pause()
+      for (let i = 0; i < 64; i++) await slow.publish({ user: 's1' }, 'chat.message-sent', { text: 'x'.repeat(256 * 1024) })
+      socket.resume()
+      expect(await code).toBe(1013)
+    } finally {
+      slowWs.close()
+      slowServer.close()
+    }
+  })
 })
