@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Security\Pottmayer.Tars.Security.Signatures.Abstractions\Pottmayer.Tars.Security.Signatures.Abstractions.csproj" />
+  </ItemGroup>
+
+</Project>

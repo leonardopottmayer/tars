@@ -231,3 +231,6 @@ AppPackages/
 .env
 .env.*
 !.env.example
+
+# The .NET webhooks example's local database
+webhooks-example.db*

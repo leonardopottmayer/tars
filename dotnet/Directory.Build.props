@@ -83,6 +83,86 @@
         <Description>TOTP engine over Otp.NET for the Pottmayer.Tars framework.</Description>
       </PropertyGroup>
     </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Web.Http.Signatures.Abstractions'">
+      <PropertyGroup>
+        <Description>Abstractions for HTTP Message Signatures (RFC 9421) in the Pottmayer.Tars framework: the message, the signature input, the signer and the verifier.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Web.Http.Signatures'">
+      <PropertyGroup>
+        <Description>HTTP Message Signatures (RFC 9421) for the Pottmayer.Tars framework: the signature base, the signer and the verifier, and Content-Digest (RFC 9530).</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Web.Http.Webhooks.Abstractions'">
+      <PropertyGroup>
+        <Description>Abstractions for webhooks in the Pottmayer.Tars framework: Standard Webhooks and RFC 9421 signers and verifiers, the webhook profile, the delivery and receiving contracts (publisher, sender, retry policy, store, duplicate store) and error codes.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Web.Http.Webhooks'">
+      <PropertyGroup>
+        <Description>Webhooks for the Pottmayer.Tars framework: Standard Webhooks v1 (HMAC) and v2a (Ed25519) signatures, the RFC 9421 webhook profile, verification with a timestamp tolerance, delivery with the Standard Webhooks retry schedule, and a duplicate store over the Tars cache.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Web.Http.Webhooks.AspNetCore'">
+      <PropertyGroup>
+        <Description>Receiving webhooks in ASP.NET Core for the Pottmayer.Tars framework: a middleware that verifies the signature of the endpoints marked as webhooks, answers 401 with Problem Details, and skips duplicates.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Web.Http.Webhooks.EntityFrameworkCore'">
+      <PropertyGroup>
+        <Description>Webhook endpoints and messages over EF Core for the Pottmayer.Tars framework: messages recorded in the publisher's transaction and claimed by the dispatcher with skip-locked leases.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Web.Realtime.Abstractions'">
+      <PropertyGroup>
+        <Description>Abstractions for realtime server push in the Pottmayer.Tars framework: the message, targets, the publisher, the backplane and replay store ports, connections, WebSocket request handlers and error codes.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Web.Realtime'">
+      <PropertyGroup>
+        <Description>Realtime server push for the Pottmayer.Tars framework: the hub and publisher, the wire of spec/realtime.md (Server-Sent Events frames, the tars.v1 WebSocket messages, the backplane JSON), an in-memory backplane and a store of recent messages for Last-Event-ID reconnects.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Web.Realtime.AspNetCore'">
+      <PropertyGroup>
+        <Description>Server-Sent Events and WebSocket endpoints in ASP.NET Core for the Pottmayer.Tars framework: authenticated and tenant-aware connections, heartbeats, Last-Event-ID replay, request handlers with acks and Problem Details errors, close at token expiry.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Web.Realtime.Redis'">
+      <PropertyGroup>
+        <Description>A Redis pub/sub backplane for Pottmayer.Tars realtime, shared by .NET and Node instances.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Web.Grpc.Abstractions'">
+      <PropertyGroup>
+        <Description>Abstractions for gRPC in the Pottmayer.Tars framework: the error mapper seam and the exception a client reads a Tars error into.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Web.Grpc'">
+      <PropertyGroup>
+        <Description>gRPC for the Pottmayer.Tars framework: Tars errors as gRPC status codes with google.rpc.Status details (ErrorInfo, BadRequest), and a client interceptor that propagates the correlation id and tenant and reads failures back as Tars errors.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Web.Grpc.AspNetCore'">
+      <PropertyGroup>
+        <Description>gRPC services in ASP.NET Core for the Pottmayer.Tars framework: interceptors for Tars errors and [RequiresPermission], and a middleware that turns HTTP refusals into gRPC statuses.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Signatures.Abstractions'">
+      <PropertyGroup>
+        <Description>Abstractions for signatures in the Pottmayer.Tars framework: the signature algorithm seam, keys and the key resolver.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Signatures'">
+      <PropertyGroup>
+        <Description>Signature algorithms for the Pottmayer.Tars framework over .NET: hmac-sha256, ecdsa-p256-sha256 and rsa-pss-sha512, the algorithm catalog and in-memory keys.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Signatures.BouncyCastle'">
+      <PropertyGroup>
+        <Description>The ed25519 signature algorithm over BouncyCastle for the Pottmayer.Tars framework.</Description>
+      </PropertyGroup>
+    </When>
     <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Authorization.Abstractions'">
       <PropertyGroup>
         <Description>Abstractions for per-action permissions in the Pottmayer.Tars framework: permission definitions, catalog, grants store, checker, actor resolver and the [RequiresPermission] attribute.</Description>

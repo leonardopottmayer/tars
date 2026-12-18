@@ -10,8 +10,8 @@ code that changes every 30 seconds (RFC 6238). The wire and storage rules are in
 
 | Package | Level | Role |
 |---|---|---|
-| `Pottmayer.Tars.Security.Totp.Abstractions` | Abstractions | `ITotpService`, `ITotpEngine`, `ITotpCredentialStore`, the records, `TotpErrors`, `TotpOptions` |
-| `Pottmayer.Tars.Security.Totp` | Runtime | `TotpService`, `TotpRules` (step, URI, recovery code hash), options validation, DI |
+| `Pottmayer.Tars.Security.Totp.Abstractions` | Abstractions | `ITotpService`, `ITotpEngine`, `ITotpCredentialStore`, the records, `TotpErrors` |
+| `Pottmayer.Tars.Security.Totp` | Runtime | `TotpService`, `TotpRules` (step, URI, recovery code hash), `TotpOptions` (`.Options`) and its validation, DI |
 | `Pottmayer.Tars.Security.Totp.OtpNet` | Adapter | `OtpNetTotpEngine` over [Otp.NET](https://github.com/kspearrin/Otp.NET) |
 
 The engine does only the RFC 6238 arithmetic: `GenerateSecret()` and `ComputeCode(secret, step)`. The service keeps
@@ -50,6 +50,7 @@ can't both pass:
 ```csharp
 builder.AddTarsTotpOptions();                        // Tars:Security:Totp — Issuer, RecoveryCodeCount
 builder.Services
+    .AddSingleton(TimeProvider.System)               // TotpService needs a clock
     .AddTarsTotp()                                   // TotpService
     .AddTarsTotpOtpNet()                             // the engine
     .AddTarsSecretProtector()                        // the secret at rest (Tars:Security:DataProtection)

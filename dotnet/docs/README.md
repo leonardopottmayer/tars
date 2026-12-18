@@ -51,6 +51,9 @@ This folder gathers the functional documentation of the `Pottmayer.Tars` framewo
   - [Idempotency-Key](./web/idempotency.md): safe retries of `POST` and `PATCH`, scoped to the caller, over any `ICacheStore`
   - [Rate limits](./web/rate-limiting.md): named policies per caller over any `ICacheStore`, with the IETF RateLimit fields
   - [Health checks](./web/health.md): `/health/live` and `/health/ready` in health+json, with checks for databases and Redis
+  - [Webhooks](./web/webhooks.md): Standard Webhooks and RFC 9421 signatures, the signature algorithms, sending through your database on the retry schedule, receiving with duplicate detection
+  - [Realtime](./web/realtime.md): server push over Server-Sent Events and WebSocket, targets and groups, replay on reconnect, an in-memory or Redis backplane
+  - [gRPC](./web/grpc.md): Tars errors as gRPC statuses with `google.rpc` details, permissions, correlation id and tenant on calls
 - [Security / Identity](./security/identity/overview.md): JWT, refresh token, revocation, magic link, API key, OAuth, HTTP transport
   - [Configuration](./security/identity/configuration.md): appsettings, all modes and scenarios
   - [Registration scenarios (DI)](./security/identity/scenarios.md): from minimal to complete

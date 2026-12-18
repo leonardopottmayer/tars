@@ -25,6 +25,9 @@ Everything else (DI, mediator, repositories, options) is **not** spec: each impl
 | [Passkeys](passkeys.md) | WebAuthn ceremonies: the JSON exchange, the options Tars asks for, the checks, the errors |
 | [Health checks](health.md) | liveness and readiness endpoints, the health+json body, status codes |
 | [TOTP](totp.md) | authenticator-app codes: the secret, the enrollment URI, verification without replay, recovery codes |
+| [Webhooks](webhooks.md) | the request, Standard Webhooks and RFC 9421 signatures, verification, delivery and retries |
+| [Realtime](realtime.md) | Server-Sent Events and WebSocket: the message, targets, reconnecting, the `tars.v1` subprotocol, the backplane |
+| [gRPC](grpc.md) | metadata, Tars errors as gRPC status codes and `google.rpc.Status` details, authorization |
 
 Every contract is `v1, draft` until both implementations pass its conformance vectors. Final: JSON and HTTP responses (`dotnet-v0.11.0`, `node-v0.3.0`); permissions and protected data (`dotnet-v0.12.0`, `node-v0.7.0`); events (`dotnet-v0.11.0`, `node-v0.5.0`); passkeys (`dotnet-v0.14.0`, `node-v0.12.0`); headers (`dotnet-v0.16.0`, `node-v0.14.0`); health checks (`dotnet-v0.17.0`, `node-v0.15.0`); TOTP (`dotnet-v0.18.0`, `node-v0.16.0`); tokens (its vectors came after `dotnet-v0.17.0` and `node-v0.15.0`, which already pass them).
 
@@ -39,6 +42,9 @@ Every contract is `v1, draft` until both implementations pass its conformance ve
 | D5 | Correlation id | `X-Correlation-ID` next to `traceparent` |
 | D6 | HTTP bodies | errors as RFC 9457 Problem Details; success bodies without an envelope |
 | D7 | JSON conventions | RFC 3339 dates, decimals as strings, ids as strings, kebab-case enums |
+| D8 | Webhook signatures | Standard Webhooks (default, `v1` HMAC and `v2a` Ed25519); RFC 9421 HTTP Message Signatures per endpoint |
+| D9 | Server push | one message for SSE and WebSocket (the webhook body plus `id`), a `tars.v1` subprotocol of our own instead of SignalR or Socket.IO, so both implementations serve the same clients; Redis pub/sub backplane |
+| D10 | gRPC errors | the HTTP status of the Tars error decides the gRPC code; the Tars code in a `google.rpc.ErrorInfo` (domain `tars`), validation errors in a `google.rpc.BadRequest` |
 
 ## Conformance vectors
 

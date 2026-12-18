@@ -1,5 +1,5 @@
 import { it } from 'vitest'
-import { expectHello, expectProblems, expectUser } from '../../../test-support/example.js'
+import { expectEvents, expectHello, expectProblems, expectUser } from '../../../test-support/example.js'
 import { startIssuer } from '../../../test-support/issuer.js'
 import { GET } from '../app/hello/route.js'
 
@@ -23,6 +23,18 @@ it('next: the current user from a verified token', async () => {
   try {
     const { GET: me } = await import('../app/me/route.js')
     await expectUser((path, headers) => me(new Request(`http://localhost${path}`, { headers })), () => issuer.sign())
+  } finally {
+    issuer.close()
+  }
+})
+
+it('next: an event stream for the signed-in user', async () => {
+  const issuer = await startIssuer()
+  process.env.AUTH_ISSUER = issuer.issuer
+  try {
+    const { GET: events } = await import('../app/events/route.js')
+    const { hub } = await import('../realtime.js')
+    await expectEvents((headers) => events(new Request('http://localhost/events', { headers })), () => issuer.sign(), () => hub.publish({ user: 'user-1' }, 'orders.order-paid', { orderId: '42' }))
   } finally {
     issuer.close()
   }

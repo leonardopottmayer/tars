@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Pottmayer.Tars.Examples.Grpc</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Grpc.AspNetCore" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Core\Pottmayer.Tars.Core.Localization\Pottmayer.Tars.Core.Localization.csproj" />
+    <ProjectReference Include="..\..\src\Multitenancy\Pottmayer.Tars.Multitenancy.AspNetCore\Pottmayer.Tars.Multitenancy.AspNetCore.csproj" />
+    <ProjectReference Include="..\..\src\Observability\Pottmayer.Tars.Observability.AspNetCore\Pottmayer.Tars.Observability.AspNetCore.csproj" />
+    <ProjectReference Include="..\..\src\Web\Pottmayer.Tars.Web.Http\Pottmayer.Tars.Web.Http.csproj" />
+    <ProjectReference Include="..\..\src\Web\Pottmayer.Tars.Web.Grpc\Pottmayer.Tars.Web.Grpc.csproj" />
+    <ProjectReference Include="..\..\src\Web\Pottmayer.Tars.Web.Grpc.AspNetCore\Pottmayer.Tars.Web.Grpc.AspNetCore.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Protobuf Include="Protos\orders.proto" GrpcServices="Both" />
+  </ItemGroup>
+
+</Project>

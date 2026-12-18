@@ -3,6 +3,7 @@ using System.Text.Json;
 using Microsoft.Extensions.Options;
 using Pottmayer.Tars.Core.Primitives.Outcomes;
 using Pottmayer.Tars.Security.Passkeys.Abstractions;
+using Pottmayer.Tars.Security.Passkeys.Options;
 
 namespace Pottmayer.Tars.Security.Passkeys;
 

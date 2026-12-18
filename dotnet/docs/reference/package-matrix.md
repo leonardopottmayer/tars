@@ -119,6 +119,19 @@ See [taxonomy.md](./taxonomy.md) for the complete definition of the levels and c
 | `Pottmayer.Tars.Web.Http.Abstractions` | Abstractions | Optional | HTTP contracts, `HttpProblem`, `TarsErrorCodes`, envelope, wrap decision, pagination |
 | `Pottmayer.Tars.Web.Http` | Runtime | Optional | `HttpResponse`, `DefaultHttpErrorMapper`, `WrapDecisionService` |
 | `Pottmayer.Tars.Web.Http.AspNetCore` | Host Integration | Optional | MVC/Minimal API filters, exception filter, HTTP extensions, options |
+| `Pottmayer.Tars.Web.Http.Signatures.Abstractions` | Abstractions | Optional | RFC 9421 message, signature input, signer and verifier contracts |
+| `Pottmayer.Tars.Web.Http.Signatures` | Runtime | Optional | RFC 9421 signature base, signer, verifier, `ContentDigest` |
+| `Pottmayer.Tars.Web.Http.Webhooks.Abstractions` | Abstractions | Optional | webhook signers and verifiers, publisher, sender, retry policy, delivery and duplicate stores, errors |
+| `Pottmayer.Tars.Web.Http.Webhooks` | Runtime | Optional | Standard Webhooks, the RFC 9421 profile, sender, dispatcher, `WebhooksOptions` |
+| `Pottmayer.Tars.Web.Http.Webhooks.EntityFrameworkCore` | Provider | Optional | endpoint and message tables, transactional publisher, skip-locked delivery store |
+| `Pottmayer.Tars.Web.Http.Webhooks.AspNetCore` | Host Integration | Optional | receiving middleware, `[TarsWebhook]`, `RequireTarsWebhook`, sources |
+| `Pottmayer.Tars.Web.Realtime.Abstractions` | Abstractions | Optional | message, targets, publisher, backplane and replay store ports, connections, WebSocket handlers |
+| `Pottmayer.Tars.Web.Realtime` | Runtime | Optional | hub, the realtime wire, in-memory backplane, store of recent messages, `RealtimeOptions` |
+| `Pottmayer.Tars.Web.Realtime.AspNetCore` | Host Integration | Optional | `MapTarsServerSentEvents`, `MapTarsWebSocket`, query-string token |
+| `Pottmayer.Tars.Web.Realtime.Redis` | Provider | Optional | Redis pub/sub backplane |
+| `Pottmayer.Tars.Web.Grpc.Abstractions` | Abstractions | Optional | `IGrpcErrorMapper`, `TarsGrpcException` |
+| `Pottmayer.Tars.Web.Grpc` | Runtime | Optional | `GrpcErrorMapper`, `TarsGrpcClientInterceptor` |
+| `Pottmayer.Tars.Web.Grpc.AspNetCore` | Host Integration | Optional | error and permission interceptors, `UseTarsGrpcErrors` |
 
 ## Security / Identity
 
@@ -127,6 +140,14 @@ See [taxonomy.md](./taxonomy.md) for the complete definition of the levels and c
 | `Pottmayer.Tars.Security.Identity.Abstractions` | Abstractions | Optional | DTOs, authentication contracts, stores, token services, transport contracts |
 | `Pottmayer.Tars.Security.Identity` | Runtime | Optional | JWT issuance/validation, refresh, revocation, magic link, core policies |
 | `Pottmayer.Tars.Security.Identity.AspNetCore` | Host Integration | Optional | endpoints, HTTP transport, JWT bearer, API key, OAuth |
+
+## Security / Signatures
+
+| Project | Level | Classification | Role |
+|---|---|---|---|
+| `Pottmayer.Tars.Security.Signatures.Abstractions` | Abstractions | Optional | `SignatureKey`, `ISignatureAlgorithm`, `ISignatureKeyResolver` |
+| `Pottmayer.Tars.Security.Signatures` | Runtime | Optional | `hmac-sha256`, `ecdsa-p256-sha256`, `rsa-pss-sha512`, the algorithm catalog, in-memory keys |
+| `Pottmayer.Tars.Security.Signatures.BouncyCastle` | Provider | Optional | `ed25519` over BouncyCastle |
 
 ## User Context
 

@@ -91,7 +91,9 @@ public class Es256TokenTests
     [Fact]
     public async Task A_token_without_the_access_token_type_is_rejected()
     {
-        using var ecdsa = ECDsa.Create();
+        // Not disposed: IdentityModel caches the signature provider per key, so the other tests
+        // that sign with Current reuse this ECDsa.
+        var ecdsa = ECDsa.Create();
         ecdsa.ImportFromPem(Current);
         var handler = new JwtSecurityTokenHandler();
         var token = handler.WriteToken(handler.CreateToken(new SecurityTokenDescriptor

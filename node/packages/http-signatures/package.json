@@ -1,0 +1,31 @@
+{
+  "name": "@leonardopottmayer/tars-http-signatures",
+  "version": "0.16.0",
+  "description": "Tars HTTP Message Signatures (RFC 9421): the signature base, Content-Digest (RFC 9530), and a signer and verifier over the Tars signature algorithms (spec/webhooks.md).",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Leonardo Gian Pottmayer",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/leonardopottmayer/tars",
+    "directory": "node/packages/http-signatures"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "dependencies": {
+    "@leonardopottmayer/tars-signatures": "workspace:*"
+  }
+}

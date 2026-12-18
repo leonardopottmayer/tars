@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Pottmayer.Tars.Security.Passkeys.Abstractions\Pottmayer.Tars.Security.Passkeys.Abstractions.csproj" />
+    <ProjectReference Include="..\Pottmayer.Tars.Security.Passkeys\Pottmayer.Tars.Security.Passkeys.csproj" />
   </ItemGroup>
 
 </Project>

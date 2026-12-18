@@ -14,6 +14,7 @@ namespace Pottmayer.Tars.Messaging.EntityFrameworkCore.DI;
 /// </summary>
 /// <remarks>
 /// <code>
+/// services.AddSingleton(TimeProvider.System);                             // the inbox stamps processed events
 /// services.AddTarsIntegrationEventHandlers(typeof(AgendaModule).Assembly); // the handlers first
 /// services.AddTarsInboxStore();
 /// services.AddTarsInbox(typeof(AgendaModule).Assembly, databaseKey: "agenda");
@@ -35,6 +36,7 @@ public static class InboxServicesDI
     /// <paramref name="assembly"/> in an <see cref="InboxIntegrationEventHandler{T}"/> on
     /// <paramref name="databaseKey"/>, the database those handlers write to. Each handler is its own
     /// consumer, named after its type, so a redelivery skips only the handlers that already succeeded.
+    /// The decorators need a <see cref="TimeProvider"/>: register one (<c>TimeProvider.System</c>).
     /// </summary>
     /// <exception cref="InvalidOperationException">No handler from the assembly is registered yet.</exception>
     public static IServiceCollection AddTarsInbox(this IServiceCollection services, Assembly assembly, string databaseKey)
@@ -42,8 +44,6 @@ public static class InboxServicesDI
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(assembly);
         ArgumentException.ThrowIfNullOrWhiteSpace(databaseKey);
-
-        services.TryAddSingleton(TimeProvider.System);
 
         var handlers = services
             .Select((descriptor, index) => (descriptor, index))

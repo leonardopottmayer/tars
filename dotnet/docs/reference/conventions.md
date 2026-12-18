@@ -46,6 +46,19 @@ foreach (var (asm, life) in handlerAssemblies)
     services.AddTarsIntegrationEventHandlers(asm, life);
 ```
 
+A method registers **only its own piece**, not what that piece depends on: no `TimeProvider.System`, no
+`AddOptions<T>()`, no call to another `AddTars*`. Its XML doc and the package's docs name what else must be
+registered, and the setup example shows those calls:
+
+```csharp
+services.AddSingleton(TimeProvider.System);   // the hub and the replay store need a clock
+services.AddTarsRealtimeHub();
+services.AddTarsMemoryRealtimeReplayStore();
+```
+
+A dependency that is missing fails when the container is built (see [Fail fast at startup](#fail-fast-at-startup)):
+`ValidateOnBuild` names the type that is missing and the service that needs it.
+
 ## `TryAdd` so a consumer can override
 
 Registrations use `TryAdd*` (not `Add*`), so an application that registers its own implementation
@@ -77,6 +90,32 @@ the host from starting, not surface on the first publish in production.
 - Composition validates cross-references (`ValidateComposition`: a route to an undeclared transport, or an
   event routed to a transport that has no producer for it).
 - Required invariants throw in the constructor (`EventTransportMap` rejects a missing default transport).
+- A service that can't be built fails when the container is: an application turns on `ValidateOnBuild` (ASP.NET Core
+  already does in `Development`), so a missing `TimeProvider`, store or resolver stops the host instead of the first call.
+  Register pieces by type so the container can check them; a factory (`sp => …`) is checked only when it runs, so a
+  piece that must be one says what it needs in its XML doc (the inbox decorators need a `TimeProvider`).
+
+```csharp
+builder.Host.UseDefaultServiceProvider(o =>
+{
+    o.ValidateOnBuild = true;   // every registered service can be built
+    o.ValidateScopes = true;    // no scoped service captured by a singleton
+});
+```
 
 The error message names the fix (which method to call, which assembly to register), so the failure is
 actionable at the call site.
+
+## Where exceptions live
+
+Who catches the exception decides where it goes:
+
+- **Consumers catch it → `*.Abstractions`, `public`.** It is part of the contract, like the interface that
+  throws it: code written against the abstractions must be able to `catch (AiException)` without
+  referencing a provider, and swapping the provider must not break that `catch`. Examples: `AiException`,
+  `TelegramException`, `SecretProtectionException`, `PasskeyVerificationException`, `TarsGrpcException`.
+- **Thrown and caught inside one implementation → that implementation, `internal`.** It never crosses the
+  package boundary, so it is not part of any contract (`HttpSignatureException` is caught by
+  `HttpMessageVerifier` and turned into a verification result).
+- **Expected failures that become an HTTP answer** (a not-found, a conflict) need no new type in the
+  framework: the application's exception implements `IExpectedException` from `Pottmayer.Tars.Core.Primitives`.

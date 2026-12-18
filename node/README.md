@@ -35,6 +35,12 @@ written for one framework only: the core is plain TypeScript, and each framework
 | `tars-health` | health checks: `/health/live` and `/health/ready` in health+json, checks in parallel with a timeout, a replaceable body; adapters for Express, Fastify, NestJS and Next.js |
 | `tars-rate-limit` | rate limits (IETF RateLimit fields): named policies per caller over tars-caching, `429` with `Retry-After`; adapters for Express, Fastify, NestJS and Next.js |
 | `tars-idempotency` | Idempotency-Key (IETF draft): a retried `POST` or `PATCH` gets the first answer again instead of running twice; adapters for Express, Fastify, NestJS and Next.js |
+| `tars-signatures` | the signature algorithms of spec/webhooks.md over node:crypto (`hmac-sha256`, `ecdsa-p256-sha256`, `rsa-pss-sha512`, `ed25519`), a catalog you add your own to, trusted keys by id |
+| `tars-http-signatures` | HTTP Message Signatures (RFC 9421): the signature base, Content-Digest (RFC 9530), a signer and a verifier |
+| `tars-webhooks` | webhooks (spec/webhooks.md): Standard Webhooks `v1`/`v2a` and RFC 9421 signatures, delivery on the Standard Webhooks schedule, receiving with duplicate detection; adapters for Express, Fastify, NestJS and Next.js |
+| `tars-webhooks-sql` | the webhook endpoints and messages in SQL tables shared with .NET, written in the publisher's transaction and claimed with skip-locked dialects |
+| `tars-realtime` | server push (spec/realtime.md) over Server-Sent Events and WebSocket: targets and groups, replay on reconnect, an in-memory or Redis backplane shared with .NET; `node:http`, Express, Fastify, NestJS and Next.js (event streams) |
+| `tars-grpc` | gRPC (spec/grpc.md): Tars errors as statuses with `google.rpc` details and back; services and a client interceptor for `@grpc/grpc-js` with the correlation id, user, tenant and permissions |
 | `tars-feature-flags` | global switches declared in code with a default and a parent, overrides from your store cached in tars-caching, read through OpenFeature with the Tars provider, a 404 `Tars.FeatureDisabled`; plugs into tars-authorization; adapters for Express, Fastify, NestJS and Next.js |
 | `tars-email` | one `EmailSender` contract and a logging sender for development and tests |
 | `tars-email-smtp` | e-mail over SMTP with nodemailer |
@@ -135,6 +141,110 @@ export const POST = withTarsHttp(withIdempotency(createOrder, engine))
   `rawBody: true`; without them the middleware fails instead of guessing. Fastify's hooks keep them themselves.
 - **Claims** use the cache's atomic `setIfAbsent` and expire after 1 minute (`claimTimeoutMs`), so a process that dies
   mid-request does not hold a key. The kept record is the JSON .NET writes: both can share one Redis.
+
+## Webhooks
+
+```ts
+const algorithms = signatureAlgorithmCatalog() // the four of the spec; put your own first to add or replace one
+
+// Sending: endpoints and messages in your database, recorded in the transaction of the change
+const { repository, publisher, deliveryStore } = sqlWebhooks(database) // sql/webhooks.{postgres,sqlite}.sql
+const id = randomUUID()
+await repository.addEndpoint({ id, url, scheme: 'standard-webhooks', eventTypes: ['orders.order-paid'], owner: tenantId,
+  protectedSecret: protector.protect(newStandardSecret(), protectionContext(id)), createdAt: new Date() })
+await database.unitOfWork.run(async () => {
+  await saveOrder(order)
+  await publisher.publish({ id: order.eventId, type: 'orders.order-paid', version: 1, occurredAt: new Date(), data: { orderId: order.id } }, tenantId)
+})
+const dispatcher = webhookDispatcher({
+  store: deliveryStore,
+  sender: httpWebhookSender({ protector, standardSigner: standardWebhookSigner(algorithms) }),
+})
+dispatcher.start() // any number of instances; stop() on shutdown
+
+// Receiving
+const receiver = webhookReceiver({
+  sources: { acme: { keys: [process.env.ACME_WEBHOOK_SECRET!] } },
+  duplicates: cacheDuplicateStore(cache), // Redis when several instances receive
+  standardVerifier: standardWebhookVerifier({ algorithms }),
+})
+// Express (and NestJS, with NestFactory.create(..., { rawBody: true }))
+app.use(express.json({ verify: keepRawBody }))
+app.post('/hooks/acme', webhook(receiver, 'acme'), handleAcme)
+// Fastify
+app.post('/hooks/acme', { ...webhookHooks(receiver, 'acme') }, handleAcme)
+// Next.js
+export const POST = withTarsHttp(withWebhook(handleAcme, receiver, 'acme'))
+```
+
+- **Signatures**: Standard Webhooks keys carry their prefix (`whsec_` for `v1`, `whsk_`/`whpk_` for `v2a`, which also
+  signs the endpoint id); several keys sign or are trusted at once, for rotation. RFC 9421 endpoints use the webhook
+  profile (`httpSignatureWebhookSigner`/`Verifier`), whose keys come from a `SignatureKeyResolver`. A failed check throws
+  `401 Tars.Webhooks.InvalidSignature`, or `Tars.Webhooks.TimestampOutOfRange` past the 5-minute tolerance.
+- **Delivery**: `2xx` delivered; `410` fails and disables the endpoint; anything else, no redirects followed and 15 s
+  without an answer included, retries on the Standard Webhooks schedule (5 s to 24 h, ten attempts, up to 10% jitter),
+  no earlier than `Retry-After` on `429` and `503`. An endpoint failing for 5 days with nothing delivered is disabled.
+  `repository.resend(messageId)` sends a message again with the same `webhook-id`. Delivery is at-least-once.
+  The dispatcher deletes delivered messages older than 7 days (its `retentionMs`; `0` keeps them), every hour
+  (`purgeIntervalMs`), `purgeBatchSize` (500) rows at a time; `purgeOnce()` does it now. Failed messages stay.
+- **Receiving**: each source names its scheme and keys, checked when the receiver is created. A repeated `webhook-id`
+  is answered `204` without running the route; when the route throws or answers other than `2xx`, the id is released
+  for the sender's retry. Ids are kept 4 days (`retentionMs`), past the last retry, since a retry is signed anew.
+  An RFC 9421 source with `httpSignatureKeys` trusts only those, instead of the verifier's shared resolver.
+- **Shared with .NET**: the tables, the payload and every signature (spec/conformance/webhooks.json), so either side
+  can send to or receive from the other. `examples/webhooks` proves it: with `TARS_DOTNET_WEBHOOKS_EXAMPLE` set to the
+  built `dotnet/examples/Pottmayer.Tars.Examples.Webhooks` dll, its interop test has each send to the other.
+
+## Realtime
+
+```ts
+const hub = realtimeHub({
+  backplane: redisBackplane({ publisher: redis, subscriber: redis.duplicate() }), // default: in memory, one instance
+  handlers: { 'chat.send-message': async (request, connection) => ({ messageId: await send(request.data) }) },
+})
+const realtime = { hub, authenticate: bearer({ issuer, audience }), tenants, onConnect: (connection) => connection.join('lobby') }
+
+const events = serverSentEvents(realtime)                          // tars-realtime/node
+// Express, NestJS (a controller with @Req() and @Res()), node:http
+app.get('/events', events)
+attachWebSocket(server, '/ws', realtime)                           // the server listen() returns; app.getHttpServer() in NestJS
+// Fastify
+app.get('/events', (req, reply) => (reply.hijack(), events(req.raw, reply.raw)))
+attachWebSocket(app.server, '/ws', realtime)
+// Next.js (event streams only: a route handler can't hold a WebSocket)
+export const GET = serverSentEvents(realtime)                      // tars-realtime/fetch
+
+await hub.publish({ tenant: 'acme', user: '42' }, 'orders.order-paid', { orderId: '42' })
+```
+
+- **Connections**: the user and the tenant are resolved when the connection opens, as for a request; without a user it
+  is refused with `401` (`allowAnonymous` lets it in). A browser can't send headers: use the token cookie of `bearer`,
+  or `queryToken: true` for `?access_token=`. The token's `exp` ends the connection (`4401`, or the end of the stream).
+- **Event streams** reconnect with `Last-Event-ID`: the instance sends what the connection missed from the last 1000
+  messages (5 minutes), else `tars.reset`. A `: ping` goes out after 15 s without a frame.
+- **WebSocket** (`tars.v1`): a client request `{ type, id?, data? }` runs its handler with the connection's user, tenant
+  and correlation id, and is answered `tars.ack` or `tars.error` (Problem Details). Binary frames close with `1003`,
+  messages over 64 KiB with `1009`, a client too far behind with `1013`.
+- **Several instances**: the Redis backplane (`tars:realtime`) carries the same JSON as .NET's, so Node and .NET
+  instances serve the same clients.
+
+## gRPC
+
+```ts
+server.addService(definition, tarsService(definition, {
+  GetOrder: async (request) => (await orders.find(request.id)) ?? throwNotFound(), // a TarsError becomes its status
+  WatchOrders: async function* (request) { yield* orders.watch(request.tenant) },
+}, { authenticate: bearer({ issuer, audience }), tenants, authorization: authz, permissions: { GetOrder: 'orders.read' } }))
+
+const client = new Orders(address, credentials, { interceptors: [tarsClientInterceptor] }) // sends the correlation id and tenant
+client.GetOrder({ id }, (error, order) => { if (error) throw tarsErrorOf(error) })      // the Tars error back
+```
+
+Failures carry `grpc-status-details-bin` with the Tars code (`ErrorInfo`) and field errors (`BadRequest`), byte for byte
+as .NET writes them, so either side reads the other's. A method that requires permissions fails with `UNAUTHENTICATED`
+without a user and `PERMISSION_DENIED` without the permission. `toGrpcStatus` and `fromGrpcStatus` (the package root)
+work with any gRPC library. `examples/grpc` serves the same Orders service as `dotnet/examples/Pottmayer.Tars.Examples.Grpc`;
+with `TARS_DOTNET_GRPC_EXAMPLE` set to that example's built dll, its interop test has each call the other.
 
 ## Health checks
 
@@ -498,6 +608,8 @@ The baseline follows the devkit: Node 24 (`.nvmrc`), pnpm, strict TypeScript, ES
 node/
   packages/<name>/       one folder per package: src/, test/, package.json, tsconfig.json
   examples/<framework>/  express, fastify, nest, next, awilix: each starts the app and calls it in a test
+  examples/webhooks/     sends and receives over SQLite, and against the .NET example
+  examples/grpc/         an Orders service on grpc-js, and calls to and from the .NET example
 ```
 
 ## Commands

@@ -10,8 +10,8 @@ key. The wire rules are in [spec/passkeys.md](../../../../spec/passkeys.md).
 
 | Package | Level | Role |
 |---|---|---|
-| `Pottmayer.Tars.Security.Passkeys.Abstractions` | Abstractions | `IPasskeyService`, `IPasskeyEngine`, the stores, the records, `PasskeyErrors`, `PasskeysOptions` |
-| `Pottmayer.Tars.Security.Passkeys` | Runtime | `PasskeyService`, `InMemoryPasskeyCeremonyStore`, options validation, DI |
+| `Pottmayer.Tars.Security.Passkeys.Abstractions` | Abstractions | `IPasskeyService`, `IPasskeyEngine`, the stores, the records, `PasskeyErrors` |
+| `Pottmayer.Tars.Security.Passkeys` | Runtime | `PasskeyService`, `InMemoryPasskeyCeremonyStore`, `PasskeysOptions` (`.Options`) and its validation, DI |
 | `Pottmayer.Tars.Security.Passkeys.Fido2` | Adapter | `Fido2PasskeyEngine` over [Fido2NetLib](https://github.com/passwordless-lib/fido2-net-lib) |
 
 The engine does only the WebAuthn checks (origin, RP ID, challenge, type, user verification, signature).
@@ -73,6 +73,7 @@ The options are validated at startup.
 ## Registration
 
 ```csharp
+builder.Services.AddSingleton(TimeProvider.System);    // the service and the ceremony store need a clock
 builder.AddTarsPasskeysOptions();
 builder.Services.AddTarsPasskeys();
 builder.Services.AddTarsPasskeysInMemoryCeremonyStore();   // one instance; several need a shared store

@@ -1,0 +1,39 @@
+{
+  "name": "@leonardopottmayer/tars-webhooks-sql",
+  "version": "0.16.0",
+  "description": "Tars webhooks in SQL: endpoints, messages written in the publisher's transaction, and the dispatcher's skip-locked claims, over tars-data-sql's dialects (PostgreSQL and SQLite scripts included).",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./sql/*": "./sql/*"
+  },
+  "files": [
+    "dist",
+    "sql"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Leonardo Gian Pottmayer",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/leonardopottmayer/tars",
+    "directory": "node/packages/webhooks-sql"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "dependencies": {
+    "@leonardopottmayer/tars-data": "workspace:*",
+    "@leonardopottmayer/tars-data-sql": "workspace:*",
+    "@leonardopottmayer/tars-webhooks": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1",
+    "pg": "^8.23.1"
+  }
+}
