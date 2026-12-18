@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-core",
-  "version": "0.16.1",
+  "version": "0.17.0",
   "description": "Tars core: error codes, error types, Problem Details and decimal strings.",
   "type": "module",
   "exports": {

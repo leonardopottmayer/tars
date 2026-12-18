@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-realtime",
-  "version": "0.16.1",
+  "version": "0.17.0",
   "description": "Tars realtime: server push over Server-Sent Events and WebSocket with targets, groups, replay on reconnect and an in-memory or Redis backplane, for node:http, Express, Fastify, NestJS and the Fetch API (spec/realtime.md).",
   "type": "module",
   "exports": {

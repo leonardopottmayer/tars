@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-webhooks-sql",
-  "version": "0.16.0",
+  "version": "0.17.0",
   "description": "Tars webhooks in SQL: endpoints, messages written in the publisher's transaction, and the dispatcher's skip-locked claims, over tars-data-sql's dialects (PostgreSQL and SQLite scripts included).",
   "type": "module",
   "exports": {

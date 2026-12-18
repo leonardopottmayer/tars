@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-signatures",
-  "version": "0.16.0",
+  "version": "0.17.0",
   "description": "Tars signature algorithms over node:crypto: hmac-sha256, ecdsa-p256-sha256, rsa-pss-sha512 and ed25519, a catalog an application adds its own to, and the trusted keys by id (spec/webhooks.md).",
   "type": "module",
   "exports": {

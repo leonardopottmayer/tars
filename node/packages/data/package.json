@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-data",
-  "version": "0.16.1",
+  "version": "0.17.0",
   "description": "Tars data: the unit of work on AsyncLocalStorage for any database or ORM, and the transactional outbox and inbox of tars-messaging, as ports. SQL databases come in tars-data-sql, MongoDB in tars-data-mongodb.",
   "type": "module",
   "exports": {
