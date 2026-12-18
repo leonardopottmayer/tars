@@ -1,0 +1,13 @@
+{
+  "name": "tars-example-grpc",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@grpc/grpc-js": "^1.14.7",
+    "@grpc/proto-loader": "^0.8.1",
+    "@leonardopottmayer/tars-context": "workspace:*",
+    "@leonardopottmayer/tars-core": "workspace:*",
+    "@leonardopottmayer/tars-grpc": "workspace:*",
+    "@leonardopottmayer/tars-multitenancy": "workspace:*"
+  }
+}

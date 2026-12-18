@@ -243,7 +243,8 @@ client.GetOrder({ id }, (error, order) => { if (error) throw tarsErrorOf(error) 
 Failures carry `grpc-status-details-bin` with the Tars code (`ErrorInfo`) and field errors (`BadRequest`), byte for byte
 as .NET writes them, so either side reads the other's. A method that requires permissions fails with `UNAUTHENTICATED`
 without a user and `PERMISSION_DENIED` without the permission. `toGrpcStatus` and `fromGrpcStatus` (the package root)
-work with any gRPC library.
+work with any gRPC library. `examples/grpc` serves the same Orders service as `dotnet/examples/Pottmayer.Tars.Examples.Grpc`;
+with `TARS_DOTNET_GRPC_EXAMPLE` set to that example's built dll, its interop test has each call the other.
 
 ## Health checks
 
@@ -608,6 +609,7 @@ node/
   packages/<name>/       one folder per package: src/, test/, package.json, tsconfig.json
   examples/<framework>/  express, fastify, nest, next, awilix: each starts the app and calls it in a test
   examples/webhooks/     sends and receives over SQLite, and against the .NET example
+  examples/grpc/         an Orders service on grpc-js, and calls to and from the .NET example
 ```
 
 ## Commands
