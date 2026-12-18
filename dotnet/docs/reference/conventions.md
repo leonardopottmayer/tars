@@ -56,8 +56,8 @@ services.AddTarsRealtimeHub();
 services.AddTarsMemoryRealtimeReplayStore();
 ```
 
-A dependency that is missing still fails at startup (see [Fail fast at startup](#fail-fast-at-startup)), with a
-message that names the method to call.
+A dependency that is missing fails when the container is built (see [Fail fast at startup](#fail-fast-at-startup)):
+`ValidateOnBuild` names the type that is missing and the service that needs it.
 
 ## `TryAdd` so a consumer can override
 
@@ -90,6 +90,18 @@ the host from starting, not surface on the first publish in production.
 - Composition validates cross-references (`ValidateComposition`: a route to an undeclared transport, or an
   event routed to a transport that has no producer for it).
 - Required invariants throw in the constructor (`EventTransportMap` rejects a missing default transport).
+- A service that can't be built fails when the container is: an application turns on `ValidateOnBuild` (ASP.NET Core
+  already does in `Development`), so a missing `TimeProvider`, store or resolver stops the host instead of the first call.
+  Register pieces by type so the container can check them; a factory (`sp => …`) is checked only when it runs, so a
+  piece that must be one says what it needs in its XML doc (the inbox decorators need a `TimeProvider`).
+
+```csharp
+builder.Host.UseDefaultServiceProvider(o =>
+{
+    o.ValidateOnBuild = true;   // every registered service can be built
+    o.ValidateScopes = true;    // no scoped service captured by a singleton
+});
+```
 
 The error message names the fix (which method to call, which assembly to register), so the failure is
 actionable at the call site.
