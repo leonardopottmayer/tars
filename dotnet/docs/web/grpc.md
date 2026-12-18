@@ -72,3 +72,10 @@ call credentials.
 
 Register your own `IGrpcErrorMapper` instead of `AddTarsGrpcErrorMapper` to change the codes or the details. Without one,
 the server interceptors stop the host from starting.
+
+## Example
+
+[`dotnet/examples/Pottmayer.Tars.Examples.Grpc`](../../examples/Pottmayer.Tars.Examples.Grpc) serves an Orders service
+with Tars errors, the correlation id and the tenant; with `Upstream` set, its Relay methods call another Orders service
+through the client interceptor. Its tests run two instances over HTTP/2. Node's `node/examples/grpc` serves the same
+service, and its interop test has each call the other.

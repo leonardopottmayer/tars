@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package tars.examples;
+
+option csharp_namespace = "Pottmayer.Tars.Examples.Grpc.Protos";
+
+// The Orders service of the .NET and the Node gRPC examples; both serve it the same way. The Relay methods call the
+// Orders service at the configured upstream and answer what it answered, its failures included.
+service Orders {
+  // "missing" fails with NOT_FOUND, "" with INVALID_ARGUMENT (a field error on #/id), "boom" with INTERNAL.
+  rpc Get (GetOrderRequest) returns (Order);
+  // The correlation id and the tenant the call arrived with.
+  rpc Whoami (WhoamiRequest) returns (Caller);
+  rpc RelayGet (GetOrderRequest) returns (Order);
+  rpc RelayWhoami (WhoamiRequest) returns (Caller);
+}
+
+message GetOrderRequest {
+  string id = 1;
+}
+
+message Order {
+  string id = 1;
+  string served_by = 2;
+}
+
+message WhoamiRequest {}
+
+message Caller {
+  string correlation_id = 1;
+  string tenant = 2;
+  string served_by = 3;
+}
