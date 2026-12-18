@@ -58,7 +58,8 @@ public class AuthorizationTests
         services.AddLogging();
         services.AddOpenFeature(o => o.AddTarsFeatureFlagProvider());
         extra?.Invoke(services);
-        var sp = services.BuildServiceProvider();
+        // As an ASP.NET Core app in Development: a singleton that reads a scoped service from the root fails here.
+        var sp = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
         sp.GetRequiredService<IFeatureLifecycleManager>().EnsureInitializedAsync().GetAwaiter().GetResult();
         return sp;
     }
@@ -213,7 +214,8 @@ public class AuthorizationTests
         var store = new FakeStore { ["admin"] = new(["*"], [], []) };
         using var sp = Build(store);
         sp.GetRequiredService<InMemoryFeatureFlagStore>().Set("finances", false);
-        var gate = sp.GetRequiredService<AuthorizationGate>();
+        using var scope = sp.CreateScope();
+        var gate = scope.ServiceProvider.GetRequiredService<AuthorizationGate>();
 
         var error = await gate.CheckAsync("admin", ["finances.imports.run"], Ct);
 
@@ -228,8 +230,9 @@ public class AuthorizationTests
     {
         var store = new FakeStore { ["u1"] = new(["finances.cards.read"], [], []) };
         using var sp = Build(store);
+        using var scope = sp.CreateScope();
 
-        var error = await sp.GetRequiredService<AuthorizationGate>().CheckAsync(subject, ["finances.cards.read", "finances.cards.delete"], Ct);
+        var error = await scope.ServiceProvider.GetRequiredService<AuthorizationGate>().CheckAsync(subject, ["finances.cards.read", "finances.cards.delete"], Ct);
 
         error!.Type.Should().Be(ErrorType.Forbidden);
         error.Code.Should().Be(AuthorizationErrors.Denied);
@@ -240,8 +243,9 @@ public class AuthorizationTests
     {
         var store = new FakeStore { ["u1"] = new(["finances.cards.*"], [], []) };
         using var sp = Build(store);
+        using var scope = sp.CreateScope();
 
-        (await sp.GetRequiredService<AuthorizationGate>().CheckAsync("u1", ["finances.cards.read", "finances.cards.delete"], Ct))
+        (await scope.ServiceProvider.GetRequiredService<AuthorizationGate>().CheckAsync("u1", ["finances.cards.read", "finances.cards.delete"], Ct))
             .Should().BeNull();
     }
 
