@@ -211,6 +211,8 @@ export interface HttpSignatureVerificationPolicy {
   toleranceMs?: number
   /** The algorithms accepted; undefined accepts every one in the catalog. */
   allowedAlgorithms?: string[]
+  /** The keys trusted for this check; undefined uses the verifier's. */
+  keys?: SignatureKeyResolver
 }
 
 /** `valid`; `invalid`: missing, malformed, unknown, not allowed or not verifying; `out-of-time`: outside the window. */
@@ -234,8 +236,8 @@ export interface HttpMessageVerifier {
 
 export interface HttpMessageVerifierDeps {
   algorithms: SignatureAlgorithmCatalog
-  /** The keys the application trusts. */
-  keys: SignatureKeyResolver
+  /** The keys the application trusts, unless a policy brings its own. */
+  keys?: SignatureKeyResolver
   /** The clock, in milliseconds. Default `Date.now`. */
   now?: () => number
 }
@@ -270,7 +272,9 @@ export function httpMessageVerifier({ algorithms, keys, now = Date.now }: HttpMe
       const input: HttpSignatureInput = { label: policy.label, components: list.items, parameters }
 
       const keyId = param(input, 'keyid')
-      const key = typeof keyId === 'string' ? await keys.find(keyId) : undefined
+      const trusted = policy.keys ?? keys
+      if (!trusted) throw new Error('No keys to verify with: give the verifier keys, or the policy its own.')
+      const key = typeof keyId === 'string' ? await trusted.find(keyId) : undefined
       if (!key) return invalid('The key is missing or not trusted.')
       const alg = param(input, 'alg')
       if (alg !== undefined && alg !== key.algorithm) return invalid(`The alg parameter '${alg}' is not the key's algorithm.`)

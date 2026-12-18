@@ -123,6 +123,22 @@ public class WebhookDispatcherTests
         (await sender.SendAsync(Delivery(), TestContext.Current.CancellationToken)).StatusCode.Should().BeNull();
     }
 
+    [Fact]
+    public async Task Purges_what_was_delivered_before_the_retention()
+    {
+        var options = Microsoft.Extensions.Options.Options.Create(new WebhooksOptions());
+        var store = new StubStore([]);
+        var dispatcher = new WebhookDispatcher(store, new StubSender(_ => new(204)), new StandardWebhookRetryPolicy(options), options, new Clock(), NullLogger<WebhookDispatcher>.Instance);
+        (await dispatcher.PurgeOnceAsync(TestContext.Current.CancellationToken)).Should().Be(3);
+        store.Purged.Should().Be((Now - TimeSpan.FromDays(7), 500));
+
+        options.Value.PurgeEnabled = false;
+        store = new StubStore([]);
+        dispatcher = new WebhookDispatcher(store, new StubSender(_ => new(204)), new StandardWebhookRetryPolicy(options), options, new Clock(), NullLogger<WebhookDispatcher>.Instance);
+        (await dispatcher.PurgeOnceAsync(TestContext.Current.CancellationToken)).Should().Be(0);
+        store.Purged.Should().BeNull();
+    }
+
     private static Task<(StubStore, IReadOnlyList<WebhookDeliveryResult>)> Dispatch(
         WebhookAttemptResult answer, int attempts = 0, DateTimeOffset? failingSince = null, bool disabled = false)
         => Dispatch(new StubSender(_ => answer), attempts, failingSince, disabled);
@@ -177,6 +193,14 @@ public class WebhookDispatcherTests
         {
             Recorded = results;
             return Task.CompletedTask;
+        }
+
+        public (DateTimeOffset Before, int BatchSize)? Purged { get; private set; }
+
+        public Task<int> PurgeAsync(DateTimeOffset deliveredBefore, int batchSize, CancellationToken cancellationToken = default)
+        {
+            Purged = (deliveredBefore, batchSize);
+            return Task.FromResult(3);
         }
     }
 

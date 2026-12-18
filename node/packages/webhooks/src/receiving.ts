@@ -1,4 +1,5 @@
 import type { Cache } from '@leonardopottmayer/tars-caching'
+import type { SignatureKeyResolver } from '@leonardopottmayer/tars-signatures'
 import type { WebhookScheme } from './delivery.js'
 import {
   type HeaderField,
@@ -16,6 +17,8 @@ export interface WebhookSource {
   keys?: string[]
   /** Standard Webhooks `v2a`: the endpoint id the sender signs. */
   endpointId?: string
+  /** RFC 9421: the keys trusted for this source only; undefined trusts the message verifier's. */
+  httpSignatureKeys?: SignatureKeyResolver
 }
 
 /** The `webhook-id`s already processed, per source, so a redelivery isn't processed twice. */
@@ -44,7 +47,7 @@ export interface WebhookReceiverOptions {
   duplicates: WebhookDuplicateStore
   /** Needed when a source uses Standard Webhooks. */
   standardVerifier?: StandardWebhookVerifier
-  /** Needed when a source uses RFC 9421; its message verifier holds the trusted keys. */
+  /** Needed when a source uses RFC 9421; its message verifier holds the keys of the sources without their own. */
   httpSignatureVerifier?: HttpSignatureWebhookVerifier
 }
 
@@ -74,7 +77,7 @@ export function webhookReceiver({ sources, duplicates, standardVerifier, httpSig
       if (!source) throw new Error(`No webhook source '${name}' is configured.`)
       if ((source.scheme ?? 'standard-webhooks') === 'standard-webhooks')
         standardVerifier!.verify(webhook, { keys: source.keys!, ...(source.endpointId && { endpointId: source.endpointId }) })
-      else await httpSignatureVerifier!.verify(webhook)
+      else await httpSignatureVerifier!.verify(webhook, source.httpSignatureKeys)
 
       // Both schemes sign the webhook-id, so it is there once the signature verified.
       const id = webhook.headers.find(([k]) => k.toLowerCase() === WebhookHeaders.Id)![1]

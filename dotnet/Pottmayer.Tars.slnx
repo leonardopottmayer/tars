@@ -1,4 +1,8 @@
 <Solution>
+  <Folder Name="/examples/">
+    <Project Path="examples/Pottmayer.Tars.Examples.Webhooks/Pottmayer.Tars.Examples.Webhooks.csproj" />
+    <Project Path="examples/Pottmayer.Tars.Examples.Webhooks.Tests/Pottmayer.Tars.Examples.Webhooks.Tests.csproj" />
+  </Folder>
   <Folder Name="/src/" />
   <Folder Name="/src/Ai/">
     <Project Path="src/Ai/Pottmayer.Tars.Ai.Abstractions/Pottmayer.Tars.Ai.Abstractions.csproj" />
@@ -126,6 +130,7 @@
     <Project Path="tests/Pottmayer.Tars.Data.Tests.Unit/Pottmayer.Tars.Data.Tests.Unit.csproj" />
     <Project Path="tests/Pottmayer.Tars.Multitenancy.Tests.Unit/Pottmayer.Tars.Multitenancy.Tests.Unit.csproj" />
     <Project Path="tests/Pottmayer.Tars.Web.Tests.Unit/Pottmayer.Tars.Web.Tests.Unit.csproj" />
+    <Project Path="tests/Pottmayer.Tars.Web.Tests.Integration/Pottmayer.Tars.Web.Tests.Integration.csproj" />
     <Project Path="tests/Pottmayer.Tars.Security.Tests.Unit/Pottmayer.Tars.Security.Tests.Unit.csproj" />
     <Project Path="tests/Pottmayer.Tars.UserContext.Tests.Unit/Pottmayer.Tars.UserContext.Tests.Unit.csproj" />
     <Project Path="tests/Pottmayer.Tars.Observability.Tests.Unit/Pottmayer.Tars.Observability.Tests.Unit.csproj" />

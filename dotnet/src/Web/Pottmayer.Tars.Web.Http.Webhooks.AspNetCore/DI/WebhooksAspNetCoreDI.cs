@@ -1,7 +1,10 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
+using Pottmayer.Tars.Security.Signatures;
+using Pottmayer.Tars.Security.Signatures.Abstractions;
 using Pottmayer.Tars.Web.Http.Webhooks.Abstractions;
 using Pottmayer.Tars.Web.Http.Webhooks.AspNetCore.Middleware;
 using Pottmayer.Tars.Web.Http.Webhooks.AspNetCore.Options;
@@ -36,6 +39,18 @@ public static class WebhooksAspNetCoreDI
         if (configure is not null)
             ob.Configure(configure);
         return ob;
+    }
+
+    /// <summary>
+    /// Trusts <paramref name="keys"/> for the RFC 9421 webhooks of <paramref name="source"/> only: an
+    /// <see cref="ISignatureKeyResolver"/> keyed by the source's name. Register your own keyed resolver to read them elsewhere.
+    /// </summary>
+    public static IServiceCollection AddTarsWebhookSourceKeys(this IServiceCollection services, string source, params IEnumerable<SignatureKey> keys)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentException.ThrowIfNullOrWhiteSpace(source);
+        services.TryAddKeyedSingleton<ISignatureKeyResolver>(source, new InMemorySignatureKeyResolver(keys));
+        return services;
     }
 
     /// <summary>Adds the middleware. Fails at startup when no <see cref="IWebhookDuplicateStore"/> is registered.</summary>

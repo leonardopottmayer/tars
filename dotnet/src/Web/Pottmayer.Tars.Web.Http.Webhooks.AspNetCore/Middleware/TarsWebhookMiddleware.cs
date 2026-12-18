@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Pottmayer.Tars.Core.Primitives.Outcomes;
+using Pottmayer.Tars.Security.Signatures.Abstractions;
 using Pottmayer.Tars.Web.Http.Abstractions;
 using Pottmayer.Tars.Web.Http.AspNetCore.Extensions;
 using Pottmayer.Tars.Web.Http.Webhooks.Abstractions;
@@ -71,7 +72,7 @@ public sealed class TarsWebhookMiddleware(RequestDelegate next)
                     .Verify(incoming, new StandardWebhookKeys(source.Keys, source.EndpointId));
             case WebhookScheme.HttpSignatures:
                 return await Required<IHttpSignatureWebhookVerifier>(services, "AddTarsHttpSignatureWebhookVerifier")
-                    .VerifyAsync(incoming, ct).ConfigureAwait(false);
+                    .VerifyAsync(incoming, services.GetKeyedService<ISignatureKeyResolver>(name), ct).ConfigureAwait(false);
             default:
                 throw new NotSupportedException($"Unknown webhook scheme {source.Scheme}.");
         }

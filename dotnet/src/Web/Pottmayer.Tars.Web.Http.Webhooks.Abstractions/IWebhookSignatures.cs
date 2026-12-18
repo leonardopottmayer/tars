@@ -30,6 +30,9 @@ public interface IHttpSignatureWebhookSigner
 /// <summary>Verifies a webhook signed with the RFC 9421 webhook profile, against the trusted keys.</summary>
 public interface IHttpSignatureWebhookVerifier
 {
-    /// <summary>Success when the signature verifies and meets the profile; otherwise a <see cref="WebhookErrors"/> error.</summary>
-    ValueTask<Result> VerifyAsync(IncomingWebhook webhook, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Success when the signature verifies and meets the profile; otherwise a <see cref="WebhookErrors"/> error.
+    /// <paramref name="trusted"/> are the sender's keys; <c>null</c> trusts the registered <see cref="ISignatureKeyResolver"/>.
+    /// </summary>
+    ValueTask<Result> VerifyAsync(IncomingWebhook webhook, ISignatureKeyResolver? trusted = null, CancellationToken cancellationToken = default);
 }

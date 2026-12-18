@@ -37,13 +37,14 @@ public sealed class HttpSignatureWebhookVerifier(
     HttpSignatureWebhookProfile profile,
     IOptions<WebhooksOptions> options) : IHttpSignatureWebhookVerifier
 {
-    public async ValueTask<Result> VerifyAsync(IncomingWebhook webhook, CancellationToken cancellationToken = default)
+    public async ValueTask<Result> VerifyAsync(IncomingWebhook webhook, ISignatureKeyResolver? trusted = null, CancellationToken cancellationToken = default)
     {
         var policy = new HttpSignatureVerificationPolicy
         {
             Label = profile.Label,
             RequiredComponents = profile.Components,
             Tolerance = options.Value.Tolerance,
+            Keys = trusted,
         };
         var verification = await verifier.VerifyAsync(
             HttpSignatureMessage.Request(webhook.Method, webhook.Url, webhook.Headers), webhook.Body, policy, cancellationToken);
