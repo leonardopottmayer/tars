@@ -1,3 +1,9 @@
+## [0.19.1](https://github.com/leonardopottmayer/tars/compare/dotnet-v0.19.0...dotnet-v0.19.1) (2026-12-18)
+
+### Bug Fixes
+
+* **dotnet/security:** register the authorization gate as scoped ([ad0fe88](https://github.com/leonardopottmayer/tars/commit/ad0fe888abf124bd02a3dd62d223beec2652b492))
+
 ## [0.19.0](https://github.com/leonardopottmayer/tars/compare/dotnet-v0.18.0...dotnet-v0.19.0) (2026-12-18)
 
 ### ⚠ BREAKING CHANGES
