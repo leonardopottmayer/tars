@@ -1,0 +1,50 @@
+{
+  "name": "@leonardopottmayer/tars-grpc",
+  "version": "0.16.1",
+  "description": "Tars gRPC: errors as gRPC statuses with google.rpc details, and services and clients for @grpc/grpc-js that carry the correlation id, user, tenant and permissions (spec/grpc.md).",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./grpc-js": {
+      "types": "./dist/grpc-js.d.ts",
+      "default": "./dist/grpc-js.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Leonardo Gian Pottmayer",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/leonardopottmayer/tars",
+    "directory": "node/packages/grpc"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "dependencies": {
+    "@leonardopottmayer/tars-context": "workspace:*",
+    "@leonardopottmayer/tars-core": "workspace:*",
+    "@leonardopottmayer/tars-multitenancy": "workspace:*",
+    "@leonardopottmayer/tars-user-context": "workspace:*"
+  },
+  "devDependencies": {
+    "@grpc/grpc-js": "^1.14.7",
+    "@grpc/proto-loader": "^0.8.1"
+  },
+  "peerDependencies": {
+    "@grpc/grpc-js": ">=1.10"
+  },
+  "peerDependenciesMeta": {
+    "@grpc/grpc-js": {
+      "optional": true
+    }
+  }
+}

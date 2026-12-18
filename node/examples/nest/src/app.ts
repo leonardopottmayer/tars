@@ -5,14 +5,22 @@ import { tarsContext } from '@leonardopottmayer/tars-context/node'
 import { toProviders } from '@leonardopottmayer/tars-di/nest'
 import { notFound } from '@leonardopottmayer/tars-core'
 import { TarsExceptionFilter } from '@leonardopottmayer/tars-http/nest'
-import { Controller, Get, Inject, type MiddlewareConsumer, Module, type NestModule, Param } from '@nestjs/common'
+import { IncomingMessage, ServerResponse } from 'node:http'
+import { Controller, Get, Inject, type MiddlewareConsumer, Module, type NestModule, Param, Req, Res } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
 import { correlationFields } from '@leonardopottmayer/tars-observability'
-import { bearer, requireUser } from '@leonardopottmayer/tars-user-context'
+import { realtimeHub } from '@leonardopottmayer/tars-realtime'
+import { attachWebSocket, serverSentEvents } from '@leonardopottmayer/tars-realtime/node'
+import { bearer, currentUser, requireUser } from '@leonardopottmayer/tars-user-context'
 import { tarsUser } from '@leonardopottmayer/tars-user-context/node'
 import { pino } from 'pino'
 
 const log = pino({ mixin: correlationFields })
+
+// Server push (tars-realtime): an event stream and a WebSocket for the signed-in user. The token can come in the query
+// string here, since a browser's WebSocket can't send headers.
+export const hub = realtimeHub({ handlers: { 'chat.whoami': () => ({ user: currentUser()?.id }) } })
+const realtime = () => ({ hub, authenticate: bearer({ issuer: process.env.AUTH_ISSUER ?? 'http://localhost:4000', audience: 'orders-api' }), queryToken: true })
 
 @Controller()
 class HelloController {
@@ -32,6 +40,11 @@ class HelloController {
     return { id, clientId }
   }
 
+  @Get('events')
+  events(@Req() req: IncomingMessage, @Res() res: ServerResponse) {
+    return serverSentEvents(realtime())(req, res)
+  }
+
   @Get('orders/:id')
   order(@Param('id') id: string) {
     throw notFound('Orders.NotFound', `Order ${id} not found.`)
@@ -48,5 +61,6 @@ class AppModule implements NestModule {
 export async function createApp() {
   const app = await NestFactory.create(AppModule, { logger: false })
   app.useGlobalFilters(new TarsExceptionFilter())
+  attachWebSocket(app.getHttpServer(), '/ws', realtime())
   return app
 }

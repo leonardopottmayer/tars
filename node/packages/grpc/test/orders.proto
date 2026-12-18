@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package orders;
+
+service Orders {
+  rpc Get (GetRequest) returns (Order);
+  rpc Whoami (GetRequest) returns (Who);
+  rpc Watch (GetRequest) returns (stream Order);
+}
+
+message GetRequest { string id = 1; }
+message Order { string id = 1; }
+message Who { string user = 1; string tenant = 2; string correlation_id = 3; }

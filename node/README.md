@@ -39,6 +39,8 @@ written for one framework only: the core is plain TypeScript, and each framework
 | `tars-http-signatures` | HTTP Message Signatures (RFC 9421): the signature base, Content-Digest (RFC 9530), a signer and a verifier |
 | `tars-webhooks` | webhooks (spec/webhooks.md): Standard Webhooks `v1`/`v2a` and RFC 9421 signatures, delivery on the Standard Webhooks schedule, receiving with duplicate detection; adapters for Express, Fastify, NestJS and Next.js |
 | `tars-webhooks-sql` | the webhook endpoints and messages in SQL tables shared with .NET, written in the publisher's transaction and claimed with skip-locked dialects |
+| `tars-realtime` | server push (spec/realtime.md) over Server-Sent Events and WebSocket: targets and groups, replay on reconnect, an in-memory or Redis backplane shared with .NET; `node:http`, Express, Fastify, NestJS and Next.js (event streams) |
+| `tars-grpc` | gRPC (spec/grpc.md): Tars errors as statuses with `google.rpc` details and back; services and a client interceptor for `@grpc/grpc-js` with the correlation id, user, tenant and permissions |
 | `tars-feature-flags` | global switches declared in code with a default and a parent, overrides from your store cached in tars-caching, read through OpenFeature with the Tars provider, a 404 `Tars.FeatureDisabled`; plugs into tars-authorization; adapters for Express, Fastify, NestJS and Next.js |
 | `tars-email` | one `EmailSender` contract and a logging sender for development and tests |
 | `tars-email-smtp` | e-mail over SMTP with nodemailer |
@@ -188,6 +190,56 @@ export const POST = withTarsHttp(withWebhook(handleAcme, receiver, 'acme'))
   for the sender's retry. Ids are kept 4 days (`retentionMs`), past the last retry, since a retry is signed anew.
 - **Shared with .NET**: the tables, the payload and every signature (spec/conformance/webhooks.json), so either side
   can send to or receive from the other.
+
+## Realtime
+
+```ts
+const hub = realtimeHub({
+  backplane: redisBackplane({ publisher: redis, subscriber: redis.duplicate() }), // default: in memory, one instance
+  handlers: { 'chat.send-message': async (request, connection) => ({ messageId: await send(request.data) }) },
+})
+const realtime = { hub, authenticate: bearer({ issuer, audience }), tenants, onConnect: (connection) => connection.join('lobby') }
+
+const events = serverSentEvents(realtime)                          // tars-realtime/node
+// Express, NestJS (a controller with @Req() and @Res()), node:http
+app.get('/events', events)
+attachWebSocket(server, '/ws', realtime)                           // the server listen() returns; app.getHttpServer() in NestJS
+// Fastify
+app.get('/events', (req, reply) => (reply.hijack(), events(req.raw, reply.raw)))
+attachWebSocket(app.server, '/ws', realtime)
+// Next.js (event streams only: a route handler can't hold a WebSocket)
+export const GET = serverSentEvents(realtime)                      // tars-realtime/fetch
+
+await hub.publish({ tenant: 'acme', user: '42' }, 'orders.order-paid', { orderId: '42' })
+```
+
+- **Connections**: the user and the tenant are resolved when the connection opens, as for a request; without a user it
+  is refused with `401` (`allowAnonymous` lets it in). A browser can't send headers: use the token cookie of `bearer`,
+  or `queryToken: true` for `?access_token=`. The token's `exp` ends the connection (`4401`, or the end of the stream).
+- **Event streams** reconnect with `Last-Event-ID`: the instance sends what the connection missed from the last 1000
+  messages (5 minutes), else `tars.reset`. A `: ping` goes out after 15 s without a frame.
+- **WebSocket** (`tars.v1`): a client request `{ type, id?, data? }` runs its handler with the connection's user, tenant
+  and correlation id, and is answered `tars.ack` or `tars.error` (Problem Details). Binary frames close with `1003`,
+  messages over 64 KiB with `1009`, a client too far behind with `1013`.
+- **Several instances**: the Redis backplane (`tars:realtime`) carries the same JSON as .NET's, so Node and .NET
+  instances serve the same clients.
+
+## gRPC
+
+```ts
+server.addService(definition, tarsService(definition, {
+  GetOrder: async (request) => (await orders.find(request.id)) ?? throwNotFound(), // a TarsError becomes its status
+  WatchOrders: async function* (request) { yield* orders.watch(request.tenant) },
+}, { authenticate: bearer({ issuer, audience }), tenants, authorization: authz, permissions: { GetOrder: 'orders.read' } }))
+
+const client = new Orders(address, credentials, { interceptors: [tarsClientInterceptor] }) // sends the correlation id and tenant
+client.GetOrder({ id }, (error, order) => { if (error) throw tarsErrorOf(error) })      // the Tars error back
+```
+
+Failures carry `grpc-status-details-bin` with the Tars code (`ErrorInfo`) and field errors (`BadRequest`), byte for byte
+as .NET writes them, so either side reads the other's. A method that requires permissions fails with `UNAUTHENTICATED`
+without a user and `PERMISSION_DENIED` without the permission. `toGrpcStatus` and `fromGrpcStatus` (the package root)
+work with any gRPC library.
 
 ## Health checks
 
