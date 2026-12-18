@@ -30,6 +30,7 @@ public class WebhookReceivingTests
 {
     private const string Secret = "whsec_MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3";
     private static readonly SignatureKey HmacKey = new("partner-key", "hmac-sha256") { Secret = Encoding.UTF8.GetBytes("a shared secret of 32 bytes!!!!!") };
+    private static readonly SignatureKey OtherKey = new("other-key", "hmac-sha256") { Secret = Encoding.UTF8.GetBytes("another secret, also 32 bytes!!!") };
     private const string Body = """{"type":"orders.order-paid","version":1,"timestamp":"2026-12-17T13:00:00Z","data":{"orderId":"42"}}""";
 
     [Fact]
@@ -99,6 +100,21 @@ public class WebhookReceivingTests
     }
 
     [Fact]
+    public async Task An_rfc_9421_source_with_its_own_keys_trusts_only_those()
+    {
+        await using var api = await Api.StartAsync();
+        var signer = api.Services.GetRequiredService<IHttpSignatureWebhookSigner>();
+        OutgoingWebhook To(string path) => new(Guid.CreateVersion7().ToString(), DateTimeOffset.UtcNow, "http://localhost" + path, Encoding.UTF8.GetBytes(Body));
+
+        (await api.PostAsync("/rfc-other", signer.Sign(To("/rfc-other"), OtherKey))).StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await api.PostAsync("/rfc-other", signer.Sign(To("/rfc-other"), HmacKey))).StatusCode
+            .Should().Be(HttpStatusCode.Unauthorized, "the source's keys replace the registered resolver");
+        (await api.PostAsync("/rfc", signer.Sign(To("/rfc"), OtherKey))).StatusCode
+            .Should().Be(HttpStatusCode.Unauthorized, "another source's key is not trusted here");
+        api.Runs.Should().Be(1);
+    }
+
+    [Fact]
     public async Task Leaves_other_endpoints_alone()
     {
         await using var api = await Api.StartAsync();
@@ -147,6 +163,8 @@ public class WebhookReceivingTests
             builder.AddTarsWebhooksOptions();
             builder.AddTarsWebhookSource("acme", configure: o => o.Keys = [Secret]);
             builder.AddTarsWebhookSource("partner", configure: o => o.Scheme = WebhookScheme.HttpSignatures);
+            builder.AddTarsWebhookSource("other", configure: o => o.Scheme = WebhookScheme.HttpSignatures);
+            builder.Services.AddTarsWebhookSourceKeys("other", OtherKey);
             builder.Services.AddTarsSignatureAlgorithmCatalog();
             builder.Services.AddTarsSignatureHmacSha256();
             builder.Services.AddTarsSignatureKeys(HmacKey);
@@ -170,6 +188,7 @@ public class WebhookReceivingTests
             app.MapPost("/flaky", () => Interlocked.Increment(ref api._runs) == 1 ? Results.StatusCode(503) : Results.Ok()).RequireTarsWebhook("acme");
             app.MapPost("/throws", () => { throw new InvalidOperationException("boom"); }).RequireTarsWebhook("acme");
             app.MapPost("/rfc", () => { Interlocked.Increment(ref api._runs); return Results.NoContent(); }).RequireTarsWebhook("partner");
+            app.MapPost("/rfc-other", () => { Interlocked.Increment(ref api._runs); return Results.NoContent(); }).RequireTarsWebhook("other");
             app.MapPost("/plain", () => Results.Ok());
 
             await app.StartAsync();

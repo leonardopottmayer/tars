@@ -33,6 +33,18 @@ public sealed class WebhookDispatcher(
         return leased.Count;
     }
 
+    /// <summary>
+    /// Deletes one batch of messages delivered more than <see cref="WebhooksOptions.RetentionPeriod"/> ago. Returns how
+    /// many; 0 when <see cref="WebhooksOptions.PurgeEnabled"/> is off.
+    /// </summary>
+    public Task<int> PurgeOnceAsync(CancellationToken cancellationToken = default)
+    {
+        var o = options.Value;
+        return o.PurgeEnabled
+            ? store.PurgeAsync(time.GetUtcNow() - o.RetentionPeriod, o.PurgeBatchSize, cancellationToken)
+            : Task.FromResult(0);
+    }
+
     private async Task<WebhookDeliveryResult> AttemptAsync(WebhookDelivery delivery, WebhooksOptions o, CancellationToken cancellationToken)
     {
         var endpoint = delivery.Endpoint;

@@ -57,3 +57,35 @@ export async function expectUser(get: (path: string, headers?: Record<string, st
   expect(refused.status).toBe(401)
   expect(refused.headers.get('www-authenticate')).toBe('Bearer error="invalid_token"')
 }
+
+/**
+ * What every example's event stream does (tars-realtime): it streams a message published to the signed-in user. `get`
+ * opens `/events` with the headers.
+ */
+export async function expectEvents(get: (headers: Record<string, string>) => Promise<Response>, sign: () => Promise<string>, publish: () => Promise<unknown>) {
+  const events = await get({ authorization: `Bearer ${await sign()}` })
+  expect(events.status).toBe(200)
+  expect(events.headers.get('content-type')).toBe('text/event-stream')
+  await publish()
+  const reader = events.body!.getReader()
+  const decoder = new TextDecoder()
+  let text = ''
+  while (!text.includes('data: ')) text += decoder.decode((await reader.read()).value, { stream: true })
+  await reader.cancel()
+  expect(text).toMatch(/^retry: 3000\n\nid: .+\nevent: orders\.order-paid\ndata: .+"data":\{"orderId":"42"\}\}\n\n$/)
+
+  expect((await get({})).status).toBe(401)
+}
+
+/** What every example's WebSocket does: it answers a request with the user of the token in the query string. */
+export async function expectWebSocket(port: number, sign: () => Promise<string>) {
+  const socket = new WebSocket(`ws://localhost:${port}/ws?access_token=${await sign()}`, 'tars.v1')
+  await new Promise((resolve, reject) => {
+    socket.onopen = resolve
+    socket.onerror = reject
+  })
+  const reply = new Promise((resolve) => (socket.onmessage = (e) => resolve(JSON.parse(String(e.data)))))
+  socket.send(JSON.stringify({ type: 'chat.whoami', id: '1' }))
+  expect(await reply).toEqual({ type: 'tars.ack', replyTo: '1', data: { user: 'user-1' } })
+  socket.close()
+}

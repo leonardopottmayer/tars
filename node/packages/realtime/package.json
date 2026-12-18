@@ -1,0 +1,47 @@
+{
+  "name": "@leonardopottmayer/tars-realtime",
+  "version": "0.16.1",
+  "description": "Tars realtime: server push over Server-Sent Events and WebSocket with targets, groups, replay on reconnect and an in-memory or Redis backplane, for node:http, Express, Fastify, NestJS and the Fetch API (spec/realtime.md).",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "default": "./dist/node.js"
+    },
+    "./fetch": {
+      "types": "./dist/fetch.d.ts",
+      "default": "./dist/fetch.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Leonardo Gian Pottmayer",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/leonardopottmayer/tars",
+    "directory": "node/packages/realtime"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "dependencies": {
+    "@leonardopottmayer/tars-context": "workspace:*",
+    "@leonardopottmayer/tars-core": "workspace:*",
+    "@leonardopottmayer/tars-multitenancy": "workspace:*",
+    "@leonardopottmayer/tars-user-context": "workspace:*",
+    "ws": "^8.23.2"
+  },
+  "devDependencies": {
+    "@types/ws": "^8.18.2",
+    "redis": "^6.4.0"
+  }
+}

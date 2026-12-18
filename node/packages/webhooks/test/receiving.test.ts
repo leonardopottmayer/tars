@@ -154,6 +154,24 @@ describe('receiving', () => {
     await check(post, base, a)
   })
 
+  it('trusts only its own keys for an RFC 9421 source that has them', async () => {
+    const other: SignatureKey = { id: 'other-key', algorithm: 'hmac-sha256', secret: Buffer.from('another secret, also 32 bytes!!!') }
+    const r = webhookReceiver({
+      sources: { partner: { scheme: 'http-signatures' }, other: { scheme: 'http-signatures', httpSignatureKeys: inMemoryKeyResolver([other]) } },
+      duplicates: cacheDuplicateStore(memoryCache()),
+      httpSignatureVerifier: httpSignatureWebhookVerifier(httpMessageVerifier({ algorithms, keys: inMemoryKeyResolver([HMAC]) })),
+    })
+    const signer = httpSignatureWebhookSigner(httpMessageSigner(algorithms))
+    const incoming = (key: SignatureKey) => {
+      const url = 'https://app.example.com/hooks'
+      const headers: HeaderField[] = [['content-type', 'application/json'], ...signer.sign({ id: crypto.randomUUID(), timestamp: new Date(), url, body: Buffer.from(BODY) }, key)]
+      return { method: 'POST', url, headers, body: Buffer.from(BODY) }
+    }
+    expect((await r.begin('other', incoming(other))).action).toBe('run')
+    await expect(r.begin('other', incoming(HMAC)), "the source's keys replace the verifier's").rejects.toMatchObject({ status: 401 })
+    await expect(r.begin('partner', incoming(other)), "another source's key is not trusted here").rejects.toMatchObject({ status: 401 })
+  })
+
   it('refuses to start with a source it cannot verify', () => {
     const duplicates = cacheDuplicateStore(memoryCache())
     expect(() => webhookReceiver({ sources: { a: {} }, duplicates, standardVerifier: standardWebhookVerifier() })).toThrow(/needs keys/)

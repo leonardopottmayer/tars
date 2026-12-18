@@ -135,4 +135,10 @@ public interface IWebhookDeliveryStore
 
     /// <summary>Records the results of a batch.</summary>
     Task RecordAsync(IReadOnlyList<WebhookDeliveryResult> results, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Deletes up to <paramref name="batchSize"/> messages delivered before <paramref name="deliveredBefore"/>, oldest
+    /// recorded first. Failed messages stay, to be resent or inspected. Returns how many were deleted.
+    /// </summary>
+    Task<int> PurgeAsync(DateTimeOffset deliveredBefore, int batchSize, CancellationToken cancellationToken = default);
 }

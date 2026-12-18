@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Pottmayer.Tars.Examples.Webhooks</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Caching\Pottmayer.Tars.Caching.Memory\Pottmayer.Tars.Caching.Memory.csproj" />
+    <ProjectReference Include="..\..\src\Data\Pottmayer.Tars.Data.Relational\Pottmayer.Tars.Data.Relational.csproj" />
+    <ProjectReference Include="..\..\src\Security\Pottmayer.Tars.Security.DataProtection\Pottmayer.Tars.Security.DataProtection.csproj" />
+    <ProjectReference Include="..\..\src\Security\Pottmayer.Tars.Security.Signatures.BouncyCastle\Pottmayer.Tars.Security.Signatures.BouncyCastle.csproj" />
+    <ProjectReference Include="..\..\src\Web\Pottmayer.Tars.Web.Http\Pottmayer.Tars.Web.Http.csproj" />
+    <ProjectReference Include="..\..\src\Web\Pottmayer.Tars.Web.Http.Signatures\Pottmayer.Tars.Web.Http.Signatures.csproj" />
+    <ProjectReference Include="..\..\src\Web\Pottmayer.Tars.Web.Http.Webhooks\Pottmayer.Tars.Web.Http.Webhooks.csproj" />
+    <ProjectReference Include="..\..\src\Web\Pottmayer.Tars.Web.Http.Webhooks.AspNetCore\Pottmayer.Tars.Web.Http.Webhooks.AspNetCore.csproj" />
+    <ProjectReference Include="..\..\src\Web\Pottmayer.Tars.Web.Http.Webhooks.EntityFrameworkCore\Pottmayer.Tars.Web.Http.Webhooks.EntityFrameworkCore.csproj" />
+  </ItemGroup>
+
+</Project>

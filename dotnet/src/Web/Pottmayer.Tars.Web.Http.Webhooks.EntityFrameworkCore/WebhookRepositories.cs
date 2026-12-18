@@ -43,6 +43,12 @@ public interface IWebhookMessageRepository : IRepository<WebhookMessage>
 
     /// <summary>Applies attempt results to the messages and their endpoints; saved when the unit of work commits.</summary>
     Task RecordAsync(IReadOnlyList<WebhookDeliveryResult> results, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Stages the deletion of up to <paramref name="batchSize"/> messages delivered before <paramref name="deliveredBefore"/>,
+    /// oldest recorded first; deleted when the unit of work commits. Returns how many.
+    /// </summary>
+    Task<int> PurgeDeliveredAsync(DateTimeOffset deliveredBefore, int batchSize, CancellationToken cancellationToken = default);
 }
 
 internal sealed class WebhookEndpointRepository(IDataContextAccessor accessor) : RepositoryBase(accessor), IWebhookEndpointRepository
@@ -55,8 +61,9 @@ internal sealed class WebhookEndpointRepository(IDataContextAccessor accessor) :
     public Task<WebhookEndpoint?> FindAsync(Guid id, CancellationToken cancellationToken = default)
         => Set.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
 
+    // Sorted in memory: SQLite can't order by DateTimeOffset, and an owner has few endpoints.
     public async Task<IReadOnlyList<WebhookEndpoint>> ListAsync(string? owner = null, CancellationToken cancellationToken = default)
-        => await Set.Where(e => e.Owner == owner).OrderBy(e => e.CreatedAt).ToListAsync(cancellationToken).ConfigureAwait(false);
+        => (await Set.Where(e => e.Owner == owner).ToListAsync(cancellationToken).ConfigureAwait(false)).OrderBy(e => e.CreatedAt).ToList();
 
     public void Remove(WebhookEndpoint endpoint) => Set.Remove(endpoint);
 }
@@ -81,6 +88,9 @@ internal sealed class WebhookMessageRepository(IDataContextAccessor accessor, IO
 
     public Task RecordAsync(IReadOnlyList<WebhookDeliveryResult> results, CancellationToken cancellationToken = default)
         => WebhookLease.RecordAsync(DbContext, results, cancellationToken);
+
+    public Task<int> PurgeDeliveredAsync(DateTimeOffset deliveredBefore, int batchSize, CancellationToken cancellationToken = default)
+        => WebhookLease.PurgeAsync(DbContext, deliveredBefore, batchSize, cancellationToken);
 
     private IOutboxDialect Dialect()
     {

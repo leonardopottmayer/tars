@@ -16,7 +16,8 @@ public sealed class WebhookSourceOptions
 
     /// <summary>
     /// Standard Webhooks: the trusted <c>whsec_</c> secrets and <c>whpk_</c> public keys (several during a rotation).
-    /// RFC 9421 checks against the registered <c>ISignatureKeyResolver</c> and leaves this empty.
+    /// RFC 9421 leaves this empty: it trusts the source's keys (<c>AddTarsWebhookSourceKeys</c>, or an
+    /// <c>ISignatureKeyResolver</c> keyed by the source's name), or else the registered <c>ISignatureKeyResolver</c>.
     /// </summary>
     public string[] Keys { get; set; } = [];
 

@@ -7,12 +7,13 @@ namespace Pottmayer.Tars.Web.Http.Signatures;
 
 /// <summary>
 /// Verifies in the order spec/webhooks.md gives: the label, the key, the covered components, the time window, the
-/// content digest, then the signature. The first failing step decides the outcome.
+/// content digest, then the signature. The first failing step decides the outcome. The keys are the policy's, or the
+/// registered <see cref="ISignatureKeyResolver"/> when the policy has none.
 /// </summary>
 public sealed class HttpMessageVerifier(
     SignatureAlgorithmCatalog algorithms,
-    ISignatureKeyResolver keys,
-    TimeProvider time) : IHttpMessageVerifier
+    TimeProvider time,
+    ISignatureKeyResolver? keys = null) : IHttpMessageVerifier
 {
     public async ValueTask<HttpSignatureVerification> VerifyAsync(
         HttpSignatureMessage message,
@@ -40,7 +41,9 @@ public sealed class HttpMessageVerifier(
             return Invalid($"The label '{policy.Label}' is not in both signature-input and signature.");
         var input = new HttpSignatureInput(policy.Label, list.Items, list.Parameters);
 
-        if (input.KeyId is not { } keyId || await keys.FindAsync(keyId, cancellationToken) is not { } key)
+        var trusted = policy.Keys ?? keys
+            ?? throw new InvalidOperationException("No keys to verify with: register an ISignatureKeyResolver (AddTarsSignatureKeys) or set the policy's Keys.");
+        if (input.KeyId is not { } keyId || await trusted.FindAsync(keyId, cancellationToken) is not { } key)
             return Invalid("The key is missing or not trusted.");
         if (input.Algorithm is { } alg && alg != key.Algorithm)
             return Invalid($"The alg parameter '{alg}' is not the key's algorithm.");
