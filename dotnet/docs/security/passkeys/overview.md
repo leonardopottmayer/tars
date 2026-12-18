@@ -73,6 +73,7 @@ The options are validated at startup.
 ## Registration
 
 ```csharp
+builder.Services.AddSingleton(TimeProvider.System);    // the service and the ceremony store need a clock
 builder.AddTarsPasskeysOptions();
 builder.Services.AddTarsPasskeys();
 builder.Services.AddTarsPasskeysInMemoryCeremonyStore();   // one instance; several need a shared store

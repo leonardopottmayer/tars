@@ -33,6 +33,8 @@ rejects the second, its transaction fails, and the transport retries it into a s
 ## Setup
 
 ```csharp
+services.AddSingleton(TimeProvider.System);   // the inbox stamps when a handler processed an event
+
 // The handlers first: the inbox wraps what is already registered.
 services.AddTarsIntegrationEventHandlers(typeof(AgendaModule).Assembly);
 

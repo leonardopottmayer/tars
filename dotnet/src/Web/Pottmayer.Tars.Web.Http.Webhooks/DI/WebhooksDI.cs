@@ -11,11 +11,14 @@ namespace Pottmayer.Tars.Web.Http.Webhooks.DI;
 
 /// <summary>
 /// Webhooks, one piece per method: each registers its own service and nothing else, with <c>TryAdd</c>, so any piece
-/// the application registers first wins. The application composes the pieces it uses.
+/// the application registers first wins. The application composes the pieces it uses, and registers what they need:
+/// <see cref="AddTarsWebhooksOptions"/> for the pieces that read <see cref="WebhooksOptions"/>, and a
+/// <see cref="TimeProvider"/> (<c>TimeProvider.System</c>) for the verifiers, the sender and the dispatcher.
 /// </summary>
 /// <remarks>
 /// <para>Signing and verifying need the algorithms (<c>Pottmayer.Tars.Security.Signatures</c>) and their catalog:</para>
 /// <code>
+/// services.AddSingleton(TimeProvider.System);
 /// builder.AddTarsWebhooksOptions();
 /// services.AddTarsSignatureAlgorithmCatalog();
 /// services.AddTarsSignatureHmacSha256();                 // Standard Webhooks v1
@@ -76,11 +79,9 @@ public static class WebhooksDI
         return services;
     }
 
-    /// <summary>Registers <see cref="StandardWebhookVerifier"/> as the <see cref="IStandardWebhookVerifier"/>.</summary>
+    /// <summary>Registers <see cref="StandardWebhookVerifier"/> as the <see cref="IStandardWebhookVerifier"/>. Needs <see cref="AddTarsWebhooksOptions"/> and a <see cref="TimeProvider"/>.</summary>
     public static IServiceCollection AddTarsStandardWebhookVerifier(this IServiceCollection services)
     {
-        services.TryAddSingleton(TimeProvider.System);
-        services.AddOptions();
         services.TryAddSingleton<IStandardWebhookVerifier, StandardWebhookVerifier>();
         return services;
     }
@@ -99,10 +100,9 @@ public static class WebhooksDI
         return services;
     }
 
-    /// <summary>Registers <see cref="HttpSignatureWebhookVerifier"/> as the <see cref="IHttpSignatureWebhookVerifier"/>.</summary>
+    /// <summary>Registers <see cref="HttpSignatureWebhookVerifier"/> as the <see cref="IHttpSignatureWebhookVerifier"/>. Needs <see cref="AddTarsWebhooksOptions"/>.</summary>
     public static IServiceCollection AddTarsHttpSignatureWebhookVerifier(this IServiceCollection services)
     {
-        services.AddOptions();
         services.TryAddSingleton<IHttpSignatureWebhookVerifier, HttpSignatureWebhookVerifier>();
         return services;
     }
@@ -114,10 +114,9 @@ public static class WebhooksDI
         return services;
     }
 
-    /// <summary>Registers <see cref="StandardWebhookRetryPolicy"/>, spec/webhooks.md's outcomes and schedule, as the <see cref="IWebhookRetryPolicy"/>.</summary>
+    /// <summary>Registers <see cref="StandardWebhookRetryPolicy"/>, spec/webhooks.md's outcomes and schedule, as the <see cref="IWebhookRetryPolicy"/>. Needs <see cref="AddTarsWebhooksOptions"/>.</summary>
     public static IServiceCollection AddTarsWebhookRetryPolicy(this IServiceCollection services)
     {
-        services.AddOptions();
         services.TryAddSingleton<IWebhookRetryPolicy, StandardWebhookRetryPolicy>();
         return services;
     }
@@ -131,19 +130,16 @@ public static class WebhooksDI
             .ConfigureHttpClient((sp, client) => client.Timeout = sp.GetRequiredService<IOptions<WebhooksOptions>>().Value.Timeout)
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
 
-    /// <summary>Registers <see cref="HttpWebhookSender"/> as the <see cref="IWebhookSender"/>. It posts with <see cref="AddTarsWebhookHttpClient"/>'s client.</summary>
+    /// <summary>Registers <see cref="HttpWebhookSender"/> as the <see cref="IWebhookSender"/>. It posts with <see cref="AddTarsWebhookHttpClient"/>'s client and needs a <see cref="TimeProvider"/>.</summary>
     public static IServiceCollection AddTarsWebhookSender(this IServiceCollection services)
     {
-        services.TryAddSingleton(TimeProvider.System);
         services.TryAddSingleton<IWebhookSender, HttpWebhookSender>();
         return services;
     }
 
-    /// <summary>Registers the <see cref="WebhookDispatcher"/>: one pass over the <see cref="IWebhookDeliveryStore"/>.</summary>
+    /// <summary>Registers the <see cref="WebhookDispatcher"/>: one pass over the <see cref="IWebhookDeliveryStore"/>. Needs <see cref="AddTarsWebhooksOptions"/> and a <see cref="TimeProvider"/>.</summary>
     public static IServiceCollection AddTarsWebhookDispatcher(this IServiceCollection services)
     {
-        services.TryAddSingleton(TimeProvider.System);
-        services.AddOptions();
         services.TryAddSingleton<WebhookDispatcher>();
         return services;
     }
@@ -155,10 +151,9 @@ public static class WebhooksDI
         return services;
     }
 
-    /// <summary>Registers <see cref="CacheWebhookDuplicateStore"/>, over the Tars <c>ICacheStore</c>, as the <see cref="IWebhookDuplicateStore"/>.</summary>
+    /// <summary>Registers <see cref="CacheWebhookDuplicateStore"/>, over the Tars <c>ICacheStore</c>, as the <see cref="IWebhookDuplicateStore"/>. Needs <see cref="AddTarsWebhooksOptions"/>.</summary>
     public static IServiceCollection AddTarsWebhookDuplicateStore(this IServiceCollection services)
     {
-        services.AddOptions();
         services.TryAddSingleton<IWebhookDuplicateStore, CacheWebhookDuplicateStore>();
         return services;
     }

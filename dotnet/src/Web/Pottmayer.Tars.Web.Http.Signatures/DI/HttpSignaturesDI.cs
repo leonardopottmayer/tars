@@ -21,11 +21,10 @@ public static class HttpSignaturesDI
     /// <summary>
     /// Registers <see cref="HttpMessageVerifier"/> as the <see cref="IHttpMessageVerifier"/>. It trusts the keys of the
     /// registered <c>ISignatureKeyResolver</c> (<c>AddTarsSignatureKeys</c>, or the application's own) unless the
-    /// policy brings its own.
+    /// policy brings its own, and it needs a <see cref="TimeProvider"/>.
     /// </summary>
     public static IServiceCollection AddTarsHttpMessageVerifier(this IServiceCollection services)
     {
-        services.TryAddSingleton(TimeProvider.System);
         services.TryAddSingleton<IHttpMessageVerifier, HttpMessageVerifier>();
         return services;
     }
