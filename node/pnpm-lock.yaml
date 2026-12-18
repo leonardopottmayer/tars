@@ -293,6 +293,27 @@ importers:
         specifier: ^0.72.1
         version: 0.72.1(@opentelemetry/api@1.10.0)
 
+  examples/grpc:
+    dependencies:
+      '@grpc/grpc-js':
+        specifier: ^1.14.7
+        version: 1.14.7
+      '@grpc/proto-loader':
+        specifier: ^0.8.1
+        version: 0.8.1
+      '@leonardopottmayer/tars-context':
+        specifier: workspace:*
+        version: link:../../packages/context
+      '@leonardopottmayer/tars-core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@leonardopottmayer/tars-grpc':
+        specifier: workspace:*
+        version: link:../../packages/grpc
+      '@leonardopottmayer/tars-multitenancy':
+        specifier: workspace:*
+        version: link:../../packages/multitenancy
+
   examples/nest:
     dependencies:
       '@leonardopottmayer/tars-caching':

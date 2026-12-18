@@ -30,6 +30,9 @@ using Pottmayer.Tars.Web.Http.Webhooks.EntityFrameworkCore.DI;
 var builder = WebApplication.CreateBuilder(args);
 var services = builder.Services;
 
+// Every registered service must be buildable, in every environment: a missing piece stops the app here.
+builder.Host.UseDefaultServiceProvider(o => { o.ValidateOnBuild = true; o.ValidateScopes = true; });
+
 // Data: the webhook tables live in the app's database (Tars:Data:Connections:default).
 services.AddTarsDataContextAccessor();
 services.AddTarsRelationalConfigurationConnectionResolver();
