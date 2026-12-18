@@ -113,6 +113,41 @@
         <Description>Webhook endpoints and messages over EF Core for the Pottmayer.Tars framework: messages recorded in the publisher's transaction and claimed by the dispatcher with skip-locked leases.</Description>
       </PropertyGroup>
     </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Web.Realtime.Abstractions'">
+      <PropertyGroup>
+        <Description>Abstractions for realtime server push in the Pottmayer.Tars framework: the message, targets, the publisher, the backplane and replay store ports, connections, WebSocket request handlers and error codes.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Web.Realtime'">
+      <PropertyGroup>
+        <Description>Realtime server push for the Pottmayer.Tars framework: the hub and publisher, the wire of spec/realtime.md (Server-Sent Events frames, the tars.v1 WebSocket messages, the backplane JSON), an in-memory backplane and a store of recent messages for Last-Event-ID reconnects.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Web.Realtime.AspNetCore'">
+      <PropertyGroup>
+        <Description>Server-Sent Events and WebSocket endpoints in ASP.NET Core for the Pottmayer.Tars framework: authenticated and tenant-aware connections, heartbeats, Last-Event-ID replay, request handlers with acks and Problem Details errors, close at token expiry.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Web.Realtime.Redis'">
+      <PropertyGroup>
+        <Description>A Redis pub/sub backplane for Pottmayer.Tars realtime, shared by .NET and Node instances.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Web.Grpc.Abstractions'">
+      <PropertyGroup>
+        <Description>Abstractions for gRPC in the Pottmayer.Tars framework: the error mapper seam and the exception a client reads a Tars error into.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Web.Grpc'">
+      <PropertyGroup>
+        <Description>gRPC for the Pottmayer.Tars framework: Tars errors as gRPC status codes with google.rpc.Status details (ErrorInfo, BadRequest), and a client interceptor that propagates the correlation id and tenant and reads failures back as Tars errors.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Web.Grpc.AspNetCore'">
+      <PropertyGroup>
+        <Description>gRPC services in ASP.NET Core for the Pottmayer.Tars framework: interceptors for Tars errors and [RequiresPermission], and a middleware that turns HTTP refusals into gRPC statuses.</Description>
+      </PropertyGroup>
+    </When>
     <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Signatures.Abstractions'">
       <PropertyGroup>
         <Description>Abstractions for signatures in the Pottmayer.Tars framework: the signature algorithm seam, keys and the key resolver.</Description>

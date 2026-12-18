@@ -1,0 +1,313 @@
+{
+  "description": "gRPC errors as spec/grpc.md says. 'toStatus': the Problem Details body of a failure, and the gRPC status code, status message and grpc-status-details-bin (base64 of the google.rpc.Status bytes) a server answers. 'fromStatus': a status a client receives (details null: no trailer) and the Tars error it reads from it.",
+  "toStatus": [
+    {
+      "reason": "not found",
+      "problem": {
+        "title": "Not Found",
+        "status": 404,
+        "code": "Orders.NotFound",
+        "detail": "Order 42 was not found."
+      },
+      "grpcCode": 5,
+      "message": "Order 42 was not found.",
+      "details": "CAUSF09yZGVyIDQyIHdhcyBub3QgZm91bmQuGkMKKHR5cGUuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLnJwYy5FcnJvckluZm8SFwoPT3JkZXJzLk5vdEZvdW5kEgR0YXJz"
+    },
+    {
+      "reason": "a business rule",
+      "problem": {
+        "title": "Unprocessable Entity",
+        "status": 422,
+        "code": "Orders.AlreadyPaid",
+        "detail": "The order is already paid."
+      },
+      "grpcCode": 9,
+      "message": "The order is already paid.",
+      "details": "CAkSGlRoZSBvcmRlciBpcyBhbHJlYWR5IHBhaWQuGkYKKHR5cGUuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLnJwYy5FcnJvckluZm8SGgoST3JkZXJzLkFscmVhZHlQYWlkEgR0YXJz"
+    },
+    {
+      "reason": "a conflict",
+      "problem": {
+        "title": "Conflict",
+        "status": 409,
+        "code": "Tars.Conflict",
+        "detail": "Ação já realizada ✓"
+      },
+      "grpcCode": 6,
+      "message": "Ação já realizada ✓",
+      "details": "CAYSGEHDp8OjbyBqw6EgcmVhbGl6YWRhIOKckxpBCih0eXBlLmdvb2dsZWFwaXMuY29tL2dvb2dsZS5ycGMuRXJyb3JJbmZvEhUKDVRhcnMuQ29uZmxpY3QSBHRhcnM="
+    },
+    {
+      "reason": "unauthenticated",
+      "problem": {
+        "title": "Unauthorized",
+        "status": 401,
+        "code": "Tars.Unauthorized",
+        "detail": "Authentication is required."
+      },
+      "grpcCode": 16,
+      "message": "Authentication is required.",
+      "details": "CBASG0F1dGhlbnRpY2F0aW9uIGlzIHJlcXVpcmVkLhpFCih0eXBlLmdvb2dsZWFwaXMuY29tL2dvb2dsZS5ycGMuRXJyb3JJbmZvEhkKEVRhcnMuVW5hdXRob3JpemVkEgR0YXJz"
+    },
+    {
+      "reason": "a missing permission",
+      "problem": {
+        "title": "Forbidden",
+        "status": 403,
+        "code": "Tars.PermissionDenied",
+        "detail": "You do not have permission to perform this action."
+      },
+      "grpcCode": 7,
+      "message": "You do not have permission to perform this action.",
+      "details": "CAcSMllvdSBkbyBub3QgaGF2ZSBwZXJtaXNzaW9uIHRvIHBlcmZvcm0gdGhpcyBhY3Rpb24uGkkKKHR5cGUuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLnJwYy5FcnJvckluZm8SHQoVVGFycy5QZXJtaXNzaW9uRGVuaWVkEgR0YXJz"
+    },
+    {
+      "reason": "rate limited",
+      "problem": {
+        "title": "Too Many Requests",
+        "status": 429,
+        "code": "Tars.RateLimited",
+        "detail": "Too many requests."
+      },
+      "grpcCode": 8,
+      "message": "Too many requests.",
+      "details": "CAgSElRvbyBtYW55IHJlcXVlc3RzLhpECih0eXBlLmdvb2dsZWFwaXMuY29tL2dvb2dsZS5ycGMuRXJyb3JJbmZvEhgKEFRhcnMuUmF0ZUxpbWl0ZWQSBHRhcnM="
+    },
+    {
+      "reason": "unexpected: reveals nothing",
+      "problem": {
+        "title": "Internal Server Error",
+        "status": 500,
+        "code": "Tars.InternalServerError",
+        "detail": "An unexpected error occurred."
+      },
+      "grpcCode": 13,
+      "message": "An unexpected error occurred.",
+      "details": "CA0SHUFuIHVuZXhwZWN0ZWQgZXJyb3Igb2NjdXJyZWQuGkwKKHR5cGUuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLnJwYy5FcnJvckluZm8SIAoYVGFycy5JbnRlcm5hbFNlcnZlckVycm9yEgR0YXJz"
+    },
+    {
+      "reason": "unavailable",
+      "problem": {
+        "title": "Service Unavailable",
+        "status": 503,
+        "code": "Tars.HttpError"
+      },
+      "grpcCode": 14,
+      "message": "Service Unavailable",
+      "details": "CA4SE1NlcnZpY2UgVW5hdmFpbGFibGUaQgoodHlwZS5nb29nbGVhcGlzLmNvbS9nb29nbGUucnBjLkVycm9ySW5mbxIWCg5UYXJzLkh0dHBFcnJvchIEdGFycw=="
+    },
+    {
+      "reason": "another status: UNKNOWN",
+      "problem": {
+        "title": "Method Not Allowed",
+        "status": 405,
+        "code": "Tars.HttpError",
+        "detail": "Method not allowed."
+      },
+      "grpcCode": 2,
+      "message": "Method not allowed.",
+      "details": "CAISE01ldGhvZCBub3QgYWxsb3dlZC4aQgoodHlwZS5nb29nbGVhcGlzLmNvbS9nb29nbGUucnBjLkVycm9ySW5mbxIWCg5UYXJzLkh0dHBFcnJvchIEdGFycw=="
+    },
+    {
+      "reason": "validation errors become a BadRequest",
+      "problem": {
+        "title": "Bad Request",
+        "status": 400,
+        "code": "Orders.InvalidOrder",
+        "detail": "One or more validation errors occurred.",
+        "errors": [
+          {
+            "pointer": "#/quantity",
+            "detail": "Quantity must be greater than zero.",
+            "code": "Orders.QuantityNotPositive"
+          },
+          {
+            "pointer": "#/items/0/sku",
+            "detail": "SKU is required."
+          }
+        ]
+      },
+      "grpcCode": 3,
+      "message": "One or more validation errors occurred.",
+      "details": "CAMSJ09uZSBvciBtb3JlIHZhbGlkYXRpb24gZXJyb3JzIG9jY3VycmVkLhpHCih0eXBlLmdvb2dsZWFwaXMuY29tL2dvb2dsZS5ycGMuRXJyb3JJbmZvEhsKE09yZGVycy5JbnZhbGlkT3JkZXISBHRhcnManwEKKXR5cGUuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLnJwYy5CYWRSZXF1ZXN0EnIKTQoKIy9xdWFudGl0eRIjUXVhbnRpdHkgbXVzdCBiZSBncmVhdGVyIHRoYW4gemVyby4aGk9yZGVycy5RdWFudGl0eU5vdFBvc2l0aXZlCiEKDSMvaXRlbXMvMC9za3USEFNLVSBpcyByZXF1aXJlZC4="
+    }
+  ],
+  "fromStatus": [
+    {
+      "reason": "not found",
+      "grpcCode": 5,
+      "message": "Order 42 was not found.",
+      "details": "CAUSF09yZGVyIDQyIHdhcyBub3QgZm91bmQuGkMKKHR5cGUuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLnJwYy5FcnJvckluZm8SFwoPT3JkZXJzLk5vdEZvdW5kEgR0YXJz",
+      "error": {
+        "code": "Orders.NotFound",
+        "type": "not-found",
+        "detail": "Order 42 was not found."
+      }
+    },
+    {
+      "reason": "a business rule",
+      "grpcCode": 9,
+      "message": "The order is already paid.",
+      "details": "CAkSGlRoZSBvcmRlciBpcyBhbHJlYWR5IHBhaWQuGkYKKHR5cGUuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLnJwYy5FcnJvckluZm8SGgoST3JkZXJzLkFscmVhZHlQYWlkEgR0YXJz",
+      "error": {
+        "code": "Orders.AlreadyPaid",
+        "type": "business",
+        "detail": "The order is already paid."
+      }
+    },
+    {
+      "reason": "a conflict",
+      "grpcCode": 6,
+      "message": "Ação já realizada ✓",
+      "details": "CAYSGEHDp8OjbyBqw6EgcmVhbGl6YWRhIOKckxpBCih0eXBlLmdvb2dsZWFwaXMuY29tL2dvb2dsZS5ycGMuRXJyb3JJbmZvEhUKDVRhcnMuQ29uZmxpY3QSBHRhcnM=",
+      "error": {
+        "code": "Tars.Conflict",
+        "type": "conflict",
+        "detail": "Ação já realizada ✓"
+      }
+    },
+    {
+      "reason": "unauthenticated",
+      "grpcCode": 16,
+      "message": "Authentication is required.",
+      "details": "CBASG0F1dGhlbnRpY2F0aW9uIGlzIHJlcXVpcmVkLhpFCih0eXBlLmdvb2dsZWFwaXMuY29tL2dvb2dsZS5ycGMuRXJyb3JJbmZvEhkKEVRhcnMuVW5hdXRob3JpemVkEgR0YXJz",
+      "error": {
+        "code": "Tars.Unauthorized",
+        "type": "unauthorized",
+        "detail": "Authentication is required."
+      }
+    },
+    {
+      "reason": "a missing permission",
+      "grpcCode": 7,
+      "message": "You do not have permission to perform this action.",
+      "details": "CAcSMllvdSBkbyBub3QgaGF2ZSBwZXJtaXNzaW9uIHRvIHBlcmZvcm0gdGhpcyBhY3Rpb24uGkkKKHR5cGUuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLnJwYy5FcnJvckluZm8SHQoVVGFycy5QZXJtaXNzaW9uRGVuaWVkEgR0YXJz",
+      "error": {
+        "code": "Tars.PermissionDenied",
+        "type": "forbidden",
+        "detail": "You do not have permission to perform this action."
+      }
+    },
+    {
+      "reason": "rate limited",
+      "grpcCode": 8,
+      "message": "Too many requests.",
+      "details": "CAgSElRvbyBtYW55IHJlcXVlc3RzLhpECih0eXBlLmdvb2dsZWFwaXMuY29tL2dvb2dsZS5ycGMuRXJyb3JJbmZvEhgKEFRhcnMuUmF0ZUxpbWl0ZWQSBHRhcnM=",
+      "error": {
+        "code": "Tars.RateLimited",
+        "type": "unexpected",
+        "detail": "Too many requests."
+      }
+    },
+    {
+      "reason": "unexpected: reveals nothing",
+      "grpcCode": 13,
+      "message": "An unexpected error occurred.",
+      "details": "CA0SHUFuIHVuZXhwZWN0ZWQgZXJyb3Igb2NjdXJyZWQuGkwKKHR5cGUuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLnJwYy5FcnJvckluZm8SIAoYVGFycy5JbnRlcm5hbFNlcnZlckVycm9yEgR0YXJz",
+      "error": {
+        "code": "Tars.InternalServerError",
+        "type": "unexpected",
+        "detail": "An unexpected error occurred."
+      }
+    },
+    {
+      "reason": "unavailable",
+      "grpcCode": 14,
+      "message": "Service Unavailable",
+      "details": "CA4SE1NlcnZpY2UgVW5hdmFpbGFibGUaQgoodHlwZS5nb29nbGVhcGlzLmNvbS9nb29nbGUucnBjLkVycm9ySW5mbxIWCg5UYXJzLkh0dHBFcnJvchIEdGFycw==",
+      "error": {
+        "code": "Tars.HttpError",
+        "type": "unexpected",
+        "detail": "Service Unavailable"
+      }
+    },
+    {
+      "reason": "another status: UNKNOWN",
+      "grpcCode": 2,
+      "message": "Method not allowed.",
+      "details": "CAISE01ldGhvZCBub3QgYWxsb3dlZC4aQgoodHlwZS5nb29nbGVhcGlzLmNvbS9nb29nbGUucnBjLkVycm9ySW5mbxIWCg5UYXJzLkh0dHBFcnJvchIEdGFycw==",
+      "error": {
+        "code": "Tars.HttpError",
+        "type": "unexpected",
+        "detail": "Method not allowed."
+      }
+    },
+    {
+      "reason": "validation errors become a BadRequest",
+      "grpcCode": 3,
+      "message": "One or more validation errors occurred.",
+      "details": "CAMSJ09uZSBvciBtb3JlIHZhbGlkYXRpb24gZXJyb3JzIG9jY3VycmVkLhpHCih0eXBlLmdvb2dsZWFwaXMuY29tL2dvb2dsZS5ycGMuRXJyb3JJbmZvEhsKE09yZGVycy5JbnZhbGlkT3JkZXISBHRhcnManwEKKXR5cGUuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLnJwYy5CYWRSZXF1ZXN0EnIKTQoKIy9xdWFudGl0eRIjUXVhbnRpdHkgbXVzdCBiZSBncmVhdGVyIHRoYW4gemVyby4aGk9yZGVycy5RdWFudGl0eU5vdFBvc2l0aXZlCiEKDSMvaXRlbXMvMC9za3USEFNLVSBpcyByZXF1aXJlZC4=",
+      "error": {
+        "code": "Orders.InvalidOrder",
+        "type": "validation",
+        "detail": "One or more validation errors occurred.",
+        "errors": [
+          {
+            "pointer": "#/quantity",
+            "detail": "Quantity must be greater than zero.",
+            "code": "Orders.QuantityNotPositive"
+          },
+          {
+            "pointer": "#/items/0/sku",
+            "detail": "SKU is required."
+          }
+        ]
+      }
+    },
+    {
+      "reason": "no details: the framework code of the type",
+      "grpcCode": 5,
+      "message": "no such row",
+      "details": null,
+      "error": {
+        "code": "Tars.NotFound",
+        "type": "not-found",
+        "detail": "no such row"
+      }
+    },
+    {
+      "reason": "ABORTED is a conflict",
+      "grpcCode": 10,
+      "message": "try again",
+      "details": null,
+      "error": {
+        "code": "Tars.Conflict",
+        "type": "conflict",
+        "detail": "try again"
+      }
+    },
+    {
+      "reason": "OUT_OF_RANGE is a validation error",
+      "grpcCode": 11,
+      "message": "page past the end",
+      "details": null,
+      "error": {
+        "code": "Tars.Validation",
+        "type": "validation",
+        "detail": "page past the end"
+      }
+    },
+    {
+      "reason": "DEADLINE_EXCEEDED is unexpected",
+      "grpcCode": 4,
+      "message": "Deadline Exceeded",
+      "details": null,
+      "error": {
+        "code": "Tars.InternalServerError",
+        "type": "unexpected",
+        "detail": "Deadline Exceeded"
+      }
+    },
+    {
+      "reason": "an ErrorInfo of another domain is ignored",
+      "grpcCode": 9,
+      "message": "quota",
+      "details": "CAkSBXF1b3RhGkkKKHR5cGUuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLnJwYy5FcnJvckluZm8SHQoOUVVPVEFfRVhDRUVERUQSC2V4YW1wbGUuY29t",
+      "error": {
+        "code": "Tars.Business",
+        "type": "business",
+        "detail": "quota"
+      }
+    }
+  ]
+}

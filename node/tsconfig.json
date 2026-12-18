@@ -108,6 +108,12 @@
     },
     {
       "path": "packages/webhooks-sql"
+    },
+    {
+      "path": "packages/realtime"
+    },
+    {
+      "path": "packages/grpc"
     }
   ]
 }

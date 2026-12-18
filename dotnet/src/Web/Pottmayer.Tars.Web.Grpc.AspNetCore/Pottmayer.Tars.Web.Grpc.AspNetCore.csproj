@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Grpc.AspNetCore" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Pottmayer.Tars.Web.Grpc\Pottmayer.Tars.Web.Grpc.csproj" />
+    <ProjectReference Include="..\Pottmayer.Tars.Web.Http\Pottmayer.Tars.Web.Http.csproj" />
+    <ProjectReference Include="..\..\Security\Pottmayer.Tars.Security.Authorization\Pottmayer.Tars.Security.Authorization.csproj" />
+  </ItemGroup>
+
+</Project>

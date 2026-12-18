@@ -81,6 +81,13 @@
     <Project Path="src/Web/Pottmayer.Tars.Web.Http.Webhooks/Pottmayer.Tars.Web.Http.Webhooks.csproj" Id="1125d60e-65ec-465b-a469-c888ef90c0ee" />
     <Project Path="src/Web/Pottmayer.Tars.Web.Http.Webhooks.AspNetCore/Pottmayer.Tars.Web.Http.Webhooks.AspNetCore.csproj" Id="014b9df3-92be-46df-8633-6f079ab0f8e3" />
     <Project Path="src/Web/Pottmayer.Tars.Web.Http.Webhooks.EntityFrameworkCore/Pottmayer.Tars.Web.Http.Webhooks.EntityFrameworkCore.csproj" Id="27c537fd-c8fc-47cf-bb93-2fe5542612ed" />
+    <Project Path="src/Web/Pottmayer.Tars.Web.Realtime.Abstractions/Pottmayer.Tars.Web.Realtime.Abstractions.csproj" Id="44732597-e9c8-4c30-95bd-96166fa15dd8" />
+    <Project Path="src/Web/Pottmayer.Tars.Web.Realtime/Pottmayer.Tars.Web.Realtime.csproj" Id="cbb43980-d813-44dc-9c80-aa0a04391ade" />
+    <Project Path="src/Web/Pottmayer.Tars.Web.Realtime.AspNetCore/Pottmayer.Tars.Web.Realtime.AspNetCore.csproj" Id="9c417ec8-fe30-41e9-aa01-8cc583289bb0" />
+    <Project Path="src/Web/Pottmayer.Tars.Web.Realtime.Redis/Pottmayer.Tars.Web.Realtime.Redis.csproj" Id="f4f55057-b7c7-4b03-ab3f-3c55fd415c1a" />
+    <Project Path="src/Web/Pottmayer.Tars.Web.Grpc.Abstractions/Pottmayer.Tars.Web.Grpc.Abstractions.csproj" Id="4a4b16b3-342d-4a52-a94d-1310560ee5e1" />
+    <Project Path="src/Web/Pottmayer.Tars.Web.Grpc/Pottmayer.Tars.Web.Grpc.csproj" Id="57a5c359-35f2-488a-bd40-f26c8f828c52" />
+    <Project Path="src/Web/Pottmayer.Tars.Web.Grpc.AspNetCore/Pottmayer.Tars.Web.Grpc.AspNetCore.csproj" Id="de61eb3b-9dc0-4bee-b214-782a138321b5" />
   </Folder>
   <Folder Name="/src/Security/">
     <Project Path="src/Security/Pottmayer.Tars.Security.Identity.Abstractions/Pottmayer.Tars.Security.Identity.Abstractions.csproj" Id="aa8c8763-f133-4200-b5ee-19ed24e0ea46" />
