@@ -188,6 +188,7 @@ public class WebhooksConformanceTests
     {
         var services = new ServiceCollection();
         services.AddSingleton<TimeProvider>(new FixedClock(now));
+        services.AddOptions<WebhooksOptions>();
         services.AddTarsSignatureAlgorithmCatalog();
         services.AddTarsSignatureHmacSha256();
         services.AddTarsSignatureEcdsaP256Sha256();

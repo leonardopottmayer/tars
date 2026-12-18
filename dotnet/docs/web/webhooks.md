@@ -19,12 +19,15 @@ registered, signed and retried, and receiving webhooks other systems send, verif
 | `Pottmayer.Tars.Web.Http.Webhooks.AspNetCore` | receiving: the middleware, `[TarsWebhook]`, `RequireTarsWebhook`, `WebhookSourceOptions` |
 
 Each `AddTars*` registers one piece and nothing else, with `TryAdd`: register your own first to replace one (the
-payload, the retry policy, the HTTP client, a store, an algorithm, the profile). The remarks of `WebhooksDI` list the
+payload, the retry policy, the HTTP client, a store, an algorithm, the profile). A piece does not register what it
+needs either: `AddTarsWebhooksOptions` for the pieces that read the options, and a `TimeProvider` for the verifiers
+(Standard Webhooks and RFC 9421), the sender, the dispatcher and the publisher. The remarks of `WebhooksDI` list the
 whole composition.
 
 ## Signing and verifying
 
 ```csharp
+services.AddSingleton(TimeProvider.System);            // the verifiers check timestamps
 builder.AddTarsWebhooksOptions();                      // Tars:Web:Http:Webhooks
 services.AddTarsSignatureAlgorithmCatalog();
 services.AddTarsSignatureHmacSha256();                 // Standard Webhooks v1
@@ -69,7 +72,7 @@ services.AddTarsWebhookHttpClient();                   // returns the IHttpClien
 services.AddTarsWebhookSender();
 services.AddTarsWebhookDispatcher();
 services.AddTarsWebhookDispatcherService();            // the background loop; leave it out to dispatch yourself
-// + an ISecretProtector (Pottmayer.Tars.Security.DataProtection) and the signers above
+// + TimeProvider.System, AddTarsWebhooksOptions, an ISecretProtector (Pottmayer.Tars.Security.DataProtection) and the signers above
 ```
 
 ```csharp
@@ -95,6 +98,8 @@ await publisher.PublishAsync(new WebhookEvent(order.EventId, "orders.order-paid"
 ## Receiving
 
 ```csharp
+services.AddSingleton(TimeProvider.System);
+builder.AddTarsWebhooksOptions();
 services.AddTarsWebhookDuplicateStore();               // over the ICacheStore: Redis with several instances
 builder.AddTarsWebhookSource("stripe");                // Tars:Web:Http:Webhooks:Sources:stripe
 services.AddTarsStandardWebhookVerifier();             // and the RFC 9421 verifier if a source uses it

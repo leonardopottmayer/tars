@@ -13,7 +13,7 @@ namespace Pottmayer.Tars.Web.Http.Webhooks.EntityFrameworkCore.DI;
 /// <code>
 /// services.AddTarsWebhookEndpointRepository();   // manage endpoints
 /// services.AddTarsWebhookMessageRepository();    // the publisher and the store use it
-/// services.AddTarsWebhookPublisher();            // needs an IWebhookPayloadSerializer
+/// services.AddTarsWebhookPublisher();            // needs an IWebhookPayloadSerializer and a TimeProvider
 /// services.AddTarsWebhookStore("orders");        // what the dispatcher drains
 /// </code>
 /// The serializer, the sender and the dispatcher come from <c>Pottmayer.Tars.Web.Http.Webhooks</c>.
@@ -36,11 +36,10 @@ public static class WebhooksEntityFrameworkCoreDI
 
     /// <summary>
     /// Registers <see cref="EntityFrameworkWebhookPublisher"/> as the <see cref="IWebhookPublisher"/>. It reads the
-    /// endpoints and writes the messages through both repositories.
+    /// endpoints and writes the messages through both repositories, and needs a <see cref="TimeProvider"/>.
     /// </summary>
     public static IServiceCollection AddTarsWebhookPublisher(this IServiceCollection services)
     {
-        services.TryAddSingleton(TimeProvider.System);
         services.TryAddSingleton<IWebhookPublisher, EntityFrameworkWebhookPublisher>();
         return services;
     }

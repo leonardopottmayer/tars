@@ -143,6 +143,7 @@ public class WebhookReceivingTests
             builder.WebHost.UseTestServer();
             builder.Services.AddSingleton<IHttpErrorMapper>(DefaultHttpErrorMapperTests.Create());
             builder.Services.AddSingleton<ICacheStore>(new MemoryCacheStore(new MemoryCache(new MemoryCacheOptions()), new DefaultCacheKeyBuilder(new TestCachingOptions())));
+            builder.Services.AddSingleton(TimeProvider.System);
             builder.AddTarsWebhooksOptions();
             builder.AddTarsWebhookSource("acme", configure: o => o.Keys = [Secret]);
             builder.AddTarsWebhookSource("partner", configure: o => o.Scheme = WebhookScheme.HttpSignatures);

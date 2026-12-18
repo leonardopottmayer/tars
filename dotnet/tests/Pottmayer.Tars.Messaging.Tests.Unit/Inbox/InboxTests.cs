@@ -66,6 +66,7 @@ public class InboxTests
         var db = new FakeInboxDatabase();
         var services = new ServiceCollection();
         services.AddLogging();
+        services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IUnitOfWorkFactory>(db);
         services.AddScoped<IIntegrationEventHandler<ThingHappened>, CountingHandler>();
 

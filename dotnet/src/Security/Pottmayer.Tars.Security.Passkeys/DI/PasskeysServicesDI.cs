@@ -8,22 +8,21 @@ namespace Pottmayer.Tars.Security.Passkeys.DI;
 /// <summary>
 /// The passkey pieces, one at a time. An application also registers an engine (for example
 /// <c>AddTarsPasskeysFido2</c>), its <see cref="IPasskeyCredentialStore"/> and the options
-/// (<see cref="PasskeysOptionsDI.AddTarsPasskeysOptions"/>).
+/// (<see cref="PasskeysOptionsDI.AddTarsPasskeysOptions"/>). Both services here need a <see cref="TimeProvider"/>:
+/// register one (<c>TimeProvider.System</c>).
 /// </summary>
 public static class PasskeysServicesDI
 {
-    /// <summary>Registers <see cref="PasskeyService"/> as the scoped <see cref="IPasskeyService"/> (the credential store is usually scoped).</summary>
+    /// <summary>Registers <see cref="PasskeyService"/> as the scoped <see cref="IPasskeyService"/> (the credential store is usually scoped). Needs a <see cref="TimeProvider"/>.</summary>
     public static IServiceCollection AddTarsPasskeys(this IServiceCollection services)
     {
-        services.TryAddSingleton(TimeProvider.System);
         services.TryAddScoped<IPasskeyService, PasskeyService>();
         return services;
     }
 
-    /// <summary>Registers <see cref="InMemoryPasskeyCeremonyStore"/>: one instance only.</summary>
+    /// <summary>Registers <see cref="InMemoryPasskeyCeremonyStore"/>: one instance only. Needs a <see cref="TimeProvider"/>.</summary>
     public static IServiceCollection AddTarsPasskeysInMemoryCeremonyStore(this IServiceCollection services)
     {
-        services.TryAddSingleton(TimeProvider.System);
         services.TryAddSingleton<IPasskeyCeremonyStore, InMemoryPasskeyCeremonyStore>();
         return services;
     }

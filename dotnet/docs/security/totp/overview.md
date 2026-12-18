@@ -50,6 +50,7 @@ can't both pass:
 ```csharp
 builder.AddTarsTotpOptions();                        // Tars:Security:Totp — Issuer, RecoveryCodeCount
 builder.Services
+    .AddSingleton(TimeProvider.System)               // TotpService needs a clock
     .AddTarsTotp()                                   // TotpService
     .AddTarsTotpOtpNet()                             // the engine
     .AddTarsSecretProtector()                        // the secret at rest (Tars:Security:DataProtection)
