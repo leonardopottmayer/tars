@@ -68,8 +68,8 @@ Tars is an OAuth **client** today (sign-in with Google and Microsoft) and issues
 | CloudEvents 1.0 | one event format across languages and tools | in |
 | AsyncAPI 3.0 | the event contract, documented and generated like OpenAPI | in |
 | Standard Webhooks, HTTP Message Signatures (RFC 9421) | signed, verifiable webhooks in and out | in |
-| Server-Sent Events, WebSocket | server push to browsers | planned |
-| gRPC | typed service-to-service calls | planned |
+| Server-Sent Events, WebSocket | server push to browsers | in |
+| gRPC | typed service-to-service calls | in |
 | MCP | tools for AI agents | in |
 
 ### Reliability

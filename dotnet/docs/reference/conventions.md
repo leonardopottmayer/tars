@@ -46,6 +46,19 @@ foreach (var (asm, life) in handlerAssemblies)
     services.AddTarsIntegrationEventHandlers(asm, life);
 ```
 
+A method registers **only its own piece**, not what that piece depends on: no `TimeProvider.System`, no
+`AddOptions<T>()`, no call to another `AddTars*`. Its XML doc and the package's docs name what else must be
+registered, and the setup example shows those calls:
+
+```csharp
+services.AddSingleton(TimeProvider.System);   // the hub and the replay store need a clock
+services.AddTarsRealtimeHub();
+services.AddTarsMemoryRealtimeReplayStore();
+```
+
+A dependency that is missing still fails at startup (see [Fail fast at startup](#fail-fast-at-startup)), with a
+message that names the method to call.
+
 ## `TryAdd` so a consumer can override
 
 Registrations use `TryAdd*` (not `Add*`), so an application that registers its own implementation
@@ -80,3 +93,17 @@ the host from starting, not surface on the first publish in production.
 
 The error message names the fix (which method to call, which assembly to register), so the failure is
 actionable at the call site.
+
+## Where exceptions live
+
+Who catches the exception decides where it goes:
+
+- **Consumers catch it → `*.Abstractions`, `public`.** It is part of the contract, like the interface that
+  throws it: code written against the abstractions must be able to `catch (AiException)` without
+  referencing a provider, and swapping the provider must not break that `catch`. Examples: `AiException`,
+  `TelegramException`, `SecretProtectionException`, `PasskeyVerificationException`, `TarsGrpcException`.
+- **Thrown and caught inside one implementation → that implementation, `internal`.** It never crosses the
+  package boundary, so it is not part of any contract (`HttpSignatureException` is caught by
+  `HttpMessageVerifier` and turned into a verification result).
+- **Expected failures that become an HTTP answer** (a not-found, a conflict) need no new type in the
+  framework: the application's exception implements `IExpectedException` from `Pottmayer.Tars.Core.Primitives`.

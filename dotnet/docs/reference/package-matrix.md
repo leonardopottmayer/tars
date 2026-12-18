@@ -125,6 +125,13 @@ See [taxonomy.md](./taxonomy.md) for the complete definition of the levels and c
 | `Pottmayer.Tars.Web.Http.Webhooks` | Runtime | Optional | Standard Webhooks, the RFC 9421 profile, sender, dispatcher, `WebhooksOptions` |
 | `Pottmayer.Tars.Web.Http.Webhooks.EntityFrameworkCore` | Provider | Optional | endpoint and message tables, transactional publisher, skip-locked delivery store |
 | `Pottmayer.Tars.Web.Http.Webhooks.AspNetCore` | Host Integration | Optional | receiving middleware, `[TarsWebhook]`, `RequireTarsWebhook`, sources |
+| `Pottmayer.Tars.Web.Realtime.Abstractions` | Abstractions | Optional | message, targets, publisher, backplane and replay store ports, connections, WebSocket handlers |
+| `Pottmayer.Tars.Web.Realtime` | Runtime | Optional | hub, the realtime wire, in-memory backplane, store of recent messages, `RealtimeOptions` |
+| `Pottmayer.Tars.Web.Realtime.AspNetCore` | Host Integration | Optional | `MapTarsServerSentEvents`, `MapTarsWebSocket`, query-string token |
+| `Pottmayer.Tars.Web.Realtime.Redis` | Provider | Optional | Redis pub/sub backplane |
+| `Pottmayer.Tars.Web.Grpc.Abstractions` | Abstractions | Optional | `IGrpcErrorMapper`, `TarsGrpcException` |
+| `Pottmayer.Tars.Web.Grpc` | Runtime | Optional | `GrpcErrorMapper`, `TarsGrpcClientInterceptor` |
+| `Pottmayer.Tars.Web.Grpc.AspNetCore` | Host Integration | Optional | error and permission interceptors, `UseTarsGrpcErrors` |
 
 ## Security / Identity
 
