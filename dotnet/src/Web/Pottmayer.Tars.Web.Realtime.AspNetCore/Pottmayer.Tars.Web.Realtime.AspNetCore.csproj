@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Pottmayer.Tars.Web.Http.AspNetCore\Pottmayer.Tars.Web.Http.AspNetCore.csproj" />
+    <ProjectReference Include="..\Pottmayer.Tars.Web.Realtime\Pottmayer.Tars.Web.Realtime.csproj" />
+    <ProjectReference Include="..\..\Multitenancy\Pottmayer.Tars.Multitenancy.Abstractions\Pottmayer.Tars.Multitenancy.Abstractions.csproj" />
+  </ItemGroup>
+
+</Project>

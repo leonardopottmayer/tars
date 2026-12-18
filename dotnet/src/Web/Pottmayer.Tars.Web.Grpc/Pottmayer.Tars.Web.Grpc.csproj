@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Grpc.StatusProto" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Pottmayer.Tars.Web.Grpc.Abstractions\Pottmayer.Tars.Web.Grpc.Abstractions.csproj" />
+    <ProjectReference Include="..\..\Multitenancy\Pottmayer.Tars.Multitenancy.Abstractions\Pottmayer.Tars.Multitenancy.Abstractions.csproj" />
+    <ProjectReference Include="..\..\Observability\Pottmayer.Tars.Observability.Abstractions\Pottmayer.Tars.Observability.Abstractions.csproj" />
+  </ItemGroup>
+
+</Project>

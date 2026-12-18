@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package tars.tests;
+
+option csharp_namespace = "Pottmayer.Tars.Web.Tests.Unit.Grpc.Protos";
+
+// A service for the gRPC tests: each method fails or answers in one way.
+service Orders {
+  rpc Get (OrderRequest) returns (OrderReply);
+  rpc Whoami (OrderRequest) returns (OrderReply);
+  rpc Watch (OrderRequest) returns (stream OrderReply);
+}
+
+message OrderRequest {
+  string id = 1;
+}
+
+message OrderReply {
+  string id = 1;
+  string correlation_id = 2;
+  string tenant = 3;
+  string user = 4;
+}
