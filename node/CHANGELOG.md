@@ -1,3 +1,39 @@
+## [0.17.0](https://github.com/leonardopottmayer/tars/compare/node-v0.16.1...node-v0.17.0) (2026-12-18)
+
+### ⚠ BREAKING CHANGES
+
+* **dotnet/security:** PasskeysOptions moved to the Pottmayer.Tars.Security.Passkeys.Options namespace (package Pottmayer.Tars.Security.Passkeys) and TotpOptions to Pottmayer.Tars.Security.Totp.Options (package Pottmayer.Tars.Security.Totp).
+
+### Features
+
+* **dotnet/examples:** a gRPC example app with end-to-end tests ([a301dc4](https://github.com/leonardopottmayer/tars/commit/a301dc473046449e9cb7cd82239a43ae1fb5aded))
+* **dotnet/examples:** a webhooks example app with end-to-end tests ([cd944f9](https://github.com/leonardopottmayer/tars/commit/cd944f9beba7e44a751d43dc0248a691530a47e2))
+* **dotnet/security:** signature algorithms with an ed25519 adapter over BouncyCastle ([5b522d5](https://github.com/leonardopottmayer/tars/commit/5b522d5374070dc5ed9d5c0dd6066cba3614c27c))
+* **dotnet/webhooks:** deliver webhooks through an EF Core outbox with the Standard Webhooks schedule ([7843a93](https://github.com/leonardopottmayer/tars/commit/7843a9308c8dcc7cd9160be1e7e0148dae4956fc))
+* **dotnet/webhooks:** receive webhooks in ASP.NET Core with verification and duplicate detection ([58e1ee8](https://github.com/leonardopottmayer/tars/commit/58e1ee88b97f448db8796134234fc3176eebbf52))
+* **dotnet/webhooks:** sign and verify Standard Webhooks and RFC 9421 signatures ([4d1760a](https://github.com/leonardopottmayer/tars/commit/4d1760a424311c7a487c8813b29f78a7117cf621))
+* **dotnet/webhooks:** trust per-source keys for RFC 9421 and purge delivered messages ([cf54c66](https://github.com/leonardopottmayer/tars/commit/cf54c666266bb651d00fb49e07ac1ae9c0e83e44))
+* **dotnet/web:** realtime hub with SSE and WebSocket endpoints, a Redis backplane, and gRPC error and permission interceptors ([187f0bb](https://github.com/leonardopottmayer/tars/commit/187f0bb714fbf39dd2a5c7d8b54e7c3c0368fbc6))
+* **node/examples:** a gRPC example and a .NET interop test ([7bb2b89](https://github.com/leonardopottmayer/tars/commit/7bb2b8923f37f860a54c2b993dde1d7a16eb3a94))
+* **node/examples:** a webhooks example and a .NET interop test ([6a06906](https://github.com/leonardopottmayer/tars/commit/6a06906e5ce02ad7695fe9a50ad82557194c6cdc))
+* **node/webhooks:** deliver webhooks from SQL on the Standard Webhooks schedule and receive them with duplicate detection ([3d2c1ad](https://github.com/leonardopottmayer/tars/commit/3d2c1ad2b694d05a4bf971468738610f50897e7f))
+* **node/webhooks:** sign and verify Standard Webhooks and RFC 9421 signatures ([9f66a66](https://github.com/leonardopottmayer/tars/commit/9f66a6661ee05fa7bdaef49480d5f791d4850415))
+* **node/webhooks:** trust per-source keys for RFC 9421 and purge delivered messages ([767b4ed](https://github.com/leonardopottmayer/tars/commit/767b4ed4d9b26068f5aadef7e8c931c296da0d35))
+* **node:** tars-realtime for SSE and WebSocket push, and tars-grpc for Tars errors over @grpc/grpc-js ([6d9fe13](https://github.com/leonardopottmayer/tars/commit/6d9fe13fec2f03ea020bbc92e61c0374792bee59))
+* **spec:** realtime push over Server-Sent Events and WebSocket, and Tars errors over gRPC ([729774b](https://github.com/leonardopottmayer/tars/commit/729774b8862816eabd8a6d53b1242aaaf06b3e8d))
+* **spec:** webhooks contract with Standard Webhooks and RFC 9421 signatures ([db006d9](https://github.com/leonardopottmayer/tars/commit/db006d9d5d793a435702c8515f41c9714e1a5565))
+
+### Bug Fixes
+
+* **dotnet/security:** stop disposing the shared ES256 test key ([2aff9cb](https://github.com/leonardopottmayer/tars/commit/2aff9cbc714e54a9155568d1310ec3b92d296a59))
+* **dotnet/webhooks:** list endpoints on SQLite ([f5bfac5](https://github.com/leonardopottmayer/tars/commit/f5bfac558e49dc146a0f0e9e96579ab7e1b3274a))
+* **spec:** pin the query parameter encoding of RFC 9421 signatures ([a2c6713](https://github.com/leonardopottmayer/tars/commit/a2c671370dd9e3524f8ef31746433bd7a6cacbc2))
+* **spec:** use the right weekday in the Retry-After vector ([0ea1fcb](https://github.com/leonardopottmayer/tars/commit/0ea1fcb1aaaefeead13594f3c0f7d9e03b1cb350))
+
+### Code Refactoring
+
+* **dotnet/security:** keep the passkeys and totp options in the implementation projects ([ed482bd](https://github.com/leonardopottmayer/tars/commit/ed482bd37b63403573764b7e2012d23a15c3ff68))
+
 ## [0.16.1](https://github.com/leonardopottmayer/tars/compare/node-v0.16.0...node-v0.16.1) (2026-12-17)
 
 ### Bug Fixes
