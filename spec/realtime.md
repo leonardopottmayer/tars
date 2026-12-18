@@ -1,4 +1,4 @@
-# Realtime (v1, draft)
+# Realtime (v1)
 
 How a service pushes messages to browsers and other clients over Server-Sent Events ([HTML Living Standard](https://html.spec.whatwg.org/multipage/server-sent-events.html))
 and WebSocket ([RFC 6455](https://www.rfc-editor.org/rfc/rfc6455)), and how its instances share those messages, so a
