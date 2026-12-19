@@ -100,6 +100,25 @@ public class OpenIddictProviderTests
     }
 
     [Fact]
+    public async Task Codes_and_refresh_tokens_work_over_the_entity_framework_stores()
+    {
+        using var database = new ProviderSqliteDatabase();
+        await using var host = await ProviderHost.StartAsync(services: database.AddStores);
+        var (verifier, challenge) = Pkce.New();
+        var code = QueryHelpers.ParseQuery((await AuthorizeAsync(host, challenge, "openid offline_access")).Query)["code"]!;
+        var first = (await RedeemAsync(host, code, verifier)).GetProperty("refresh_token").GetString()!;
+
+        var second = await RefreshAsync(host, first);
+        second.StatusCode.Should().Be(HttpStatusCode.OK);
+        var rotated = (await second.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken)).GetProperty("refresh_token").GetString()!;
+        (await RefreshAsync(host, first)).StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await RefreshAsync(host, rotated)).StatusCode.Should().Be(HttpStatusCode.BadRequest, "reusing a refresh token revokes the family");
+        (await host.Client.PostAsync("/connect/token", CodeForm(code, verifier), TestContext.Current.CancellationToken))
+            .StatusCode.Should().Be(HttpStatusCode.BadRequest, "the code was used");
+        database.Count().Should().BeGreaterThan(0, "the artifacts are in the database");
+    }
+
+    [Fact]
     public async Task A_second_request_with_the_session_and_consent_skips_the_screens_and_prompt_none_works()
     {
         await using var host = await ProviderHost.StartAsync();

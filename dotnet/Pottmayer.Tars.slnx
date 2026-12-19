@@ -107,6 +107,7 @@
     <Project Path="src/Security/Pottmayer.Tars.Security.Identity.Provider.Abstractions/Pottmayer.Tars.Security.Identity.Provider.Abstractions.csproj" />
     <Project Path="src/Security/Pottmayer.Tars.Security.Identity.Provider/Pottmayer.Tars.Security.Identity.Provider.csproj" />
     <Project Path="src/Security/Pottmayer.Tars.Security.Identity.Provider.AspNetCore/Pottmayer.Tars.Security.Identity.Provider.AspNetCore.csproj" />
+    <Project Path="src/Security/Pottmayer.Tars.Security.Identity.Provider.EntityFrameworkCore/Pottmayer.Tars.Security.Identity.Provider.EntityFrameworkCore.csproj" />
     <Project Path="src/Security/Pottmayer.Tars.Security.Identity.Provider.OpenIddict/Pottmayer.Tars.Security.Identity.Provider.OpenIddict.csproj" />
     <Project Path="src/Security/Pottmayer.Tars.Security.Totp.Abstractions/Pottmayer.Tars.Security.Totp.Abstractions.csproj" />
     <Project Path="src/Security/Pottmayer.Tars.Security.Totp/Pottmayer.Tars.Security.Totp.csproj" />

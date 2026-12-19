@@ -51,7 +51,7 @@ internal sealed class ProviderHost : IAsyncDisposable
 
     public IServiceProvider Services => _app.Services;
 
-    public static async Task<ProviderHost> StartAsync(Dictionary<string, string?>? settings = null)
+    public static async Task<ProviderHost> StartAsync(Dictionary<string, string?>? settings = null, Action<IServiceCollection>? services = null)
     {
         using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
         var builder = WebApplication.CreateSlimBuilder();
@@ -87,6 +87,7 @@ internal sealed class ProviderHost : IAsyncDisposable
         builder.AddTarsIdentityOptions();
         builder.AddTarsIdentityProviderOptions();
         builder.Services.AddSingleton(TimeProvider.System);
+        services?.Invoke(builder.Services);   // registered first: TryAdd keeps them over the in-memory stores
         builder.Services.AddTarsLocalization().AddTarsDefaultHttpErrorMapper()
             .AddTarsIdentityInMemoryDpopReplayStore()
             .AddTarsIdentityProviderInMemoryClientStore()

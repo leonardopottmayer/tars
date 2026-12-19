@@ -15,6 +15,7 @@
   <ItemGroup>
     <PackageReference Include="AwesomeAssertions" />
     <PackageReference Include="Microsoft.AspNetCore.TestHost" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
     <PackageReference Include="Moq" />
     <PackageReference Include="xunit.v3" />
   </ItemGroup>
@@ -25,6 +26,8 @@
     <ProjectReference Include="..\..\src\Security\Pottmayer.Tars.Security.Identity.AspNetCore\Pottmayer.Tars.Security.Identity.AspNetCore.csproj" />
     <ProjectReference Include="..\..\src\Security\Pottmayer.Tars.Security.Identity.Provider\Pottmayer.Tars.Security.Identity.Provider.csproj" />
     <ProjectReference Include="..\..\src\Security\Pottmayer.Tars.Security.Identity.Provider.OpenIddict\Pottmayer.Tars.Security.Identity.Provider.OpenIddict.csproj" />
+    <ProjectReference Include="..\..\src\Security\Pottmayer.Tars.Security.Identity.Provider.EntityFrameworkCore\Pottmayer.Tars.Security.Identity.Provider.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="..\..\src\Data\Pottmayer.Tars.Data\Pottmayer.Tars.Data.csproj" />
     <ProjectReference Include="..\..\src\Security\Pottmayer.Tars.Security.DataProtection.Abstractions\Pottmayer.Tars.Security.DataProtection.Abstractions.csproj" />
     <ProjectReference Include="..\..\src\Security\Pottmayer.Tars.Security.DataProtection\Pottmayer.Tars.Security.DataProtection.csproj" />
     <ProjectReference Include="..\..\src\Security\Pottmayer.Tars.Security.Passkeys.Abstractions\Pottmayer.Tars.Security.Passkeys.Abstractions.csproj" />

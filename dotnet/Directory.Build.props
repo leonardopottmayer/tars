@@ -78,6 +78,11 @@
         <Description>ASP.NET Core endpoints of the Pottmayer.Tars OAuth 2.1 / OpenID Connect provider: login and consent interactions, dynamic client registration, and the provider's browser session.</Description>
       </PropertyGroup>
     </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Identity.Provider.EntityFrameworkCore'">
+      <PropertyGroup>
+        <Description>EF Core stores for the Pottmayer.Tars OAuth 2.1 / OpenID Connect provider: registered clients, consents and the engine's artifacts in the application's database, with the PostgreSQL DDL.</Description>
+      </PropertyGroup>
+    </When>
     <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Identity.Provider.OpenIddict'">
       <PropertyGroup>
         <Description>OpenIddict engine for the Pottmayer.Tars OAuth 2.1 / OpenID Connect provider: authorization code with PKCE, refresh rotation, client credentials, device flow, token exchange, PAR, DPoP, mutual TLS, introspection and revocation over the tars stores.</Description>

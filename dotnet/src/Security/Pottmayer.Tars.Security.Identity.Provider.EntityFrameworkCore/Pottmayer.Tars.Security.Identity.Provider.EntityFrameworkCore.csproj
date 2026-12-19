@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Data\Pottmayer.Tars.Data.Abstractions\Pottmayer.Tars.Data.Abstractions.csproj" />
+    <ProjectReference Include="..\..\Data\Pottmayer.Tars.Data.Relational\Pottmayer.Tars.Data.Relational.csproj" />
+    <ProjectReference Include="..\Pottmayer.Tars.Security.Identity.Provider.Abstractions\Pottmayer.Tars.Security.Identity.Provider.Abstractions.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Ship the DDL inside the package so it can be fed to migris. -->
+    <None Include="Sql\**\*.sql" Pack="true" PackagePath="sql\" />
+  </ItemGroup>
+
+</Project>

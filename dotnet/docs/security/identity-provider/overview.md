@@ -13,6 +13,7 @@ app, a service) get tokens from the application, with the user's login and conse
 | `Pottmayer.Tars.Security.Identity.Provider.Abstractions` | Abstractions | `ProviderClient`, the stores (`IClientStore`, `IConsentStore`, `IArtifactStore`), `IClientDirectory`, `IProviderUserService`, `IdentityProviderErrors` |
 | `Pottmayer.Tars.Security.Identity.Provider` | Runtime | `IdentityProviderOptions`, the client directory, Client ID Metadata Documents, dynamic registration, interactions, in-memory stores |
 | `Pottmayer.Tars.Security.Identity.Provider.AspNetCore` | ASP.NET Core | the interaction and registration endpoints, the provider's browser session |
+| `Pottmayer.Tars.Security.Identity.Provider.EntityFrameworkCore` | Adapter | the three stores over EF Core, in the application's database; ships `sql/identity-provider.postgres.sql` |
 | `Pottmayer.Tars.Security.Identity.Provider.OpenIddict` | Adapter | the protocol engine: [OpenIddict](https://documentation.openiddict.com/) over the tars stores |
 
 The engine does the protocol. Login and consent screens stay in the application: the provider sends the browser
@@ -69,3 +70,35 @@ app.MapTarsIdentityProviderRegistrationEndpoint();  // /connect/register
 `AddTarsIdentityProviderOpenIddict` is the engine's entry point: it sets up OpenIddict's core, server and
 ASP.NET Core integration in one call. Its optional argument reaches OpenIddict's builder, for what tars doesn't
 configure (PKI roots for `tls_client_auth`: `EnablePublicKeyInfrastructureTlsClientAuthentication`).
+
+## Storing in the database
+
+`Pottmayer.Tars.Security.Identity.Provider.EntityFrameworkCore` replaces the three in-memory stores. Its tables
+(`tars_idp_client`, `tars_idp_consent`, `tars_idp_artifact`) go in the DbContext of one tars database key:
+
+```csharp
+public sealed class AuthDb(DbContextOptions<AuthDb> options) : RelationalDbContext(options)
+{
+    protected override void OnModelCreating(ModelBuilder modelBuilder) => modelBuilder.AddTarsIdentityProvider("auth");
+}
+```
+
+```csharp
+// The tars relational data pipeline: the stores need its IDataContextFactory.
+builder.Services.AddTarsDataContextAccessor();
+builder.Services.AddTarsDataContextFactory();
+builder.Services.AddTarsRelationalConfigurationConnectionResolver();
+builder.Services.AddTarsRelationalData<AuthDb>("auth", (_, d) => new DbContextOptionsBuilder<AuthDb>().UseNpgsql(d.ConnectionString).Options);
+
+// In place of the three in-memory stores; each needs the IDataContextFactory above.
+builder.Services.AddTarsIdentityProviderEntityFrameworkClientStore("auth");
+builder.Services.AddTarsIdentityProviderEntityFrameworkConsentStore("auth");
+builder.Services.AddTarsIdentityProviderEntityFrameworkArtifactStore("auth");
+```
+
+Each store call runs in a data context of its own and is saved before it returns, so a used code or a revoked
+grant is stored even when the call happens inside a unit of work of the application that later rolls back. Using a
+code or a refresh token is one `UPDATE` with the status in its `WHERE`: of two racing requests, only one wins.
+
+The PostgreSQL DDL ships in the package (`sql/identity-provider.postgres.sql`, for migris); replace `{schema}` and
+run it once. Prune expired artifacts with `IArtifactStore.PruneAsync` from a scheduled job.
