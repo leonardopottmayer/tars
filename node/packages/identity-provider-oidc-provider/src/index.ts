@@ -560,7 +560,9 @@ export function memoryAdapter(now: () => number = Date.now) {
     findByUid = async (uid: string) => read(index.get(`uid:${this.name}:${uid}`))
     async consume(id: string) {
       const entry = entries.get(this.key(id))
-      if (entry) entry.payload.consumed = Math.floor(now() / 1000)
+      // panva ignores what this returns: refusing here keeps a second concurrent redemption from passing.
+      if (!entry || entry.payload.consumed) throw new errors.InvalidGrant(`${this.name} already consumed`)
+      entry.payload.consumed = Math.floor(now() / 1000)
     }
     async destroy(id: string) {
       entries.delete(this.key(id))
