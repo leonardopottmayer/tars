@@ -53,6 +53,21 @@
         <Description>ASP.NET Core [RequiresFeature] attribute that short-circuits controllers while a Pottmayer.Tars feature flag is off.</Description>
       </PropertyGroup>
     </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Scim.Abstractions'">
+      <PropertyGroup>
+        <Description>SCIM 2.0 contracts for Pottmayer.Tars: the user and group resources, the parsed filter tree, the stores the application implements and the SCIM errors.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Scim'">
+      <PropertyGroup>
+        <Description>SCIM 2.0 service provider for Pottmayer.Tars: the full filter grammar, PATCH as Entra ID and Okta send it, the discovery documents and in-memory stores.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Scim.AspNetCore'">
+      <PropertyGroup>
+        <Description>ASP.NET Core endpoints for the Pottmayer.Tars SCIM 2.0 service provider: /Users, /Groups and discovery under /scim/v2, behind a scim-scope policy.</Description>
+      </PropertyGroup>
+    </When>
     <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Passkeys.Abstractions'">
       <PropertyGroup>
         <Description>Abstractions for passkeys (WebAuthn) in the Pottmayer.Tars framework: the passkey service, the engine seam, credential and ceremony stores, options and error codes.</Description>
