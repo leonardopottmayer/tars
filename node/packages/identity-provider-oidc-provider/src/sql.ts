@@ -1,6 +1,6 @@
 import { requireTransaction } from '@leonardopottmayer/tars-data'
 import type { SqlDatabase, SqlExecutor } from '@leonardopottmayer/tars-data-sql'
-import type { Adapter, AdapterPayload } from 'oidc-provider'
+import { type Adapter, type AdapterPayload, errors } from 'oidc-provider'
 import { CONSENT_MODEL, type TarsAdapter } from './index.js'
 
 export interface SqlAdapterOptions {
@@ -68,10 +68,16 @@ export function sqlAdapter<Tx>(database: SqlDatabase<Tx>, options: SqlAdapterOpt
       find: (id: string) => run((sql) => select(sql, 'id = ?', [id])),
       findByUid: (uid: string) => run((sql) => select(sql, 'uid = ?', [uid])),
       findByUserCode: (userCode: string) => run((sql) => select(sql, 'user_code = ?', [userCode])),
+      // panva checks `consumed` on what it read before and ignores what this returns, so two redemptions of one code
+      // would both pass: the row is locked, and one locked by another redemption or already redeemed is refused.
       consume: (id: string) =>
         run(async (sql) => {
-          const payload = await select(sql, 'id = ?', [id])
-          if (!payload) return
+          const [row] = await sql.query(
+            dialect.select({ columns: 'payload', table: artifactTable, where: "kind = ? AND id = ? AND status = 'valid'", order: 'id', limit: 1, lock: true }),
+            [kind, id],
+          )
+          if (!row) throw new errors.InvalidGrant(`${model} already consumed`)
+          const payload = JSON.parse(String(column(row, 'payload'))) as AdapterPayload
           payload.consumed = Math.floor(now() / 1000)
           await sql.query(`UPDATE ${artifactTable} SET status = 'redeemed', consumed_at = ?, payload = ? WHERE id = ?`, [at(), JSON.stringify(payload), id])
         }),

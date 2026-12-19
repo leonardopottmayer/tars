@@ -5,7 +5,8 @@ import { pkce } from '@leonardopottmayer/tars-identity-provider'
 import { userFromClaims } from '@leonardopottmayer/tars-user-context'
 import { calculateJwkThumbprint, createRemoteJWKSet, decodeJwt, exportJWK, generateKeyPair, jwtVerify, SignJWT } from 'jose'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
-import { identityProvider, isPublicHost, TOKEN_EXCHANGE } from '../src/index.js'
+import { identityProvider, isPublicHost, memoryAdapter, type TarsAdapter, TOKEN_EXCHANGE } from '../src/index.js'
+import { POSTGRES_URL, postgres, sqlite } from './databases.js'
 
 const REDIRECT = 'http://127.0.0.1/cb'
 let server: Server
@@ -13,43 +14,45 @@ let issuer: string
 let idp: Awaited<ReturnType<typeof identityProvider>>
 const previousKey = generateKeyPairSync('ec', { namedCurve: 'prime256v1' }).publicKey.export({ type: 'spki', format: 'pem' }) as string
 
+const options = (issuer: string): Parameters<typeof identityProvider>[0] => ({
+  issuer,
+  signingKey: { kid: 'key-1', privateKeyPem: generateKeyPairSync('ec', { namedCurve: 'prime256v1' }).privateKey.export({ type: 'pkcs8', format: 'pem' }) as string },
+  publishedKeys: [{ kid: 'key-0', publicKeyPem: previousKey }],
+  cookieKeys: ['test-cookie-key-0123456789abcdef'],
+  loginUrl: 'https://app.example/login',
+  consentUrl: 'https://app.example/consent',
+  deviceUrl: 'https://app.example/device',
+  // The application's own sign-in: here a bearer token that is just the user id.
+  authenticate: async (header) => {
+    const sub = header('authorization')?.replace(/^Bearer /, '')
+    return sub ? userFromClaims({ sub, client_id: 'app', iat: 1_700_000_000, amr: ['pwd'] }) : undefined
+  },
+  findAccount: async (sub) => ({ name: `User ${sub}`, email: `${sub}@example.com`, email_verified: true }),
+  scopes: [{ name: 'notes:read', description: 'Read your notes' }],
+  resources: [{ uri: 'https://api.example/mcp', scopes: ['mcp', 'notes:read'] }],
+  clients: [
+    { client_id: 'web', token_endpoint_auth_method: 'none', redirect_uris: [REDIRECT] },
+    { client_id: 'first', token_endpoint_auth_method: 'none', redirect_uris: [REDIRECT], first_party: true },
+    { client_id: 'service', client_secret: 'service-secret-service-secret-12', grant_types: ['client_credentials', TOKEN_EXCHANGE], response_types: [], redirect_uris: [] },
+    { client_id: 'tv', token_endpoint_auth_method: 'none', grant_types: ['urn:ietf:params:oauth:grant-type:device_code', 'refresh_token'], response_types: [], redirect_uris: [] },
+  ],
+})
+
 beforeAll(async () => {
   server = createServer()
   await new Promise<void>((r) => server.listen(0, r))
   issuer = `http://localhost:${(server.address() as AddressInfo).port}`
-  idp = await identityProvider({
-    issuer,
-    signingKey: { kid: 'key-1', privateKeyPem: generateKeyPairSync('ec', { namedCurve: 'prime256v1' }).privateKey.export({ type: 'pkcs8', format: 'pem' }) as string },
-    publishedKeys: [{ kid: 'key-0', publicKeyPem: previousKey }],
-    cookieKeys: ['test-cookie-key-0123456789abcdef'],
-    loginUrl: 'https://app.example/login',
-    consentUrl: 'https://app.example/consent',
-    deviceUrl: 'https://app.example/device',
-    // The application's own sign-in: here a bearer token that is just the user id.
-    authenticate: async (header) => {
-      const sub = header('authorization')?.replace(/^Bearer /, '')
-      return sub ? userFromClaims({ sub, client_id: 'app', iat: 1_700_000_000, amr: ['pwd'] }) : undefined
-    },
-    findAccount: async (sub) => ({ name: `User ${sub}`, email: `${sub}@example.com`, email_verified: true }),
-    scopes: [{ name: 'notes:read', description: 'Read your notes' }],
-    resources: [{ uri: 'https://api.example/mcp', scopes: ['mcp', 'notes:read'] }],
-    clients: [
-      { client_id: 'web', token_endpoint_auth_method: 'none', redirect_uris: [REDIRECT] },
-      { client_id: 'first', token_endpoint_auth_method: 'none', redirect_uris: [REDIRECT], first_party: true },
-      { client_id: 'service', client_secret: 'service-secret-service-secret-12', grant_types: ['client_credentials', TOKEN_EXCHANGE], response_types: [], redirect_uris: [] },
-      { client_id: 'tv', token_endpoint_auth_method: 'none', grant_types: ['urn:ietf:params:oauth:grant-type:device_code', 'refresh_token'], response_types: [], redirect_uris: [] },
-    ],
-  })
+  idp = await identityProvider(options(issuer))
   server.on('request', idp.handler)
 })
 
 afterAll(() => server.close())
 
 /** A browser: follows nothing on its own, keeps the provider's cookies. */
-function browser() {
+function browser(base = issuer) {
   const jar = new Map<string, string>()
   return async (url: string, init: RequestInit = {}) => {
-    const res = await fetch(new URL(url, issuer), {
+    const res = await fetch(new URL(url, base), {
       ...init,
       redirect: 'manual',
       headers: { ...(init.headers as Record<string, string>), cookie: [...jar].map(([k, v]) => `${k}=${v}`).join('; ') },
@@ -299,5 +302,46 @@ describe('identity provider over oidc-provider', () => {
     }
     expect(fetched).toHaveLength(1)
     expect((fetched[0] as { dispatcher?: unknown }).dispatcher).toBeDefined()
+  })
+})
+
+// panva checks a code's `consumed` on what it read before redeeming it: the adapter is what refuses a second redemption.
+describe.each([
+  ['memory', memoryAdapter, false],
+  ['sqlite', sqlite, false],
+  ['postgres', postgres, !POSTGRES_URL],
+] as const)('redeeming a code on the %s adapter', (_, make, skip) => {
+  it.skipIf(skip)('issues tokens to one of ten concurrent requests', async () => {
+    const own = createServer()
+    await new Promise<void>((r) => own.listen(0, r))
+    try {
+      const base = `http://localhost:${(own.address() as AddressInfo).port}`
+      const Adapter: new (name: string) => TarsAdapter = await make(Date.now)
+      // In one process the requests would take turns: a slow read, of a copy as a database answers, has them all read
+      // the code before one redeems it.
+      const adapter = class extends Adapter {
+        constructor(name: string) {
+          super(name)
+          const find = this.find.bind(this)
+          if (name !== 'AuthorizationCode') return
+          Object.assign(this, {
+            find: async (id: string) => {
+              const found = structuredClone(await find(id))
+              await new Promise((r) => setTimeout(r, 100))
+              return found
+            },
+          })
+        }
+      }
+      own.on('request', (await identityProvider({ ...options(base), adapter })).handler)
+      const { back, verifier } = await authorize(browser(base), 'first', 'openid')
+      const body = { grant_type: 'authorization_code', client_id: 'first', code: back.searchParams.get('code')!, redirect_uri: REDIRECT, code_verifier: verifier }
+      const responses = await Promise.all(
+        Array.from({ length: 10 }, () => fetch(`${base}/connect/token`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(body) })),
+      )
+      expect(responses.map((r) => r.status).sort()).toEqual([200, ...Array(9).fill(400)])
+    } finally {
+      own.close()
+    }
   })
 })
