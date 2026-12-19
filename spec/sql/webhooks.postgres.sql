@@ -1,8 +1,9 @@
 -- ============================================================================
 --  Tars webhooks — PostgreSQL DDL
 -- ============================================================================
---  The tables behind Pottmayer.Tars.Web.Http.Webhooks.EntityFrameworkCore. Column
---  names match AddTarsWebhooks exactly. They live in the same database and schema
+--  The tables behind Pottmayer.Tars.Web.Http.Webhooks.EntityFrameworkCore (.NET)
+--  and @leonardopottmayer/tars-webhooks-sql (Node). Column names match
+--  AddTarsWebhooks exactly. They live in the same database and schema
 --  as the changes that publish webhooks, so a message is written in the same
 --  transaction as its change.
 --

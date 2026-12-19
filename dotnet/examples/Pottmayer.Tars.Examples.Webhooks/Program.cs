@@ -86,7 +86,7 @@ services.AddSingleton(TimeProvider.System);
 services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 var app = builder.Build();
-// EnsureCreated suits a throwaway example database; a real app runs Sql/webhooks.*.sql as a migration.
+// EnsureCreated suits a throwaway example database; a real app runs sql/webhooks.postgres.sql as a migration.
 await using (var db = new ExampleDb(new DbContextOptionsBuilder<ExampleDb>().UseSqlite(app.Configuration["Tars:Data:Connections:default:ConnectionString"]).Options))
     await db.Database.EnsureCreatedAsync();
 

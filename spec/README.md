@@ -50,6 +50,10 @@ Every contract is `v1, draft` until both implementations pass its conformance ve
 | D10 | gRPC errors | the HTTP status of the Tars error decides the gRPC code; the Tars code in a `google.rpc.ErrorInfo` (domain `tars`), validation errors in a `google.rpc.BadRequest` |
 | D11 | Errors of standard protocols | the protocol's own error format where a standard fixes one (OAuth `error` JSON, the SCIM error, SAML status codes), so stock clients understand them; Problem Details everywhere else |
 
+## Shared tables
+
+[`sql/`](sql/) holds the DDL of the tables both implementations read and write (outbox, inbox, webhooks, identity provider), once per database dialect. It is the only copy: the .NET packages and the npm packages ship these files under `sql/`, and their tests create their tables from them. A column change goes here first.
+
 ## Conformance vectors
 
 [`conformance/`](conformance/) holds JSON files with inputs and the exact expected outputs. Every implementation runs its own tests against **these same files**; a change that breaks the contract turns that implementation's CI red. A vector file is the source of truth over the prose when they disagree.

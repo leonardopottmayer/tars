@@ -1,9 +1,9 @@
 -- ============================================================================
 --  Tars inbox — PostgreSQL DDL
 -- ============================================================================
---  Creates the table behind Pottmayer.Tars.Messaging.EntityFrameworkCore's
---  inbox: per consumer, the events it already processed. Column names match
---  InboxMessageConfiguration exactly.
+--  Creates the table behind the inbox of Pottmayer.Tars.Messaging.EntityFrameworkCore
+--  (.NET) and @leonardopottmayer/tars-data-sql (Node): per consumer, the events it
+--  already processed. Column names match InboxMessageConfiguration exactly.
 --
 --  This table MUST live in the same database/schema as the consumer's own
 --  changes, so the row commits in the handler's transaction.

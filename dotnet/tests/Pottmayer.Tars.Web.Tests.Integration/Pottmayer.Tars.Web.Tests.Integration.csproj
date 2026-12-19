@@ -21,7 +21,7 @@
 
   <ItemGroup>
     <!-- The tables the package ships, applied as an application would. -->
-    <None Include="..\..\src\Web\Pottmayer.Tars.Web.Http.Webhooks.EntityFrameworkCore\Sql\webhooks.postgres.sql" Link="webhooks.postgres.sql" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\..\spec\sql\webhooks.postgres.sql" Link="webhooks.postgres.sql" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

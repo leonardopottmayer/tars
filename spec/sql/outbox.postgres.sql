@@ -1,8 +1,9 @@
 -- ============================================================================
 --  Tars in-process outbox — PostgreSQL DDL
 -- ============================================================================
---  Creates the table behind Pottmayer.Tars.Messaging.EntityFrameworkCore's
---  transactional outbox. Column names match OutboxMessageConfiguration exactly,
+--  Creates the table behind the transactional outbox of
+--  Pottmayer.Tars.Messaging.EntityFrameworkCore (.NET) and
+--  @leonardopottmayer/tars-data-sql (Node). Column names match OutboxMessageConfiguration exactly,
 --  so EF Core and this script cannot drift.
 --
 --  This table MUST live in the same database/schema as the state changes that
