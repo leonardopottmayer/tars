@@ -28,6 +28,9 @@ Everything else (DI, mediator, repositories, options) is **not** spec: each impl
 | [Webhooks](webhooks.md) | the request, Standard Webhooks and RFC 9421 signatures, verification, delivery and retries |
 | [Realtime](realtime.md) | Server-Sent Events and WebSocket: the message, targets, reconnecting, the `tars.v1` subprotocol, the backplane |
 | [gRPC](grpc.md) | metadata, Tars errors as gRPC status codes and `google.rpc.Status` details, authorization |
+| [Identity provider](identity-provider.md) | Tars as an OAuth 2.1 / OpenID Connect provider: flows, parameters, clients, tokens, DPoP, mutual TLS, interactions, resource metadata |
+| [SCIM](scim.md) | provisioning users and groups from a directory: resources, filters, PATCH, errors |
+| [SAML](saml.md) | Tars as a SAML 2.0 identity provider: requests, responses, signatures |
 
 Every contract is `v1, draft` until both implementations pass its conformance vectors. Final: JSON and HTTP responses (`dotnet-v0.11.0`, `node-v0.3.0`); permissions and protected data (`dotnet-v0.12.0`, `node-v0.7.0`); events (`dotnet-v0.11.0`, `node-v0.5.0`); passkeys (`dotnet-v0.14.0`, `node-v0.12.0`); headers (`dotnet-v0.16.0`, `node-v0.14.0`); health checks (`dotnet-v0.17.0`, `node-v0.15.0`); TOTP (`dotnet-v0.18.0`, `node-v0.16.0`); webhooks, realtime and gRPC (`dotnet-v0.19.0`, `node-v0.17.0`); tokens (its vectors came after `dotnet-v0.17.0` and `node-v0.15.0`, which already pass them).
 
@@ -45,6 +48,7 @@ Every contract is `v1, draft` until both implementations pass its conformance ve
 | D8 | Webhook signatures | Standard Webhooks (default, `v1` HMAC and `v2a` Ed25519); RFC 9421 HTTP Message Signatures per endpoint |
 | D9 | Server push | one message for SSE and WebSocket (the webhook body plus `id`), a `tars.v1` subprotocol of our own instead of SignalR or Socket.IO, so both implementations serve the same clients; Redis pub/sub backplane |
 | D10 | gRPC errors | the HTTP status of the Tars error decides the gRPC code; the Tars code in a `google.rpc.ErrorInfo` (domain `tars`), validation errors in a `google.rpc.BadRequest` |
+| D11 | Errors of standard protocols | the protocol's own error format where a standard fixes one (OAuth `error` JSON, the SCIM error, SAML status codes), so stock clients understand them; Problem Details everywhere else |
 
 ## Conformance vectors
 
