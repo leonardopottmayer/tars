@@ -137,8 +137,8 @@ afterAll(() => {
 
 it.skipIf(!dll)('interop: a .NET provider token is verified by Node', async () => {
   const issuer = `${dotnetBase}/`
-  const tokens = await codeFlow(dotnetBase, { id: 'node-app', redirectUri: 'https://node-app.example/cb', resource: 'https://node-api.example/api' }, 'ana')
-  const user = await bearer({ issuer, audience: 'https://node-api.example/api' })((name) => (name.toLowerCase() === 'authorization' ? `Bearer ${tokens.access_token}` : undefined))
+  const tokens = await codeFlow(dotnetBase, { id: 'node-app', redirectUri: 'https://node-app.example/cb', resource: 'https://node-api.example' }, 'ana')
+  const user = await bearer({ issuer, audience: 'https://node-api.example' })((name) => (name.toLowerCase() === 'authorization' ? `Bearer ${tokens.access_token}` : undefined))
   expect(user).toMatchObject({ id: 'ana', clientId: 'node-app' })
   const { jwks_uri } = (await (await fetch(`${dotnetBase}/.well-known/openid-configuration`)).json()) as { jwks_uri: string }
   const { payload } = await jwtVerify(tokens.id_token, createRemoteJWKSet(new URL(jwks_uri)), { issuer, audience: 'node-app' })

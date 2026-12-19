@@ -81,6 +81,14 @@ public static class IdentityProviderOpenIddictDI
                     .AddEventHandler(NormalizeUserCode.Descriptor)
                     .AddEventHandler(AttachProviderMetadata.Descriptor);
 
+                // Resources compared as configured, not as Uri.AbsoluteUri (see ValidateConfiguredResources).
+                server.RemoveEventHandler(OpenIddictServerHandlers.Authentication.ValidateResources.Descriptor)
+                    .RemoveEventHandler(OpenIddictServerHandlers.Authentication.ValidatePushedResources.Descriptor)
+                    .RemoveEventHandler(OpenIddictServerHandlers.Exchange.ValidateResources.Descriptor)
+                    .AddEventHandler(ValidateConfiguredResources<OpenIddictServerEvents.ValidateAuthorizationRequestContext>.Replacing(OpenIddictServerHandlers.Authentication.ValidateResources.Descriptor))
+                    .AddEventHandler(ValidateConfiguredResources<OpenIddictServerEvents.ValidatePushedAuthorizationRequestContext>.Replacing(OpenIddictServerHandlers.Authentication.ValidatePushedResources.Descriptor))
+                    .AddEventHandler(ValidateConfiguredResources<OpenIddictServerEvents.ValidateTokenRequestContext>.Replacing(OpenIddictServerHandlers.Exchange.ValidateResources.Descriptor));
+
                 server.UseAspNetCore()
                     .EnableAuthorizationEndpointPassthrough()
                     .EnableTokenEndpointPassthrough()

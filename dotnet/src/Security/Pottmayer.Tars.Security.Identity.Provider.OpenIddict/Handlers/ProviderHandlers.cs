@@ -194,3 +194,27 @@ public sealed class AttachProviderMetadata(IOptions<IdentityProviderOptions> opt
         return default;
     }
 }
+
+/// <summary>
+/// A <c>resource</c> must be one the application configured, compared as configured (spec, "Resources and audience").
+/// Replaces OpenIddict's check, which compares with <see cref="Uri.AbsoluteUri"/>: that adds a <c>/</c> to a URI without
+/// a path, so <c>https://api.example</c> was refused even when configured.
+/// </summary>
+public sealed class ValidateConfiguredResources<TContext>(IOptions<IdentityProviderOptions> options) : IOpenIddictServerHandler<TContext>
+    where TContext : BaseValidatingContext
+{
+    /// <summary>In place of <paramref name="replaced"/>, at its order.</summary>
+    public static OpenIddictServerHandlerDescriptor Replacing(OpenIddictServerHandlerDescriptor replaced) => OpenIddictServerHandlerDescriptor.CreateBuilder<TContext>()
+        .AddFilter<OpenIddictServerHandlerFilters.RequireResourceValidationEnabled>()
+        .UseSingletonHandler<ValidateConfiguredResources<TContext>>()
+        .SetOrder(replaced.Order)
+        .SetType(OpenIddictServerHandlerType.Custom)
+        .Build();
+
+    public ValueTask HandleAsync(TContext context)
+    {
+        if (context.Transaction.Request is { } request && request.GetResources().Except(options.Value.Resources.Select(r => r.Uri), StringComparer.Ordinal).Any())
+            context.Reject(Errors.InvalidTarget, "One of the specified 'resource' parameters is not a resource of this provider.");
+        return default;
+    }
+}

@@ -218,6 +218,17 @@ public class OpenIddictProviderTests
     }
 
     [Fact]
+    public async Task A_resource_without_a_path_is_accepted_as_configured()
+    {
+        await using var host = await ProviderHost.StartAsync(new() { ["Tars:Security:IdentityProvider:Resources:1:Uri"] = "https://root.example" });
+        var (verifier, challenge) = Pkce.New();
+
+        var callback = await AuthorizeAsync(host, challenge, "openid", "&resource=" + Uri.EscapeDataString("https://root.example"));
+        var access = new JsonWebToken((await RedeemAsync(host, QueryHelpers.ParseQuery(callback.Query)["code"]!, verifier)).GetProperty("access_token").GetString());
+        access.Audiences.Should().Equal("https://root.example");
+    }
+
+    [Fact]
     public async Task A_dpop_proof_binds_the_access_token_to_its_key()
     {
         await using var host = await ProviderHost.StartAsync();
