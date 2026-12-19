@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-webhooks",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "description": "Tars webhooks: Standard Webhooks v1 and v2a signatures and the RFC 9421 webhook profile with a timestamp tolerance, delivery on the Standard Webhooks schedule, and receiving with duplicate detection for Express, Fastify and the Fetch API (spec/webhooks.md).",
   "type": "module",
   "exports": {

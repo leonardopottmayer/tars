@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-email-smtp",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "description": "Tars e-mail over SMTP with nodemailer, behind tars-email's EmailSender.",
   "type": "module",
   "exports": {

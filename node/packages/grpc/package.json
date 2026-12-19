@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-grpc",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "description": "Tars gRPC: errors as gRPC statuses with google.rpc details, and services and clients for @grpc/grpc-js that carry the correlation id, user, tenant and permissions (spec/grpc.md).",
   "type": "module",
   "exports": {

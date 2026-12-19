@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-totp-otpauth",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "description": "The Tars TOTP engine over otpauth.",
   "type": "module",
   "exports": {

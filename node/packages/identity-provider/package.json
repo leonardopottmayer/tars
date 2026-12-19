@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-identity-provider",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "description": "Tars identity provider: the contracts, stores and checkable rules of spec/identity-provider.md (PKCE, redirect URIs, Client ID Metadata Documents, device user codes, DPoP proofs, client certificates, metadata URLs), behind which an OAuth 2.1 / OpenID Connect engine runs.",
   "type": "module",
   "exports": {

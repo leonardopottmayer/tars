@@ -1,3 +1,24 @@
+## [0.18.0](https://github.com/leonardopottmayer/tars/compare/node-v0.17.0...node-v0.18.0) (2026-12-19)
+
+### Features
+
+* **dotnet/security:** add EF Core stores for the identity provider ([f1286f3](https://github.com/leonardopottmayer/tars/commit/f1286f329adb7d9ca75910e4256fef2e7d329a17))
+* **dotnet/security:** add the OAuth 2.1 / OpenID Connect provider ([5b5463b](https://github.com/leonardopottmayer/tars/commit/5b5463b754cd9c441bad9ecab4bc879cdbd0bcd2))
+* **dotnet/security:** add the SAML 2.0 identity provider ([88627bc](https://github.com/leonardopottmayer/tars/commit/88627bcd2614b339880c2c29f45ca5767055e513))
+* **dotnet/security:** add the SCIM 2.0 service provider ([0b724c8](https://github.com/leonardopottmayer/tars/commit/0b724c8f326a8ba3a7480d258d14c3b840923a5c))
+* **dotnet/security:** let an API be the resource for provider tokens ([88c85fe](https://github.com/leonardopottmayer/tars/commit/88c85fe703a94dc009a3ee8456618826d029797b))
+* **node/identity-provider:** add the OAuth 2.1 / OpenID Connect provider, SCIM and SAML packages ([20ca93b](https://github.com/leonardopottmayer/tars/commit/20ca93be50c76b39982c7bc0a1bfffb3d498482c))
+
+### Bug Fixes
+
+* **dotnet/security:** accept a configured resource without a path ([d99bd39](https://github.com/leonardopottmayer/tars/commit/d99bd39a369ed55274a03cdb40ac4881095de06c))
+* **dotnet/security:** register the authorization gate as scoped ([ad0fe88](https://github.com/leonardopottmayer/tars/commit/ad0fe888abf124bd02a3dd62d223beec2652b492))
+* **node/identity-provider:** expire refresh tokens after 14 days without use ([2b59223](https://github.com/leonardopottmayer/tars/commit/2b59223970059432959293ddab42b440224071b0))
+* **node/identity-provider:** refuse a second concurrent redemption of a code ([243a4f8](https://github.com/leonardopottmayer/tars/commit/243a4f806ea5ae2303acc5e8bce30b2c0978f120))
+* **node/identity-provider:** share the .NET tables and close the spec deviations ([4f7608c](https://github.com/leonardopottmayer/tars/commit/4f7608c625805a922e15ccc17dce445f669d9ba1))
+* **node/identity-provider:** write client flags as text PostgreSQL reads as booleans ([a2eaf25](https://github.com/leonardopottmayer/tars/commit/a2eaf25da3c6d267e90de78743efb3993f45639e))
+* **spec/identity-provider:** close the provider's known limitations in both stacks ([e55e43e](https://github.com/leonardopottmayer/tars/commit/e55e43ec724b161098f535201485dece2a035982))
+
 ## [0.17.0](https://github.com/leonardopottmayer/tars/compare/node-v0.16.1...node-v0.17.0) (2026-12-18)
 
 ### ⚠ BREAKING CHANGES
