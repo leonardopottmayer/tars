@@ -110,7 +110,7 @@ export function describeStores(name: string, fixture: () => Promise<StoreFixture
 /** Reads a DDL script from tars-data-sql and fills in the schema. */
 export async function ddl(script: string, schema: string) {
   const { readFile } = await import('node:fs/promises')
-  const text = await readFile(new URL(`../packages/data-sql/sql/${script}.sql`, import.meta.url), 'utf8')
+  const text = await readFile(new URL(`../../spec/sql/${script}.sql`, import.meta.url), 'utf8')
   return text
     .replace(/--.*$/gm, '')
     .replaceAll('{schema}', schema)

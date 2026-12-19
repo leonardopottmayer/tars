@@ -1,0 +1,387 @@
+{
+  "description": "The checkable rules of spec/identity-provider.md. 'pkce': a verifier gives 'challenge' (S256), or is refused when 'fails'. 'redirectUris': whether 'requested' matches 'registered'. 'registrableRedirectUris' and 'clientIdMetadataUrls': whether each is accepted ('valid'). 'deviceUserCodes': a code is shown as 'shown'; what the user types normalizes to 'normalized'. 'dpop': at instant 'now', a proof at the token endpoint ('dpopToken', for POST 'tokenUrl') or at a resource ('dpopResource', for GET 'url' with 'accessToken') is accepted and its key's thumbprint is 'jkt', or refused when 'fails'; for 'dpopResource', 'jkt' is the token's cnf.jkt. 'certificates': a client certificate's cnf thumbprint 'x5t#S256', from its DER or its Client-Cert header, and its subject as an RFC 4514 string ('subjectDn', in another order, case and spacing than the certificate's, a multi-valued RDN and escaped characters included). 'resourceMetadataUrls' and 'authorizationServerMetadataUrls': where the metadata of a resource or an issuer is.",
+  "pkce": [
+    {
+      "reason": "RFC 7636's example",
+      "verifier": "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk",
+      "challenge": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"
+    },
+    {
+      "reason": "128 characters, the longest",
+      "verifier": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-._~ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ",
+      "challenge": "mMMGyaf533H8yTAqY44oSQjiRD_bG5f6w-6R9zSp8No"
+    },
+    {
+      "reason": "43 characters, the shortest",
+      "verifier": "0123456789abcdefghijklmnopqrstuvwxyzABCDEFG",
+      "challenge": "g0tuZ6q412zO9IRkeAUs8HN6MQeXPsGce37J3Rsc8wQ"
+    },
+    {
+      "reason": "42 characters",
+      "verifier": "0123456789abcdefghijklmnopqrstuvwxyzABCDEF",
+      "fails": true
+    },
+    {
+      "reason": "129 characters",
+      "verifier": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "fails": true
+    },
+    {
+      "reason": "a character outside the unreserved set",
+      "verifier": "0123456789abcdefghijklmnopqrstuvwxyzABCDEF+",
+      "fails": true
+    }
+  ],
+  "redirectUris": [
+    {
+      "reason": "the same string",
+      "registered": "https://app.example/callback",
+      "requested": "https://app.example/callback",
+      "matches": true
+    },
+    {
+      "reason": "a trailing slash differs",
+      "registered": "https://app.example/callback",
+      "requested": "https://app.example/callback/",
+      "matches": false
+    },
+    {
+      "reason": "case differs in the path",
+      "registered": "https://app.example/callback",
+      "requested": "https://app.example/Callback",
+      "matches": false
+    },
+    {
+      "reason": "an extra query",
+      "registered": "https://app.example/callback",
+      "requested": "https://app.example/callback?x=1",
+      "matches": false
+    },
+    {
+      "reason": "another port on https",
+      "registered": "https://app.example/callback",
+      "requested": "https://app.example:8443/callback",
+      "matches": false
+    },
+    {
+      "reason": "loopback IPv4, any port",
+      "registered": "http://127.0.0.1/callback",
+      "requested": "http://127.0.0.1:51004/callback",
+      "matches": true
+    },
+    {
+      "reason": "loopback IPv4, registered with a port",
+      "registered": "http://127.0.0.1:8080/callback",
+      "requested": "http://127.0.0.1:51004/callback",
+      "matches": true
+    },
+    {
+      "reason": "loopback IPv6, any port",
+      "registered": "http://[::1]/callback",
+      "requested": "http://[::1]:51004/callback",
+      "matches": true
+    },
+    {
+      "reason": "loopback, another path",
+      "registered": "http://127.0.0.1/callback",
+      "requested": "http://127.0.0.1:51004/other",
+      "matches": false
+    },
+    {
+      "reason": "localhost is not a loopback literal",
+      "registered": "http://localhost/callback",
+      "requested": "http://localhost:51004/callback",
+      "matches": false
+    },
+    {
+      "reason": "a private-use scheme",
+      "registered": "com.example.app:/callback",
+      "requested": "com.example.app:/callback",
+      "matches": true
+    }
+  ],
+  "registrableRedirectUris": [
+    {
+      "uri": "https://app.example/callback",
+      "valid": true
+    },
+    {
+      "uri": "http://127.0.0.1/callback",
+      "valid": true
+    },
+    {
+      "uri": "http://[::1]:8080/callback",
+      "valid": true
+    },
+    {
+      "uri": "com.example.app:/callback",
+      "valid": true
+    },
+    {
+      "uri": "http://app.example/callback",
+      "valid": false,
+      "reason": "http on a host that is not a loopback literal"
+    },
+    {
+      "uri": "http://localhost/callback",
+      "valid": false,
+      "reason": "localhost is not a loopback literal"
+    },
+    {
+      "uri": "https://app.example/callback#frag",
+      "valid": false,
+      "reason": "a fragment"
+    },
+    {
+      "uri": "https://*.example/callback",
+      "valid": false,
+      "reason": "a wildcard"
+    },
+    {
+      "uri": "myapp:/callback",
+      "valid": false,
+      "reason": "a private-use scheme without a dot"
+    },
+    {
+      "uri": "/callback",
+      "valid": false,
+      "reason": "not absolute"
+    }
+  ],
+  "clientIdMetadataUrls": [
+    {
+      "url": "https://app.example/oauth/client.json",
+      "valid": true
+    },
+    {
+      "url": "https://claude.ai/oauth/mcp-oauth-client-metadata",
+      "valid": true
+    },
+    {
+      "url": "http://app.example/client.json",
+      "valid": false,
+      "reason": "not https"
+    },
+    {
+      "url": "https://app.example",
+      "valid": false,
+      "reason": "no path"
+    },
+    {
+      "url": "https://app.example/",
+      "valid": false,
+      "reason": "the path is /"
+    },
+    {
+      "url": "https://app.example/client.json#x",
+      "valid": false,
+      "reason": "a fragment"
+    },
+    {
+      "url": "https://user:pw@app.example/client.json",
+      "valid": false,
+      "reason": "user info"
+    },
+    {
+      "url": "https://app.example/a/../client.json",
+      "valid": false,
+      "reason": "a .. segment"
+    },
+    {
+      "url": "https://app.example/./client.json",
+      "valid": false,
+      "reason": "a . segment"
+    },
+    {
+      "url": "https://app.example:8443/client.json",
+      "valid": false,
+      "reason": "a port other than the default"
+    },
+    {
+      "url": "https://app.example/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "valid": false,
+      "reason": "longer than 2048 characters"
+    }
+  ],
+  "deviceUserCodes": {
+    "alphabet": "BCDFGHJKLMNPQRSTVWXZ",
+    "length": 8,
+    "display": [
+      {
+        "code": "BCDFGHJK",
+        "shown": "BCDF-GHJK"
+      },
+      {
+        "code": "WXZQRSTV",
+        "shown": "WXZQ-RSTV"
+      }
+    ],
+    "normalize": [
+      {
+        "input": "BCDF-GHJK",
+        "normalized": "BCDFGHJK"
+      },
+      {
+        "input": "bcdf-ghjk",
+        "normalized": "BCDFGHJK"
+      },
+      {
+        "input": " bcdf ghjk ",
+        "normalized": "BCDFGHJK"
+      },
+      {
+        "input": "BCDFGHJK",
+        "normalized": "BCDFGHJK"
+      },
+      {
+        "input": "BC.DF_GH/JK",
+        "normalized": "BCDFGHJK"
+      }
+    ]
+  },
+  "now": 1767225600,
+  "proofLifetimeSeconds": 60,
+  "tokenUrl": "https://id.example/connect/token",
+  "accessToken": "eyJhbGciOiJFUzI1NiIsInR5cCI6ImF0K2p3dCJ9.eyJzdWIiOiJ1c2VyLTEifQ.c2lnbmF0dXJl",
+  "dpopToken": [
+    {
+      "reason": "a valid proof",
+      "proof": "eyJ0eXAiOiJkcG9wK2p3dCIsImFsZyI6IkVTMjU2IiwiandrIjp7Imt0eSI6IkVDIiwiY3J2IjoiUC0yNTYiLCJ4IjoiRFJreEJ2WUp0cnVlQzFiQWhMTnF0U1g2Tk0wXy10Q3JNdThJalVRb1c0USIsInkiOiJfVEdNS3dVaVBZSEtZd3FOR2VlT3VuV1dHY0U4TmQ1aGYxWVlwZDRMMEZvIn19.eyJqdGkiOiJwcm9vZi0xIiwiaHRtIjoiUE9TVCIsImh0dSI6Imh0dHBzOi8vaWQuZXhhbXBsZS9jb25uZWN0L3Rva2VuIiwiaWF0IjoxNzY3MjI1NjAwfQ.GoPuUUqWbvtZmpGtYrG0LL_eIFtU51BmiBojMnIMgWb8b0Xit_naT1GYfd_w2eC5_UjRwZgcDdafU1jIEcXxkw",
+      "jkt": "yMpOScihgGDIw1H3wrrHXFIFYwfX9DHPkPrMpDsAQwA"
+    },
+    {
+      "reason": "iat 50 s ago",
+      "proof": "eyJ0eXAiOiJkcG9wK2p3dCIsImFsZyI6IkVTMjU2IiwiandrIjp7Imt0eSI6IkVDIiwiY3J2IjoiUC0yNTYiLCJ4IjoiRFJreEJ2WUp0cnVlQzFiQWhMTnF0U1g2Tk0wXy10Q3JNdThJalVRb1c0USIsInkiOiJfVEdNS3dVaVBZSEtZd3FOR2VlT3VuV1dHY0U4TmQ1aGYxWVlwZDRMMEZvIn19.eyJqdGkiOiJwcm9vZi0xIiwiaHRtIjoiUE9TVCIsImh0dSI6Imh0dHBzOi8vaWQuZXhhbXBsZS9jb25uZWN0L3Rva2VuIiwiaWF0IjoxNzY3MjI1NTUwfQ.ELSlQklrHp9_Bw8iVf4-fgRhmzxdIlH5KuKzhRj4fYS90vENtNCDJIygP-4LzEir7jOYXKc-L8hjml04PdRVOw",
+      "jkt": "yMpOScihgGDIw1H3wrrHXFIFYwfX9DHPkPrMpDsAQwA"
+    },
+    {
+      "reason": "iat 50 s ahead",
+      "proof": "eyJ0eXAiOiJkcG9wK2p3dCIsImFsZyI6IkVTMjU2IiwiandrIjp7Imt0eSI6IkVDIiwiY3J2IjoiUC0yNTYiLCJ4IjoiRFJreEJ2WUp0cnVlQzFiQWhMTnF0U1g2Tk0wXy10Q3JNdThJalVRb1c0USIsInkiOiJfVEdNS3dVaVBZSEtZd3FOR2VlT3VuV1dHY0U4TmQ1aGYxWVlwZDRMMEZvIn19.eyJqdGkiOiJwcm9vZi0xIiwiaHRtIjoiUE9TVCIsImh0dSI6Imh0dHBzOi8vaWQuZXhhbXBsZS9jb25uZWN0L3Rva2VuIiwiaWF0IjoxNzY3MjI1NjUwfQ.6qBhpCo7axi6UM64FwMeldZyrPsHxTVXYn1fREilyQ1tCNR2JMuRugcL_EcDdq4ZOWn9tNTwSNDDjVWDLWVB_A",
+      "jkt": "yMpOScihgGDIw1H3wrrHXFIFYwfX9DHPkPrMpDsAQwA"
+    },
+    {
+      "reason": "iat 90 s ago",
+      "proof": "eyJ0eXAiOiJkcG9wK2p3dCIsImFsZyI6IkVTMjU2IiwiandrIjp7Imt0eSI6IkVDIiwiY3J2IjoiUC0yNTYiLCJ4IjoiRFJreEJ2WUp0cnVlQzFiQWhMTnF0U1g2Tk0wXy10Q3JNdThJalVRb1c0USIsInkiOiJfVEdNS3dVaVBZSEtZd3FOR2VlT3VuV1dHY0U4TmQ1aGYxWVlwZDRMMEZvIn19.eyJqdGkiOiJwcm9vZi0xIiwiaHRtIjoiUE9TVCIsImh0dSI6Imh0dHBzOi8vaWQuZXhhbXBsZS9jb25uZWN0L3Rva2VuIiwiaWF0IjoxNzY3MjI1NTEwfQ.rnDFgAMiB5KLJ958GlYbEKqg_8rj0ZjNYndN3VodEYAFenP6xlv5lrfCK7ys41u8qNTXGtM-e_iP0V2V-HwAMg",
+      "fails": true
+    },
+    {
+      "reason": "iat 90 s ahead",
+      "proof": "eyJ0eXAiOiJkcG9wK2p3dCIsImFsZyI6IkVTMjU2IiwiandrIjp7Imt0eSI6IkVDIiwiY3J2IjoiUC0yNTYiLCJ4IjoiRFJreEJ2WUp0cnVlQzFiQWhMTnF0U1g2Tk0wXy10Q3JNdThJalVRb1c0USIsInkiOiJfVEdNS3dVaVBZSEtZd3FOR2VlT3VuV1dHY0U4TmQ1aGYxWVlwZDRMMEZvIn19.eyJqdGkiOiJwcm9vZi0xIiwiaHRtIjoiUE9TVCIsImh0dSI6Imh0dHBzOi8vaWQuZXhhbXBsZS9jb25uZWN0L3Rva2VuIiwiaWF0IjoxNzY3MjI1NjkwfQ.jimxC-KV6RqI9uq882gMscfCKeEsMdxuBaIPmNu4uK8phReBddjYJfWySBGExAHM-zmuaOAWjnfpeuFb8QPHbQ",
+      "fails": true
+    },
+    {
+      "reason": "another method",
+      "proof": "eyJ0eXAiOiJkcG9wK2p3dCIsImFsZyI6IkVTMjU2IiwiandrIjp7Imt0eSI6IkVDIiwiY3J2IjoiUC0yNTYiLCJ4IjoiRFJreEJ2WUp0cnVlQzFiQWhMTnF0U1g2Tk0wXy10Q3JNdThJalVRb1c0USIsInkiOiJfVEdNS3dVaVBZSEtZd3FOR2VlT3VuV1dHY0U4TmQ1aGYxWVlwZDRMMEZvIn19.eyJqdGkiOiJwcm9vZi0xIiwiaHRtIjoiR0VUIiwiaHR1IjoiaHR0cHM6Ly9pZC5leGFtcGxlL2Nvbm5lY3QvdG9rZW4iLCJpYXQiOjE3NjcyMjU2MDB9.stmYJy0KoOkSgHQ3qSwkKGxhhx1gyjk3NJ4SxgyeHfRtI3Cmj1BCRj2kcOS4klGcTfCP8Zb-jDaZFuGdQVhbPQ",
+      "fails": true
+    },
+    {
+      "reason": "another URL",
+      "proof": "eyJ0eXAiOiJkcG9wK2p3dCIsImFsZyI6IkVTMjU2IiwiandrIjp7Imt0eSI6IkVDIiwiY3J2IjoiUC0yNTYiLCJ4IjoiRFJreEJ2WUp0cnVlQzFiQWhMTnF0U1g2Tk0wXy10Q3JNdThJalVRb1c0USIsInkiOiJfVEdNS3dVaVBZSEtZd3FOR2VlT3VuV1dHY0U4TmQ1aGYxWVlwZDRMMEZvIn19.eyJqdGkiOiJwcm9vZi0xIiwiaHRtIjoiUE9TVCIsImh0dSI6Imh0dHBzOi8vaWQuZXhhbXBsZS9jb25uZWN0L3BhciIsImlhdCI6MTc2NzIyNTYwMH0.nEZfwzoOSHxFPbAyXGMhUsAzAYrwCuOj0YDU5GmuhcEplXi619fs6IVshoUKUeMyzFTL6nfOfakRbFF6DNWA7Q",
+      "fails": true
+    },
+    {
+      "reason": "typ JWT",
+      "proof": "eyJ0eXAiOiJKV1QiLCJhbGciOiJFUzI1NiIsImp3ayI6eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2IiwieCI6IkRSa3hCdllKdHJ1ZUMxYkFoTE5xdFNYNk5NMF8tdENyTXU4SWpVUW9XNFEiLCJ5IjoiX1RHTUt3VWlQWUhLWXdxTkdlZU91bldXR2NFOE5kNWhmMVlZcGQ0TDBGbyJ9fQ.eyJqdGkiOiJwcm9vZi0xIiwiaHRtIjoiUE9TVCIsImh0dSI6Imh0dHBzOi8vaWQuZXhhbXBsZS9jb25uZWN0L3Rva2VuIiwiaWF0IjoxNzY3MjI1NjAwfQ.Ya1nRSk0XG4RLJ7onltP45yf7yMYpmt3rIT9Zo3QA7xrpFeDXvyfG62HuBFZbiJoxwNBqupFQPPvOaqP8vsCRQ",
+      "fails": true
+    },
+    {
+      "reason": "alg none",
+      "proof": "eyJ0eXAiOiJkcG9wK2p3dCIsImFsZyI6Im5vbmUiLCJqd2siOnsia3R5IjoiRUMiLCJjcnYiOiJQLTI1NiIsIngiOiJEUmt4QnZZSnRydWVDMWJBaExOcXRTWDZOTTBfLXRDck11OElqVVFvVzRRIiwieSI6Il9UR01Ld1VpUFlIS1l3cU5HZWVPdW5XV0djRThOZDVoZjFZWXBkNEwwRm8ifX0.eyJqdGkiOiJwcm9vZi0xIiwiaHRtIjoiUE9TVCIsImh0dSI6Imh0dHBzOi8vaWQuZXhhbXBsZS9jb25uZWN0L3Rva2VuIiwiaWF0IjoxNzY3MjI1NjAwfQ.",
+      "fails": true
+    },
+    {
+      "reason": "the jwk holds a private key",
+      "proof": "eyJ0eXAiOiJkcG9wK2p3dCIsImFsZyI6IkVTMjU2IiwiandrIjp7Imt0eSI6IkVDIiwiY3J2IjoiUC0yNTYiLCJ4IjoiRFJreEJ2WUp0cnVlQzFiQWhMTnF0U1g2Tk0wXy10Q3JNdThJalVRb1c0USIsInkiOiJfVEdNS3dVaVBZSEtZd3FOR2VlT3VuV1dHY0U4TmQ1aGYxWVlwZDRMMEZvIiwiZCI6IlRWNXZjSUdTbzdURjF1ZjRDUm9yUEUxZWIzQ0JrcU8weGRibi1Ba2FLencifX0.eyJqdGkiOiJwcm9vZi0xIiwiaHRtIjoiUE9TVCIsImh0dSI6Imh0dHBzOi8vaWQuZXhhbXBsZS9jb25uZWN0L3Rva2VuIiwiaWF0IjoxNzY3MjI1NjAwfQ.ILkza5scT2xg3Q8xIK7x8qZ6Osdw8MdDZKMI0Zvtfs2_BmAs2UX9WnPpE8T_g9nO567J8E-VjMT-yraJDSk5vQ",
+      "fails": true
+    },
+    {
+      "reason": "signed by a key other than its jwk",
+      "proof": "eyJ0eXAiOiJkcG9wK2p3dCIsImFsZyI6IkVTMjU2IiwiandrIjp7Imt0eSI6IkVDIiwiY3J2IjoiUC0yNTYiLCJ4IjoiRFJreEJ2WUp0cnVlQzFiQWhMTnF0U1g2Tk0wXy10Q3JNdThJalVRb1c0USIsInkiOiJfVEdNS3dVaVBZSEtZd3FOR2VlT3VuV1dHY0U4TmQ1aGYxWVlwZDRMMEZvIn19.eyJqdGkiOiJwcm9vZi0xIiwiaHRtIjoiUE9TVCIsImh0dSI6Imh0dHBzOi8vaWQuZXhhbXBsZS9jb25uZWN0L3Rva2VuIiwiaWF0IjoxNzY3MjI1NjAwfQ.CD-mht2hEneziHY-MMc-v30ibDDxPuphdGbupvcli190qE5xJO49YrwvNzGtJv2SUOrYqJFI_61du5Brr1fu0w",
+      "fails": true
+    },
+    {
+      "reason": "no jti",
+      "proof": "eyJ0eXAiOiJkcG9wK2p3dCIsImFsZyI6IkVTMjU2IiwiandrIjp7Imt0eSI6IkVDIiwiY3J2IjoiUC0yNTYiLCJ4IjoiRFJreEJ2WUp0cnVlQzFiQWhMTnF0U1g2Tk0wXy10Q3JNdThJalVRb1c0USIsInkiOiJfVEdNS3dVaVBZSEtZd3FOR2VlT3VuV1dHY0U4TmQ1aGYxWVlwZDRMMEZvIn19.eyJodG0iOiJQT1NUIiwiaHR1IjoiaHR0cHM6Ly9pZC5leGFtcGxlL2Nvbm5lY3QvdG9rZW4iLCJpYXQiOjE3NjcyMjU2MDB9.unWIMcAEJcGx7Ch5i-Jl2XPnX_dGv_o4XQBUPfMWc54wTZMecO43P99AEBR1Bjl1OY9sgsc4oesJ9hcOXVuI4w",
+      "fails": true
+    }
+  ],
+  "dpopResource": [
+    {
+      "reason": "a valid proof for the token",
+      "url": "https://api.example/mcp",
+      "proof": "eyJ0eXAiOiJkcG9wK2p3dCIsImFsZyI6IkVTMjU2IiwiandrIjp7Imt0eSI6IkVDIiwiY3J2IjoiUC0yNTYiLCJ4IjoiRFJreEJ2WUp0cnVlQzFiQWhMTnF0U1g2Tk0wXy10Q3JNdThJalVRb1c0USIsInkiOiJfVEdNS3dVaVBZSEtZd3FOR2VlT3VuV1dHY0U4TmQ1aGYxWVlwZDRMMEZvIn19.eyJqdGkiOiJwcm9vZi0yIiwiaHRtIjoiR0VUIiwiaHR1IjoiaHR0cHM6Ly9hcGkuZXhhbXBsZS9tY3AiLCJpYXQiOjE3NjcyMjU2MDAsImF0aCI6IlB1SUExcG9iQTM5VFBuemFSLTQ2OEJWNnVJenRDdFlMVEVyZ09sMlFsdEUifQ.PZrKBY-w8J5WJKQSYEhf6fhwv13kh4xPyk68mmycUlF5KH8q-V6_RolOs0121JCv8dptyDwWWEk70looQHiKNA",
+      "jkt": "yMpOScihgGDIw1H3wrrHXFIFYwfX9DHPkPrMpDsAQwA"
+    },
+    {
+      "reason": "the request has a query; htu has none",
+      "url": "https://api.example/mcp?page=2",
+      "proof": "eyJ0eXAiOiJkcG9wK2p3dCIsImFsZyI6IkVTMjU2IiwiandrIjp7Imt0eSI6IkVDIiwiY3J2IjoiUC0yNTYiLCJ4IjoiRFJreEJ2WUp0cnVlQzFiQWhMTnF0U1g2Tk0wXy10Q3JNdThJalVRb1c0USIsInkiOiJfVEdNS3dVaVBZSEtZd3FOR2VlT3VuV1dHY0U4TmQ1aGYxWVlwZDRMMEZvIn19.eyJqdGkiOiJwcm9vZi0yIiwiaHRtIjoiR0VUIiwiaHR1IjoiaHR0cHM6Ly9hcGkuZXhhbXBsZS9tY3AiLCJpYXQiOjE3NjcyMjU2MDAsImF0aCI6IlB1SUExcG9iQTM5VFBuemFSLTQ2OEJWNnVJenRDdFlMVEVyZ09sMlFsdEUifQ.PTQ28OIJ37b_MEyGdX-sfZKfH6FMrdsHxf84Js6vs4FIivivrKaVrdq6IbvCHiEHC9ZUAHuzK6ZQ5xN65OuR6g",
+      "jkt": "yMpOScihgGDIw1H3wrrHXFIFYwfX9DHPkPrMpDsAQwA"
+    },
+    {
+      "reason": "no ath",
+      "url": "https://api.example/mcp",
+      "proof": "eyJ0eXAiOiJkcG9wK2p3dCIsImFsZyI6IkVTMjU2IiwiandrIjp7Imt0eSI6IkVDIiwiY3J2IjoiUC0yNTYiLCJ4IjoiRFJreEJ2WUp0cnVlQzFiQWhMTnF0U1g2Tk0wXy10Q3JNdThJalVRb1c0USIsInkiOiJfVEdNS3dVaVBZSEtZd3FOR2VlT3VuV1dHY0U4TmQ1aGYxWVlwZDRMMEZvIn19.eyJqdGkiOiJwcm9vZi0yIiwiaHRtIjoiR0VUIiwiaHR1IjoiaHR0cHM6Ly9hcGkuZXhhbXBsZS9tY3AiLCJpYXQiOjE3NjcyMjU2MDB9.5JlGF8og6T5UrCO2dkXFM8ORCcn0PdwR_Vm1ldSbzadhNLTZA3h_S8df1c40CYIE0HRwpY-xtNB2cMULr1qlKw",
+      "jkt": "yMpOScihgGDIw1H3wrrHXFIFYwfX9DHPkPrMpDsAQwA",
+      "fails": true
+    },
+    {
+      "reason": "ath of another token",
+      "url": "https://api.example/mcp",
+      "proof": "eyJ0eXAiOiJkcG9wK2p3dCIsImFsZyI6IkVTMjU2IiwiandrIjp7Imt0eSI6IkVDIiwiY3J2IjoiUC0yNTYiLCJ4IjoiRFJreEJ2WUp0cnVlQzFiQWhMTnF0U1g2Tk0wXy10Q3JNdThJalVRb1c0USIsInkiOiJfVEdNS3dVaVBZSEtZd3FOR2VlT3VuV1dHY0U4TmQ1aGYxWVlwZDRMMEZvIn19.eyJqdGkiOiJwcm9vZi0yIiwiaHRtIjoiR0VUIiwiaHR1IjoiaHR0cHM6Ly9hcGkuZXhhbXBsZS9tY3AiLCJpYXQiOjE3NjcyMjU2MDAsImF0aCI6InJrU0t5R3hPamszc1pGY3BjSTcwR0hPdWVjYmYtRTdfY3pZSmlVaF9DT1UifQ.s_sFCl5sY1zbaPQuLR5Vm0cHMrTAgAhn9946CSSJl2ldt3OD1asM3VwO9iEGK4L1R95RvgIjSo8f4gkVqi4B5g",
+      "jkt": "yMpOScihgGDIw1H3wrrHXFIFYwfX9DHPkPrMpDsAQwA",
+      "fails": true
+    },
+    {
+      "reason": "the proof's key is not the token's cnf.jkt",
+      "url": "https://api.example/mcp",
+      "proof": "eyJ0eXAiOiJkcG9wK2p3dCIsImFsZyI6IkVTMjU2IiwiandrIjp7Imt0eSI6IkVDIiwiY3J2IjoiUC0yNTYiLCJ4IjoiN2t5elZaYXFMR0NrZFRuZmNpTzI2U09DMHlPelpWejJsOE1UY183dW1vOCIsInkiOiI4dFF3SWJSM1ZqZnN2ejk1U3RUZU05aWpzdllKazVucHBteU1jWFg2Yi1rIn19.eyJqdGkiOiJwcm9vZi0yIiwiaHRtIjoiR0VUIiwiaHR1IjoiaHR0cHM6Ly9hcGkuZXhhbXBsZS9tY3AiLCJpYXQiOjE3NjcyMjU2MDAsImF0aCI6IlB1SUExcG9iQTM5VFBuemFSLTQ2OEJWNnVJenRDdFlMVEVyZ09sMlFsdEUifQ.2YXl3IY4Bk4xs5QJAOcj7O5Q9i9Tm4tuJASsa9S1ShZ3eLWwrQN-Tk0oYkJg9I-FsRkrEbraqAIXIFFndhsndg",
+      "jkt": "yMpOScihgGDIw1H3wrrHXFIFYwfX9DHPkPrMpDsAQwA",
+      "fails": true
+    }
+  ],
+  "certificates": [
+    {
+      "derBase64": "MIIBpDCCAUqgAwIBAgIBATAKBggqhkjOPQQDAjAwMRUwEwYDVQQKDAxUYXJzIEV4YW1wbGUxFzAVBgNVBAMMDm9yZGVycy1zZXJ2aWNlMCAXDTI2MTIxOTEyMzQ1MFoYDzIxMjYxMTI1MTIzNDUwWjAwMRUwEwYDVQQKDAxUYXJzIEV4YW1wbGUxFzAVBgNVBAMMDm9yZGVycy1zZXJ2aWNlMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEKz8CVirksKSt2RZbPRG+XQWAC3W7LhvPPq3vUcp0/mp8Z2vK1UfncKB5B5rBeyldTojcGOkviHus6AjS84OTLKNTMFEwHQYDVR0OBBYEFEDiGwaRTe7zNKUaDzSO2lXuBGhcMB8GA1UdIwQYMBaAFEDiGwaRTe7zNKUaDzSO2lXuBGhcMA8GA1UdEwEB/wQFMAMBAf8wCgYIKoZIzj0EAwIDSAAwRQIhAMFQkB+MmMHhvZO2R+h9SrYWRA156yMR+31OOnRsgKEbAiA9E9oavSqwYcwfrs/RLK9UzYKNu0JBYwFz74OMyq1Ojg==",
+      "clientCertHeader": ":MIIBpDCCAUqgAwIBAgIBATAKBggqhkjOPQQDAjAwMRUwEwYDVQQKDAxUYXJzIEV4YW1wbGUxFzAVBgNVBAMMDm9yZGVycy1zZXJ2aWNlMCAXDTI2MTIxOTEyMzQ1MFoYDzIxMjYxMTI1MTIzNDUwWjAwMRUwEwYDVQQKDAxUYXJzIEV4YW1wbGUxFzAVBgNVBAMMDm9yZGVycy1zZXJ2aWNlMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEKz8CVirksKSt2RZbPRG+XQWAC3W7LhvPPq3vUcp0/mp8Z2vK1UfncKB5B5rBeyldTojcGOkviHus6AjS84OTLKNTMFEwHQYDVR0OBBYEFEDiGwaRTe7zNKUaDzSO2lXuBGhcMB8GA1UdIwQYMBaAFEDiGwaRTe7zNKUaDzSO2lXuBGhcMA8GA1UdEwEB/wQFMAMBAf8wCgYIKoZIzj0EAwIDSAAwRQIhAMFQkB+MmMHhvZO2R+h9SrYWRA156yMR+31OOnRsgKEbAiA9E9oavSqwYcwfrs/RLK9UzYKNu0JBYwFz74OMyq1Ojg==:",
+      "subjectDn": "CN=orders-service,O=Tars Example",
+      "x5t#S256": "xFESIkVBMmPGqv9bUHYk1Q5xdbVnY2bTpQNbLkowyHc"
+    },
+    {
+      "derBase64": "MIIBuDCCAV+gAwIBAgIUDjhMKaJg7nI62dD0u59o6SlqOd8wCgYIKoZIzj0EAwIwMTESMBAGA1UECgwJVGFycywgSW5jMRswCgYDVQQLDANSK0QwDQYDVQQDDAZvcmRlcnMwIBcNMjYxMjE5MjAyMjU5WhgPMjEyNjExMjUyMDIyNTlaMDExEjAQBgNVBAoMCVRhcnMsIEluYzEbMAoGA1UECwwDUitEMA0GA1UEAwwGb3JkZXJzMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE3fx5JbQRNzlOaCh8Il2ArV+zG/CQNImrI18cuZ7kYa9xG18PEhYxvvuU9xLRuXkREwSRVnXjVQgtu+bGAWvDTqNTMFEwHQYDVR0OBBYEFOZZa0h6BzzLwQL9lqmIw7PW8psfMB8GA1UdIwQYMBaAFOZZa0h6BzzLwQL9lqmIw7PW8psfMA8GA1UdEwEB/wQFMAMBAf8wCgYIKoZIzj0EAwIDRwAwRAIgeIG/sulmDkrCUB7IxqcK9MM4MfwXY/m99L+wI6nNwwMCIHEOxF86AzYSug6LZmLY2SqJaoaWuN0PEHxbP2MJ/v5I",
+      "clientCertHeader": ":MIIBuDCCAV+gAwIBAgIUDjhMKaJg7nI62dD0u59o6SlqOd8wCgYIKoZIzj0EAwIwMTESMBAGA1UECgwJVGFycywgSW5jMRswCgYDVQQLDANSK0QwDQYDVQQDDAZvcmRlcnMwIBcNMjYxMjE5MjAyMjU5WhgPMjEyNjExMjUyMDIyNTlaMDExEjAQBgNVBAoMCVRhcnMsIEluYzEbMAoGA1UECwwDUitEMA0GA1UEAwwGb3JkZXJzMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE3fx5JbQRNzlOaCh8Il2ArV+zG/CQNImrI18cuZ7kYa9xG18PEhYxvvuU9xLRuXkREwSRVnXjVQgtu+bGAWvDTqNTMFEwHQYDVR0OBBYEFOZZa0h6BzzLwQL9lqmIw7PW8psfMB8GA1UdIwQYMBaAFOZZa0h6BzzLwQL9lqmIw7PW8psfMA8GA1UdEwEB/wQFMAMBAf8wCgYIKoZIzj0EAwIDRwAwRAIgeIG/sulmDkrCUB7IxqcK9MM4MfwXY/m99L+wI6nNwwMCIHEOxF86AzYSug6LZmLY2SqJaoaWuN0PEHxbP2MJ/v5I:",
+      "subjectDn": "cn=orders + OU=R\\+D, O=Tars\\, Inc",
+      "x5t#S256": "_NChm-Bo50cXmoxFpmwVqnVwhUvtbpZhMTq3RssaTM8"
+    }
+  ],
+  "resourceMetadataUrls": [
+    {
+      "resource": "https://api.example/mcp",
+      "metadata": "https://api.example/.well-known/oauth-protected-resource/mcp"
+    },
+    {
+      "resource": "https://api.example",
+      "metadata": "https://api.example/.well-known/oauth-protected-resource"
+    },
+    {
+      "resource": "https://api.example/",
+      "metadata": "https://api.example/.well-known/oauth-protected-resource"
+    },
+    {
+      "resource": "https://api.example:8443/tools/mcp",
+      "metadata": "https://api.example:8443/.well-known/oauth-protected-resource/tools/mcp"
+    }
+  ],
+  "authorizationServerMetadataUrls": [
+    {
+      "issuer": "https://id.example",
+      "oauth": "https://id.example/.well-known/oauth-authorization-server",
+      "openid": "https://id.example/.well-known/openid-configuration"
+    },
+    {
+      "issuer": "https://id.example/tenant-1",
+      "oauth": "https://id.example/.well-known/oauth-authorization-server/tenant-1",
+      "openid": "https://id.example/tenant-1/.well-known/openid-configuration"
+    }
+  ]
+}

@@ -84,3 +84,8 @@ When adding or changing .NET framework code, follow the code-level conventions i
 one-method-per-registration DI (no "register everything" method), `TryAdd` so consumers can override,
 `AddTars*` / `AddTarsKeyed*` naming, and fail-fast validation at startup. Package-level rules (the four
 levels, project naming, folder = namespace) are in [dotnet/docs/reference/taxonomy.md](dotnet/docs/reference/taxonomy.md).
+
+**DI registration, always:** one `AddTars*` method per registered item. A method never registers two
+services (not even "the three in-memory stores"), and never registers what its item depends on
+(`TimeProvider`, options, another `AddTars*`). Its XML doc names those dependencies, and the package's docs
+(`dotnet/docs/...`) have a **Registration** section that lists every call and what each one needs.

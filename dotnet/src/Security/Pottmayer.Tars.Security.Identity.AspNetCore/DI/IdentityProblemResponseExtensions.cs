@@ -29,6 +29,10 @@ public static class IdentityProblemResponseExtensions
         options.Events.OnChallenge = async context =>
         {
             context.HandleResponse();
+            // RFC 6750: the 401 still says how to authenticate, and why a sent token was refused.
+            context.Response.Headers.WWWAuthenticate = context.AuthenticateFailure is null
+                ? context.Options.Challenge
+                : $"{context.Options.Challenge}{(context.Options.Challenge.Contains(' ') ? "," : "")} error=\"invalid_token\"";
             await WriteProblemAsync(context.HttpContext, StatusCodes.Status401Unauthorized, unauthorized);
         };
 

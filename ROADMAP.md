@@ -11,6 +11,7 @@ Where the Tars ecosystem is going, in order. The [spec](spec/README.md) fixes wh
 | 3 | .NET adopts the spec (see below) | done (`dotnet-v0.11.0`, adopted by pandora 1.17.0) |
 | 4 | Node phase 0: monorepo, core, context (AsyncLocalStorage), config, DI descriptors, and the first family (caching), each piece working in Express, Fastify, NestJS and Next.js, with and without a container (Awilix) | done (`node-v0.1.0`) |
 | 5 | Node families, in order: observability, HTTP, user context, messaging, data, security, multitenancy, feature flags, communication, AI | done (`node-v0.11.0`) |
+| 6 | Rust (`rust/`), as a learning project: a thin slice first (HTTP responses and Problem Details, then tokens, then an `axum` service in the interop tests), written by hand and checked against the same conformance vectors; parity with .NET and Node only if the slice proves worth it | idea, not started |
 
 ### Stage 3: .NET adopting the spec
 
@@ -48,6 +49,12 @@ Tars is an OAuth **client** today (sign-in with Google and Microsoft) and issues
 | OAuth 2.1 (consolidates RFC 6749 with PKCE, RFC 7636) | authorization code flow for SPAs and mobile apps | planned |
 | OpenID Connect Core | ID tokens, userinfo: Tars as an identity provider | planned (adapters above) |
 | Client credentials | machine-to-machine tokens, beside API keys | planned |
+| Authorization server metadata (RFC 8414) | clients configured from the issuer URL, OAuth side | planned |
+| Protected resource metadata (RFC 9728) | a client that knows only an API's URL finds its authorization server (MCP) | planned |
+| Resource indicators (RFC 8707) | the token's audience is the API the client asked for (MCP) | planned |
+| Authorization server issuer identification (RFC 9207) | `iss` in the authorization response, against mix-up attacks | planned |
+| Dynamic client registration (RFC 7591) | clients registering themselves | planned |
+| OAuth Client ID Metadata Documents (IETF draft) | a client identified by the URL of its metadata, no registration (MCP) | planned |
 | Token introspection (RFC 7662) and revocation (RFC 7009) | checking and revoking tokens over HTTP | planned |
 | Passkeys (WebAuthn Level 3, FIDO2) | passwordless sign-in with device keys | in |
 | TOTP (RFC 6238) | authenticator-app second factor | in |

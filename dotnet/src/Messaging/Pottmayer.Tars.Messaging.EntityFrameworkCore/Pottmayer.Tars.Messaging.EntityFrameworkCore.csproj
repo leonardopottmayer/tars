@@ -26,7 +26,7 @@
 
   <ItemGroup>
     <!-- Ship the outbox DDL inside the package so it can be pulled from the repo and fed to migris. -->
-    <None Include="Sql\**\*.sql" Pack="true" PackagePath="sql\" />
+    <None Include="..\..\..\..\spec\sql\outbox.postgres.sql;..\..\..\..\spec\sql\inbox.postgres.sql" Pack="true" PackagePath="sql\" />
   </ItemGroup>
 
 </Project>

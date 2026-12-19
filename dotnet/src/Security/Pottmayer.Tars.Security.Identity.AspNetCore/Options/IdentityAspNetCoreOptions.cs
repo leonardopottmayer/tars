@@ -13,7 +13,7 @@ public sealed class IdentityAspNetCoreOptions
 
     /// <summary>Validation error message used when options validation fails.</summary>
     public const string ValidationErrorMessage =
-        "Invalid IdentityAspNetCoreOptions. Jwt, Cookie, RefreshToken, TokenDelivery, ApiKey, Endpoints and MagicLink must not be null.";
+        "Invalid IdentityAspNetCoreOptions. Jwt, Cookie, RefreshToken, TokenDelivery, ApiKey, Endpoints and MagicLink must not be null; ProtectedResource:Resource, when set, must be an absolute https URL with at least one ProtectedResource:AuthorizationServers entry.";
 
     /// <summary>JWT bearer settings.</summary>
     public IdentityJwtAspNetCoreOptions Jwt { get; init; } = new();
@@ -35,4 +35,7 @@ public sealed class IdentityAspNetCoreOptions
 
     /// <summary>Magic link settings.</summary>
     public MagicLinkAspNetCoreOptions MagicLink { get; init; } = new();
+
+    /// <summary>This service as an OAuth protected resource (RFC 9728); off by default.</summary>
+    public ProtectedResourceOptions ProtectedResource { get; init; } = new();
 }

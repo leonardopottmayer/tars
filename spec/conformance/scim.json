@@ -1,0 +1,186 @@
+{
+  "description": "SCIM as spec/scim.md says. 'filters': each 'filter' parses into 'tree'. 'invalidFilters': each fails to parse (400 invalidFilter). 'patches': the 'operations' of a PatchOp applied to the resource 'user' or 'group' (as named by 'resource') give 'result', or fail with 'status' and 'scimType' (null: none) and leave the resource unchanged. 'meta' is left out of resources on both sides.",
+  "filters": [
+    { "filter": "userName eq \"bjensen\"", "tree": { "op": "eq", "path": "userName", "value": "bjensen" } },
+    { "filter": "name.familyName co \"O'Malley\"", "tree": { "op": "co", "path": "name.familyName", "value": "O'Malley" } },
+    { "filter": "userName sw \"J\"", "tree": { "op": "sw", "path": "userName", "value": "J" } },
+    { "filter": "urn:ietf:params:scim:schemas:core:2.0:User:userName sw \"J\"", "tree": { "op": "sw", "path": "urn:ietf:params:scim:schemas:core:2.0:User:userName", "value": "J" } },
+    { "filter": "title pr", "tree": { "op": "pr", "path": "title" } },
+    { "filter": "meta.lastModified gt \"2011-05-13T04:42:34Z\"", "tree": { "op": "gt", "path": "meta.lastModified", "value": "2011-05-13T04:42:34Z" } },
+    { "filter": "title pr and userType eq \"Employee\"", "tree": { "op": "and", "left": { "op": "pr", "path": "title" }, "right": { "op": "eq", "path": "userType", "value": "Employee" } } },
+    { "filter": "title pr or userType eq \"Intern\"", "tree": { "op": "or", "left": { "op": "pr", "path": "title" }, "right": { "op": "eq", "path": "userType", "value": "Intern" } } },
+    {
+      "filter": "userType eq \"Employee\" and (emails co \"example.com\" or emails.value co \"example.org\")",
+      "tree": {
+        "op": "and",
+        "left": { "op": "eq", "path": "userType", "value": "Employee" },
+        "right": { "op": "or", "left": { "op": "co", "path": "emails", "value": "example.com" }, "right": { "op": "co", "path": "emails.value", "value": "example.org" } }
+      }
+    },
+    {
+      "filter": "userType ne \"Employee\" and not (emails co \"example.com\" or emails.value co \"example.org\")",
+      "tree": {
+        "op": "and",
+        "left": { "op": "ne", "path": "userType", "value": "Employee" },
+        "right": { "op": "not", "filter": { "op": "or", "left": { "op": "co", "path": "emails", "value": "example.com" }, "right": { "op": "co", "path": "emails.value", "value": "example.org" } } }
+      }
+    },
+    {
+      "filter": "userType eq \"Employee\" and emails[type eq \"work\" and value co \"@example.com\"]",
+      "tree": {
+        "op": "and",
+        "left": { "op": "eq", "path": "userType", "value": "Employee" },
+        "right": { "op": "valuePath", "path": "emails", "filter": { "op": "and", "left": { "op": "eq", "path": "type", "value": "work" }, "right": { "op": "co", "path": "value", "value": "@example.com" } } }
+      }
+    },
+    {
+      "filter": "emails[type eq \"work\" and value co \"@example.com\"] or ims[type eq \"xmpp\" and value co \"@foo.com\"]",
+      "tree": {
+        "op": "or",
+        "left": { "op": "valuePath", "path": "emails", "filter": { "op": "and", "left": { "op": "eq", "path": "type", "value": "work" }, "right": { "op": "co", "path": "value", "value": "@example.com" } } },
+        "right": { "op": "valuePath", "path": "ims", "filter": { "op": "and", "left": { "op": "eq", "path": "type", "value": "xmpp" }, "right": { "op": "co", "path": "value", "value": "@foo.com" } } }
+      }
+    },
+    {
+      "filter": "a eq 1 or b eq 2 and c eq 3",
+      "tree": { "op": "or", "left": { "op": "eq", "path": "a", "value": 1 }, "right": { "op": "and", "left": { "op": "eq", "path": "b", "value": 2 }, "right": { "op": "eq", "path": "c", "value": 3 } } }
+    },
+    {
+      "filter": "a eq 1 and b eq 2 and c eq 3",
+      "tree": { "op": "and", "left": { "op": "and", "left": { "op": "eq", "path": "a", "value": 1 }, "right": { "op": "eq", "path": "b", "value": 2 } }, "right": { "op": "eq", "path": "c", "value": 3 } }
+    },
+    { "filter": "UserName EQ \"x\"", "tree": { "op": "eq", "path": "UserName", "value": "x" } },
+    { "filter": "active eq true", "tree": { "op": "eq", "path": "active", "value": true } },
+    { "filter": "active ne false", "tree": { "op": "ne", "path": "active", "value": false } },
+    { "filter": "manager eq null", "tree": { "op": "eq", "path": "manager", "value": null } },
+    { "filter": "score ge 1.5", "tree": { "op": "ge", "path": "score", "value": 1.5 } },
+    { "filter": "displayName eq \"say \\\"hi\\\"\"", "tree": { "op": "eq", "path": "displayName", "value": "say \"hi\"" } },
+    { "filter": "externalId eq \"5c0e8f0a-1c2b\"", "tree": { "op": "eq", "path": "externalId", "value": "5c0e8f0a-1c2b" } }
+  ],
+  "invalidFilters": [
+    { "filter": "userName eq", "reason": "no value" },
+    { "filter": "userName xx \"a\"", "reason": "an unknown operator" },
+    { "filter": "(userName eq \"a\"", "reason": "an unclosed parenthesis" },
+    { "filter": "userName eq \"a\" and", "reason": "and without a right side" },
+    { "filter": "emails[type eq \"work\"", "reason": "an unclosed value filter" },
+    { "filter": "userName eq bjensen", "reason": "an unquoted string" },
+    { "filter": "not userName eq \"a\"", "reason": "not without parentheses" },
+    { "filter": "", "reason": "empty" }
+  ],
+  "user": {
+    "schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"],
+    "id": "u1",
+    "userName": "ana@example.com",
+    "name": { "givenName": "Ana", "familyName": "Silva" },
+    "emails": [{ "value": "ana@example.com", "type": "work", "primary": true }],
+    "active": true
+  },
+  "group": {
+    "schemas": ["urn:ietf:params:scim:schemas:core:2.0:Group"],
+    "id": "g1",
+    "displayName": "Engineering",
+    "members": [{ "value": "u1" }]
+  },
+  "patches": [
+    {
+      "reason": "replace a simple attribute by path",
+      "resource": "user",
+      "operations": [{ "op": "replace", "path": "active", "value": false }],
+      "result": { "schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"], "id": "u1", "userName": "ana@example.com", "name": { "givenName": "Ana", "familyName": "Silva" }, "emails": [{ "value": "ana@example.com", "type": "work", "primary": true }], "active": false }
+    },
+    {
+      "reason": "replace a sub-attribute",
+      "resource": "user",
+      "operations": [{ "op": "replace", "path": "name.familyName", "value": "Souza" }],
+      "result": { "schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"], "id": "u1", "userName": "ana@example.com", "name": { "givenName": "Ana", "familyName": "Souza" }, "emails": [{ "value": "ana@example.com", "type": "work", "primary": true }], "active": true }
+    },
+    {
+      "reason": "no path: the value object's attributes are replaced",
+      "resource": "user",
+      "operations": [{ "op": "replace", "value": { "displayName": "Ana S.", "active": false } }],
+      "result": { "schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"], "id": "u1", "userName": "ana@example.com", "name": { "givenName": "Ana", "familyName": "Silva" }, "displayName": "Ana S.", "emails": [{ "value": "ana@example.com", "type": "work", "primary": true }], "active": false }
+    },
+    {
+      "reason": "the op is case-insensitive (Entra sends Add)",
+      "resource": "user",
+      "operations": [{ "op": "Add", "path": "displayName", "value": "Ana" }],
+      "result": { "schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"], "id": "u1", "userName": "ana@example.com", "name": { "givenName": "Ana", "familyName": "Silva" }, "displayName": "Ana", "emails": [{ "value": "ana@example.com", "type": "work", "primary": true }], "active": true }
+    },
+    {
+      "reason": "add appends to a multi-valued attribute",
+      "resource": "user",
+      "operations": [{ "op": "add", "path": "emails", "value": [{ "value": "ana@home.example", "type": "home" }] }],
+      "result": { "schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"], "id": "u1", "userName": "ana@example.com", "name": { "givenName": "Ana", "familyName": "Silva" }, "emails": [{ "value": "ana@example.com", "type": "work", "primary": true }, { "value": "ana@home.example", "type": "home" }], "active": true }
+    },
+    {
+      "reason": "add skips a value already there",
+      "resource": "user",
+      "operations": [{ "op": "add", "path": "emails", "value": [{ "value": "ana@example.com", "type": "work" }] }],
+      "result": { "schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"], "id": "u1", "userName": "ana@example.com", "name": { "givenName": "Ana", "familyName": "Silva" }, "emails": [{ "value": "ana@example.com", "type": "work", "primary": true }], "active": true }
+    },
+    {
+      "reason": "replace through a value filter changes only the matching values",
+      "resource": "user",
+      "operations": [{ "op": "replace", "path": "emails[type eq \"work\"].value", "value": "ana.silva@example.com" }],
+      "result": { "schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"], "id": "u1", "userName": "ana@example.com", "name": { "givenName": "Ana", "familyName": "Silva" }, "emails": [{ "value": "ana.silva@example.com", "type": "work", "primary": true }], "active": true }
+    },
+    {
+      "reason": "remove through a value filter; the emptied attribute disappears",
+      "resource": "user",
+      "operations": [{ "op": "remove", "path": "emails[type eq \"work\"]" }],
+      "result": { "schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"], "id": "u1", "userName": "ana@example.com", "name": { "givenName": "Ana", "familyName": "Silva" }, "active": true }
+    },
+    {
+      "reason": "operations apply in order",
+      "resource": "user",
+      "operations": [{ "op": "replace", "path": "displayName", "value": "First" }, { "op": "replace", "path": "displayName", "value": "Second" }],
+      "result": { "schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"], "id": "u1", "userName": "ana@example.com", "name": { "givenName": "Ana", "familyName": "Silva" }, "displayName": "Second", "emails": [{ "value": "ana@example.com", "type": "work", "primary": true }], "active": true }
+    },
+    {
+      "reason": "removing a required attribute",
+      "resource": "user",
+      "operations": [{ "op": "remove", "path": "userName" }],
+      "status": "400",
+      "scimType": "mutability"
+    },
+    {
+      "reason": "remove without a path",
+      "resource": "user",
+      "operations": [{ "op": "remove" }],
+      "status": "400",
+      "scimType": "noTarget"
+    },
+    {
+      "reason": "a path that doesn't parse",
+      "resource": "user",
+      "operations": [{ "op": "replace", "path": "emails[type eq", "value": "x" }],
+      "status": "400",
+      "scimType": "invalidPath"
+    },
+    {
+      "reason": "all or nothing: the first operation is undone when the second fails",
+      "resource": "user",
+      "operations": [{ "op": "replace", "path": "displayName", "value": "Changed" }, { "op": "remove", "path": "userName" }],
+      "status": "400",
+      "scimType": "mutability"
+    },
+    {
+      "reason": "add a group member",
+      "resource": "group",
+      "operations": [{ "op": "add", "path": "members", "value": [{ "value": "u2" }] }],
+      "result": { "schemas": ["urn:ietf:params:scim:schemas:core:2.0:Group"], "id": "g1", "displayName": "Engineering", "members": [{ "value": "u1" }, { "value": "u2" }] }
+    },
+    {
+      "reason": "remove a member through a value filter",
+      "resource": "group",
+      "operations": [{ "op": "remove", "path": "members[value eq \"u1\"]" }],
+      "result": { "schemas": ["urn:ietf:params:scim:schemas:core:2.0:Group"], "id": "g1", "displayName": "Engineering" }
+    },
+    {
+      "reason": "remove members by a value list (Entra and Okta)",
+      "resource": "group",
+      "operations": [{ "op": "add", "path": "members", "value": [{ "value": "u2" }] }, { "op": "Remove", "path": "members", "value": [{ "value": "u1" }] }],
+      "result": { "schemas": ["urn:ietf:params:scim:schemas:core:2.0:Group"], "id": "g1", "displayName": "Engineering", "members": [{ "value": "u2" }] }
+    }
+  ]
+}

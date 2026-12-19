@@ -18,5 +18,9 @@ internal static class IdentityAspNetCoreOptionsValidation
            && options.TokenDelivery is not null
            && options.ApiKey is not null
            && options.Endpoints is not null
-           && options.MagicLink is not null;
+           && options.MagicLink is not null
+           && options.ProtectedResource is not null
+           && (string.IsNullOrEmpty(options.ProtectedResource.Resource)
+               || (Uri.TryCreate(options.ProtectedResource.Resource, UriKind.Absolute, out var resource) && resource.Scheme == Uri.UriSchemeHttps
+                   && options.ProtectedResource.AuthorizationServers.Count > 0));
 }

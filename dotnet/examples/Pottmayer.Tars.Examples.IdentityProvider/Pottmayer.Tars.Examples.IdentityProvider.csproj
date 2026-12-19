@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Pottmayer.Tars.Examples.IdentityProvider</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ITfoxtec.Identity.Saml2" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Security\Pottmayer.Tars.Security.Identity.Provider\Pottmayer.Tars.Security.Identity.Provider.csproj" />
+    <ProjectReference Include="..\..\src\Security\Pottmayer.Tars.Security.Identity.Provider.AspNetCore\Pottmayer.Tars.Security.Identity.Provider.AspNetCore.csproj" />
+    <ProjectReference Include="..\..\src\Security\Pottmayer.Tars.Security.Identity.Provider.OpenIddict\Pottmayer.Tars.Security.Identity.Provider.OpenIddict.csproj" />
+    <ProjectReference Include="..\..\src\Security\Pottmayer.Tars.Security.Identity.Provider.Saml.AspNetCore\Pottmayer.Tars.Security.Identity.Provider.Saml.AspNetCore.csproj" />
+    <ProjectReference Include="..\..\src\Security\Pottmayer.Tars.Security.Identity.Provider.Saml.ITfoxtec\Pottmayer.Tars.Security.Identity.Provider.Saml.ITfoxtec.csproj" />
+    <ProjectReference Include="..\..\src\Web\Pottmayer.Tars.Web.Http\Pottmayer.Tars.Web.Http.csproj" />
+  </ItemGroup>
+
+</Project>
