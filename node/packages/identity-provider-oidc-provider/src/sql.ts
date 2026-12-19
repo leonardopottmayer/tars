@@ -24,6 +24,8 @@ export function sqlAdapter<Tx>(database: SqlDatabase<Tx>, options: SqlAdapterOpt
   const at = (ms = now()) => dialect.time(new Date(ms))
   // Oracle answers in upper case.
   const column = (row: Record<string, unknown> | undefined, name: string) => row?.[name] ?? row?.[name.toUpperCase()]
+  // Text, which PostgreSQL reads as a boolean and SQLite stores as an integer.
+  const flag = (value: unknown) => (value ? '1' : '0')
   const kindOf = (model: string) => model.replace(/(?<!^)[A-Z]/g, (c) => `_${c}`).toLowerCase()
   const split = (value: unknown) => String(value ?? '').split(' ').filter(Boolean)
   const optional = (value: unknown) => (value === null || value === undefined ? undefined : String(value))
@@ -73,11 +75,11 @@ export function sqlAdapter<Tx>(database: SqlDatabase<Tx>, options: SqlAdapterOpt
       await run(async (sql) => {
         await sql.query(`DELETE FROM ${clientTable} WHERE client_id = ?`, [id])
         await sql.query(
-          `INSERT INTO ${clientTable} (client_id, source, client_secret_hash, token_endpoint_auth_method, client_name, client_uri, logo_uri, redirect_uris, grant_types, scopes, jwks, jwks_uri, tls_client_auth_subject_dn, require_pushed_authorization_requests, dpop_bound_access_tokens, first_party, created_at) VALUES (?, 'Registered', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)`,
+          `INSERT INTO ${clientTable} (client_id, source, client_secret_hash, token_endpoint_auth_method, client_name, client_uri, logo_uri, redirect_uris, grant_types, scopes, jwks, jwks_uri, tls_client_auth_subject_dn, require_pushed_authorization_requests, dpop_bound_access_tokens, first_party, created_at) VALUES (?, 'Registered', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '0', ?)`,
           [
             id, m.client_secret ?? null, m.token_endpoint_auth_method ?? 'client_secret_basic', m.client_name ?? null, m.client_uri ?? null, m.logo_uri ?? null,
             (m.redirect_uris ?? []).join(' '), (m.grant_types ?? []).join(' '), m.scope ?? '', m.jwks ? JSON.stringify(m.jwks) : null, m.jwks_uri ?? null,
-            m.tls_client_auth_subject_dn ?? null, m.require_pushed_authorization_requests ? 1 : 0, m.dpop_bound_access_tokens ? 1 : 0,
+            m.tls_client_auth_subject_dn ?? null, flag(m.require_pushed_authorization_requests), flag(m.dpop_bound_access_tokens),
             m.client_id_issued_at ? at(Number(m.client_id_issued_at) * 1000) : at(),
           ],
         )
