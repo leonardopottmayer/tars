@@ -1,8 +1,12 @@
 -- ============================================================================
 --  Tars identity provider — PostgreSQL DDL
 -- ============================================================================
---  The tables behind Pottmayer.Tars.Security.Identity.Provider.EntityFrameworkCore.
---  Column names match AddTarsIdentityProvider exactly.
+--  The tables behind Pottmayer.Tars.Security.Identity.Provider.EntityFrameworkCore
+--  (.NET) and @leonardopottmayer/tars-identity-provider-oidc-provider/sql (Node).
+--  Column names match AddTarsIdentityProvider exactly. Clients and consents are
+--  read by both; codes and tokens only by the engine that wrote them.
+--  ponytail: expired artifacts are never read but never deleted; delete where
+--  expires_at < now() on a schedule.
 --
 --  Usage: replace {schema} with the module's schema and run it once, like any
 --  other migration (migris).

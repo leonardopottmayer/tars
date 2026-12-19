@@ -1,25 +1,42 @@
 import { readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
+import { pgDatabase } from '@leonardopottmayer/tars-data-sql/pg'
 import { nodeSqliteDatabase } from '@leonardopottmayer/tars-data-sql/sqlite'
-import { describe, expect, it } from 'vitest'
-import { memoryAdapter } from '../src/index.js'
+import pg from 'pg'
+import type { AdapterPayload } from 'oidc-provider'
+import { afterAll, describe, expect, it } from 'vitest'
+import { CONSENT_MODEL, memoryAdapter } from '../src/index.js'
 import { sqlAdapter } from '../src/sql.js'
+
+const { POSTGRES_URL } = process.env
+const pgPool = POSTGRES_URL ? new pg.Pool({ connectionString: POSTGRES_URL }) : undefined
+afterAll(() => pgPool?.end())
+
+const statements = (file: string, schema: string) =>
+  readFileSync(new URL(`../../../../spec/sql/${file}`, import.meta.url), 'utf8').replace(/--.*$/gm, '').replaceAll('{schema}', schema).split(';').map((s) => s.trim()).filter(Boolean)
 
 function sqlite(now: () => number) {
   const db = new DatabaseSync(':memory:')
-  const script = readFileSync(new URL('../sql/identity-provider.sqlite.sql', import.meta.url), 'utf8').replace(/--.*$/gm, '').replaceAll('{schema}', 'main')
-  for (const statement of script.split(';').map((s) => s.trim()).filter(Boolean)) db.exec(statement)
+  for (const statement of statements('identity-provider.sqlite.sql', 'main')) db.exec(statement)
   return sqlAdapter(nodeSqliteDatabase(db), { now })
 }
 
-// The contract oidc-provider expects of an adapter, on every adapter Tars ships.
+async function postgres(now: () => number) {
+  const schema = `tars_idp_${crypto.randomUUID().slice(0, 8)}`
+  await pgPool!.query(`create schema ${schema}`)
+  for (const statement of statements('identity-provider.postgres.sql', schema)) await pgPool!.query(statement)
+  return sqlAdapter(pgDatabase(pgPool!), { now, clientTable: `${schema}.tars_idp_client`, consentTable: `${schema}.tars_idp_consent`, artifactTable: `${schema}.tars_idp_artifact` })
+}
+
+// The contract oidc-provider expects of an adapter, plus consent revocation, on every adapter Tars ships.
 describe.each([
-  ['memory', memoryAdapter],
-  ['sqlite', sqlite],
-] as const)('%s adapter', (_, make) => {
-  it('keeps entries by model and id until they expire', async () => {
+  ['memory', memoryAdapter, false],
+  ['sqlite', sqlite, false],
+  ['postgres', postgres, !POSTGRES_URL],
+] as const)('%s adapter', (_, make, skip) => {
+  it.skipIf(skip)('keeps entries by model and id until they expire', async () => {
     let now = Date.now()
-    const Adapter = make(() => now)
+    const Adapter = await make(() => now)
     const codes = new Adapter('AuthorizationCode')
     await codes.upsert('c1', { grantId: 'g1', uid: 'u1', userCode: 'BCDFGHJK' }, 60)
     expect(await codes.find('c1')).toMatchObject({ grantId: 'g1' })
@@ -37,8 +54,8 @@ describe.each([
     expect(await codes.find('c1')).toBeUndefined()
   })
 
-  it('destroys one entry, or every entry of a grant', async () => {
-    const Adapter = make(Date.now)
+  it.skipIf(skip)('destroys one entry, every entry of a grant, or everything a client has for a user', async () => {
+    const Adapter = await make(Date.now)
     const tokens = new Adapter('AccessToken')
     const refresh = new Adapter('RefreshToken')
     await tokens.upsert('a1', { grantId: 'g1' }, 60)
@@ -49,5 +66,31 @@ describe.each([
     await refresh.revokeByGrantId('g1')
     expect(await refresh.find('r1')).toBeUndefined()
     expect(await refresh.find('r2')).toBeDefined()
+
+    await refresh.upsert('r3', { accountId: 'user-1', clientId: 'web' }, 60)
+    await refresh.upsert('r4', { accountId: 'user-1', clientId: 'other' }, 60)
+    await new Adapter('Grant').revokeByAccountAndClient('user-1', 'web')
+    expect(await refresh.find('r3')).toBeUndefined()
+    expect(await refresh.find('r4')).toBeDefined()
+  })
+
+  it.skipIf(skip)('keeps registered clients with no expiry, and consents as their scopes', async () => {
+    const Adapter = await make(Date.now)
+    const clients = new Adapter('Client')
+    const client = {
+      client_id: 'c1', client_secret: 'sha256:00', client_secret_expires_at: 0, token_endpoint_auth_method: 'client_secret_basic',
+      redirect_uris: ['https://client.example/cb'], grant_types: ['authorization_code', 'refresh_token'], response_types: ['code'],
+      client_name: 'Agent', require_pushed_authorization_requests: false, dpop_bound_access_tokens: true,
+    } as AdapterPayload
+    await clients.upsert('c1', client)
+    expect(await clients.find('c1')).toMatchObject(client)
+    await clients.destroy('c1')
+    expect(await clients.find('c1')).toBeUndefined()
+
+    const consents = new Adapter(CONSENT_MODEL)
+    await consents.upsert('user 1 web', { scopes: ['openid', 'notes:read'] }, 60)
+    expect(await consents.find('user 1 web')).toEqual({ scopes: ['openid', 'notes:read'] })
+    await consents.destroy('user 1 web')
+    expect(await consents.find('user 1 web')).toBeUndefined()
   })
 })

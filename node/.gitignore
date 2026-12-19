@@ -9,3 +9,6 @@ next-env.d.ts
 
 # Transpiled example apps the observability tests run.
 .observe/
+
+# Copied from spec/sql on install (test-support/copy-sql.js).
+/packages/*/sql/

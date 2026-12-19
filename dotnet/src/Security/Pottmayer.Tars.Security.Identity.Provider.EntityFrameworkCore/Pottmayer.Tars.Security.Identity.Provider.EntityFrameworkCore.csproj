@@ -14,7 +14,7 @@
 
   <ItemGroup>
     <!-- Ship the DDL inside the package so it can be fed to migris. -->
-    <None Include="Sql\**\*.sql" Pack="true" PackagePath="sql\" />
+    <None Include="..\..\..\..\spec\sql\identity-provider.postgres.sql" Pack="true" PackagePath="sql\" />
   </ItemGroup>
 
 </Project>
