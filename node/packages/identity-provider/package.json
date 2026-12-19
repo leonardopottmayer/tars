@@ -1,0 +1,31 @@
+{
+  "name": "@leonardopottmayer/tars-identity-provider",
+  "version": "0.17.0",
+  "description": "Tars identity provider: the contracts, stores and checkable rules of spec/identity-provider.md (PKCE, redirect URIs, Client ID Metadata Documents, device user codes, DPoP proofs, client certificates, metadata URLs), behind which an OAuth 2.1 / OpenID Connect engine runs.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Leonardo Gian Pottmayer",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/leonardopottmayer/tars",
+    "directory": "node/packages/identity-provider"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "dependencies": {
+    "jose": "^6.3.1"
+  }
+}

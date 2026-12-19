@@ -26,6 +26,10 @@ written for one framework only: the core is plain TypeScript, and each framework
 | `tars-data-mongodb` | the unit of work on MongoDB sessions and the outbox and inbox in collections; Mongoose models join it; `mongoCheck` |
 | `tars-authorization` | permissions per action declared in code, roles with allow and deny (spec/permissions.md), a cached check, a feature flag per permission, API keys bounded by what they list; adapters for Express, Fastify, NestJS and Next.js |
 | `tars-identity` | access tokens as spec/tokens.md says (ES256, JWKS, OpenID Connect Discovery), refresh tokens with rotation and reuse detection, revocation, magic links, and the sign-in endpoints of .NET with header, cookie or body delivery |
+| `tars-identity-provider` | the rules of the identity provider (spec/identity-provider.md) that implementations share: PKCE, redirect URI matching, client ID metadata document URLs, device user codes, DPoP proofs, client certificate thumbprints, discovery paths |
+| `tars-identity-provider-oidc-provider` | an OAuth 2.1 / OpenID Connect provider over panva's oidc-provider: authorization code with PKCE, refresh rotation, client credentials, device flow, token exchange, PAR, DPoP, mTLS, dynamic registration and client ID metadata documents, login and consent through your own pages; a memory and a SQL store |
+| `tars-scim` | a SCIM 2.0 service provider (spec/scim.md): users and groups, filters, PATCH, discovery, over a store you write |
+| `tars-saml` | a SAML 2.0 identity provider (spec/saml.md) over samlify: SP- and IdP-initiated sign-in, signed assertions, login through the OpenID Connect provider |
 | `tars-data-protection` | secrets encrypted at rest with AES-256-GCM, bound to a context, with versioned keys: the format of .NET (spec/protected-data.md) |
 | `tars-passkeys` | WebAuthn sign-in (spec/passkeys.md): single-use ceremonies, unique credentials, owner and counter checks, over a swappable engine |
 | `tars-passkeys-simplewebauthn` | the passkeys engine over SimpleWebAuthn |
@@ -460,7 +464,48 @@ await totp.verify(userId, code) // after the password: { method: 'totp' | 'recov
   refused (no replay). The engine only computes codes; the service does the rest. Your store must make
   `tryRecordStep` and `tryConsumeRecoveryCode` atomic (a conditional `UPDATE`). Recovery codes are `XXXXX-XXXXX`,
   stored as SHA-256; the secret is protected data with the context `tars.totp.{userId}`, the same as .NET.
-- Not yet: signing in with Google or Microsoft (OAuth client) and Tars as an OAuth/OIDC provider ([roadmap](../ROADMAP.md)).
+- Not yet: signing in with Google or Microsoft (OAuth client) ([roadmap](../ROADMAP.md)).
+
+### Identity provider (OAuth 2.1 / OpenID Connect, SAML, SCIM)
+
+```ts
+// the provider: no screens of its own, it sends the browser to yours
+const { provider, handler } = await identityProvider({
+  issuer: 'https://id.example.com',                   // no path
+  signingKey: { kid: '2026-12', privateKeyPem },        // ES256
+  cookieKeys: [cookieSecret],
+  loginUrl: 'https://app.example.com/login',            // ?interaction=<id>
+  consentUrl: 'https://app.example.com/consent',
+  deviceUrl: 'https://app.example.com/device',
+  authenticate: bearer({ issuer: 'https://id.example.com', audience: 'tars' }), // who is signed in, on the interaction endpoints
+  findAccount: async (sub) => users.claims(sub),        // the claims of a user, or undefined
+  clients: [{ client_id: 'web', redirect_uris: ['https://app.example.com/cb'], token_endpoint_auth_method: 'none', first_party: true }],
+  adapter: sqlAdapter(database),                        // /sql: run sql/identity-provider.{postgres,sqlite}.sql; default in memory
+})
+// your login page: GET /connect/interactions/{id}, then POST …/login (the user's token), …/consent or …/abort; go to redirectTo
+
+// SAML service providers sign in through the same provider
+const saml = samlIdentityProvider({ provider, issuer, findAccount, signingCertificatePem, signingKeyPem, serviceProviders })
+// and add samlClients(issuer, serviceProviders) to identityProvider's clients
+
+// SCIM: provisioning from Entra ID or Okta into your users
+const scim = scimHandler(scimService(myUserStore, myGroupStore), { authenticate: bearer({ issuer: 'https://id.example.com', audience: 'scim' }) })
+
+http.createServer((req, res) => scim(req, res, () => saml(req, res, () => handler(req, res))))
+```
+
+- **Provider**: the endpoints under `/connect/*` and discovery at both well-known paths. PKCE is required; refresh
+  tokens rotate; consent is remembered per user and client, and first-party clients skip it. Access tokens are JWTs
+  for `tars` or the `resource` asked for (RFC 8707). Clients come from `clients`, dynamic registration (with
+  `registrationAccessToken`) or a client ID metadata document URL (public hosts only).
+- **Stores**: one table (`tars_identity_provider_entry`) for codes, tokens, sessions, grants and registered clients.
+  Expired rows are not deleted yet: delete `WHERE expires_at < now` on a schedule.
+- **SAML**: `/saml/metadata` and `/saml/sso`; requests are checked (issuer, ACS URL, destination, 3-minute window,
+  replay, signature when required) before anything is posted back. The key is RSA with a certificate, apart from the
+  token key.
+- **SCIM**: `/scim/v2/Users`, `/Groups` and the discovery endpoints; the store is yours (`find`, `list`, `create`,
+  `replace`, `delete`), `memoryScimStore` for tests. A request without the `scim` scope gets `403`.
+- Not in Node yet: revoking a consent, rotating the signing key (only one key is published), hashing client secrets.
 
 ## Multitenancy
 

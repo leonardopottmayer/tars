@@ -18,6 +18,10 @@ allowBuilds:
   # install telemetry.
   '@scarf/scarf': false
 
+# oidc-provider is pinned to a release newer than the minimum release age.
+minimumReleaseAgeExclude:
+  - oidc-provider@9.16.2
+
 # Fixed versions of vulnerable transitive dependencies whose parents still ask for the old line. They apply to this
 # workspace only (tests, CI); an application installing tars-messaging-kafka gets the tar its Kafka client asks for.
 overrides:

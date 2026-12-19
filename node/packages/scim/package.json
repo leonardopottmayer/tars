@@ -1,0 +1,31 @@
+{
+  "name": "@leonardopottmayer/tars-scim",
+  "version": "0.17.0",
+  "description": "Tars SCIM 2.0 service provider (spec/scim.md): users and groups a company directory provisions, the full RFC 7644 filter grammar, PATCH as Entra and Okta send it, in-memory stores and a node:http handler.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Leonardo Gian Pottmayer",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/leonardopottmayer/tars",
+    "directory": "node/packages/scim"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "dependencies": {
+    "@leonardopottmayer/tars-user-context": "workspace:*"
+  }
+}

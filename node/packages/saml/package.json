@@ -1,0 +1,37 @@
+{
+  "name": "@leonardopottmayer/tars-saml",
+  "version": "0.17.0",
+  "description": "Tars SAML 2.0 identity provider (spec/saml.md) over samlify: SP-initiated and IdP-initiated Web Browser SSO, requests over HTTP-Redirect and HTTP-POST, signed responses over HTTP-POST, with the login through the OpenID Connect provider's interactions.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Leonardo Gian Pottmayer",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/leonardopottmayer/tars",
+    "directory": "node/packages/saml"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "dependencies": {
+    "@leonardopottmayer/tars-identity-provider-oidc-provider": "workspace:*",
+    "@xmldom/xmldom": "^0.9.12",
+    "samlify": "2.15.1",
+    "xml-crypto": "^6.4.0"
+  },
+  "devDependencies": {
+    "@leonardopottmayer/tars-user-context": "workspace:*"
+  }
+}
