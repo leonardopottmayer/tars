@@ -1,0 +1,12 @@
+{
+  "name": "tars-example-identity-provider",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@leonardopottmayer/tars-identity-provider-oidc-provider": "workspace:*",
+    "@leonardopottmayer/tars-saml": "workspace:*",
+    "@leonardopottmayer/tars-user-context": "workspace:*",
+    "jose": "^6.3.1",
+    "samlify": "2.15.1"
+  }
+}

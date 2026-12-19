@@ -2,6 +2,7 @@
   <Folder Name="/examples/">
     <Project Path="examples/Pottmayer.Tars.Examples.Grpc/Pottmayer.Tars.Examples.Grpc.csproj" />
     <Project Path="examples/Pottmayer.Tars.Examples.Grpc.Tests/Pottmayer.Tars.Examples.Grpc.Tests.csproj" />
+    <Project Path="examples/Pottmayer.Tars.Examples.IdentityProvider/Pottmayer.Tars.Examples.IdentityProvider.csproj" />
     <Project Path="examples/Pottmayer.Tars.Examples.Webhooks/Pottmayer.Tars.Examples.Webhooks.csproj" />
     <Project Path="examples/Pottmayer.Tars.Examples.Webhooks.Tests/Pottmayer.Tars.Examples.Webhooks.Tests.csproj" />
   </Folder>

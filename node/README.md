@@ -505,7 +505,12 @@ http.createServer((req, res) => scim(req, res, () => saml(req, res, () => handle
   token key.
 - **SCIM**: `/scim/v2/Users`, `/Groups` and the discovery endpoints; the store is yours (`find`, `list`, `create`,
   `replace`, `delete`), `memoryScimStore` for tests. A request without the `scim` scope gets `403`.
+- **Interop**: `examples/identity-provider`, with `TARS_DOTNET_IDENTITY_PROVIDER_EXAMPLE` set to the built
+  `dotnet/examples/Pottmayer.Tars.Examples.IdentityProvider` dll, has each side's tokens verified by the other and each
+  side's SAML responses read by the other's SP library (samlify, ITfoxtec).
 - Not in Node yet: revoking a consent, rotating the signing key (only one key is published), hashing client secrets.
+  The ID token carries the scopes' claims even with an access token (the spec puts them at UserInfo then): an access
+  token for a `resource` can't be used at UserInfo here.
 
 ## Multitenancy
 
@@ -655,6 +660,7 @@ node/
   examples/<framework>/  express, fastify, nest, next, awilix: each starts the app and calls it in a test
   examples/webhooks/     sends and receives over SQLite, and against the .NET example
   examples/grpc/         an Orders service on grpc-js, and calls to and from the .NET example
+  examples/identity-provider/  the OIDC provider and SAML IdP, each verified by the .NET example and the other way round
 ```
 
 ## Commands

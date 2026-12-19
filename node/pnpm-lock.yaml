@@ -314,6 +314,24 @@ importers:
         specifier: workspace:*
         version: link:../../packages/multitenancy
 
+  examples/identity-provider:
+    dependencies:
+      '@leonardopottmayer/tars-identity-provider-oidc-provider':
+        specifier: workspace:*
+        version: link:../../packages/identity-provider-oidc-provider
+      '@leonardopottmayer/tars-saml':
+        specifier: workspace:*
+        version: link:../../packages/saml
+      '@leonardopottmayer/tars-user-context':
+        specifier: workspace:*
+        version: link:../../packages/user-context
+      jose:
+        specifier: ^6.3.1
+        version: 6.3.1
+      samlify:
+        specifier: 2.15.1
+        version: 2.15.1
+
   examples/nest:
     dependencies:
       '@leonardopottmayer/tars-caching':
