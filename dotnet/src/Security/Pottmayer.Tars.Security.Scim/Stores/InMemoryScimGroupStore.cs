@@ -7,6 +7,7 @@ namespace Pottmayer.Tars.Security.Scim.Stores;
 public sealed class InMemoryScimGroupStore : IScimGroupStore
 {
     private readonly ConcurrentDictionary<string, ScimGroup> _groups = new(StringComparer.Ordinal);
+    private readonly Lock _write = new();
 
     public Task<ScimGroup?> FindAsync(string id, CancellationToken cancellationToken = default) => Task.FromResult(_groups.GetValueOrDefault(id));
 
@@ -16,9 +17,17 @@ public sealed class InMemoryScimGroupStore : IScimGroupStore
         return Task.FromResult(new ScimPage<ScimGroup>(matches.Count, matches.Skip(startIndex - 1).Take(count).ToList()));
     }
 
+    // displayName stays unique the way a unique index keeps it: checked and written under one lock, so of two racing writes
+    // with one displayName, the second fails.
     public Task CreateAsync(ScimGroup group, CancellationToken cancellationToken = default)
     {
-        _groups[group.Id] = group;
+        var same = new ScimComparison("eq", "displayName", group.DisplayName);
+        lock (_write)
+        {
+            if (_groups.Values.Any(r => r.Id != group.Id && ScimFilters.Matches(same, r)))
+                return Task.FromException(new ScimException(409, ScimErrorTypes.Uniqueness, "displayName is already taken."));
+            _groups[group.Id] = group;
+        }
         return Task.CompletedTask;
     }
 

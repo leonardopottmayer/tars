@@ -1,7 +1,7 @@
 -- Tars identity provider, SQLite: the tables of identity-provider.postgres.sql (shared with Tars for .NET) with
 -- SQLite types: times are ISO 8601 text, booleans 0/1. {schema} is `main` unless the tables live in an attached database.
 -- Run once, as a migration.
--- ponytail: expired artifacts are never read but never deleted; delete where expires_at < now on a schedule.
+-- Expired artifacts are never read; a scheduled job deletes them (prune() of the identity provider).
 
 create table if not exists {schema}.tars_idp_client (
     client_id                             text        not null,

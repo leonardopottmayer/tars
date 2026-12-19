@@ -43,7 +43,7 @@ export interface IdentityProviderOptions {
   registrationGrantTypes?: string[]
   /** Requires `Authorization: Bearer <token>` on dynamic registration. Default: open. */
   registrationAccessToken?: string
-  /** Lets a Client ID Metadata Document live on a private address (tests, a LAN). Default false. */
+  /** Lets a Client ID Metadata Document, or a client's jwks_uri, live on a private address (tests, a LAN). Default false. */
   allowPrivateMetadataHosts?: boolean
   /** Reads the client certificate from the `Client-Cert` header (RFC 9440): only behind a proxy that strips it. */
   trustClientCertHeader?: boolean
@@ -55,6 +55,12 @@ export interface IdentityProviderOptions {
 export interface TarsAdapter extends Adapter {
   /** Revokes everything issued to the client for the user: grants, codes, tokens. */
   revokeByAccountAndClient(accountId: string, clientId: string): Promise<void>
+  /** Stores the entry unless a live one has its id. Atomic: of racing callers, one gets `true`. */
+  insertOnce(id: string, payload: AdapterPayload, expiresIn: number): Promise<boolean>
+  /** Whether a live entry of this model, not revoked, belongs to the user and the client. */
+  existsFor(accountId: string, clientId: string): Promise<boolean>
+  /** Deletes every expired entry, of every model. */
+  prune(): Promise<void>
 }
 
 /** The model consents are kept under, by `{subject} {client_id}`, as `{ scopes }`. */
@@ -122,6 +128,7 @@ export async function identityProvider(options: IdentityProviderOptions) {
   }
   const consents = new Store(CONSENT_MODEL)
   const replays = new Store('TarsDpopProof')
+  const grants = new Store('Grant')
   const firstParty = new Set((options.clients ?? []).filter((c) => c.first_party).map((c) => c.client_id))
   const catalog = new Map(Object.entries(STANDARD_SCOPES))
   for (const s of options.scopes ?? []) catalog.set(s.name, s.description)
@@ -234,7 +241,11 @@ export async function identityProvider(options: IdentityProviderOptions) {
         if (refused.length) throw new errors.InvalidClientMetadata(`grant_types not allowed: ${refused.join(' ')}`)
       },
     },
-    fetch: (url, init) => fetch(url, { ...init, redirect: 'manual', signal: AbortSignal.timeout(5000) }),
+    // panva hands over a dispatcher that refuses a connection to a special-use address once the socket is open, so a DNS
+    // answer that changes after isPublicHost can't reach the provider's network. A private metadata host needs it off,
+    // for every fetch (metadata documents, jwks_uri).
+    fetch: (url, init) =>
+      fetch(url, { ...init, ...(options.allowPrivateMetadataHosts ? { dispatcher: undefined } : {}), redirect: 'manual', signal: AbortSignal.timeout(5000) } as RequestInit),
     // @types/oidc-provider lags the library (dPoP wants a nonceSecret, introspection refuses `true`), so the features
     // block is checked by panva at startup instead of by the compiler.
     features: {
@@ -303,6 +314,16 @@ export async function identityProvider(options: IdentityProviderOptions) {
 
   const provider = new Provider(issuer, configuration)
   provider.proxy = true
+  // spec/identity-provider.md takes a private-use scheme from any client, as Tars for .NET does; panva only from a native
+  // one. A client with one is native, whatever it said or left out, so it registers, and reads back from the store
+  // (which keeps no application_type), alike. The check runs on every client panva validates.
+  type ClientSchema = { application_type: string; redirect_uris: string[]; redirectUris(): void }
+  const Schema = (provider.Client as unknown as { Schema: { prototype: ClientSchema } }).Schema.prototype
+  const checkRedirectUris = Schema.redirectUris
+  Schema.redirectUris = function (this: typeof Schema) {
+    if (this.redirect_uris.some((uri) => !/^https?:/i.test(uri))) this.application_type = 'native'
+    checkRedirectUris.call(this)
+  }
   // An access token always goes with the ID token, so its claims are at UserInfo (served below, not by panva). panva's
   // conformIdTokenClaims keeps them in the ID token when the access token has an audience, and every one here has.
   const IdToken = provider.IdToken.prototype as unknown as { scope: string; issue(options: { use: string }): Promise<string> }
@@ -415,9 +436,8 @@ export async function identityProvider(options: IdentityProviderOptions) {
     return finish({ consent: { grantId } })
   }
 
-  // panva's UserInfo refuses a token with an audience, and every token here has one.
-  // ponytail: the token is checked by signature, not looked up: a revoked consent still opens UserInfo until the token
-  // expires (15 minutes), as at any resource server. The token is read from the Authorization header only.
+  // panva's UserInfo refuses a token with an audience, and every token here has one. The token is read from the
+  // Authorization header only.
   const userinfo = async (req: IncomingMessage, res: ServerResponse) => {
     const fail = (status: number, error: string, description: string) =>
       void res
@@ -434,15 +454,17 @@ export async function identityProvider(options: IdentityProviderOptions) {
     if (claims.cnf?.jkt) {
       const proof = await verifyDpopProof(String(req.headers.dpop ?? ''), { method: req.method!, url: new URL('/connect/userinfo', issuer).href, accessToken: token })
       if (!/^dpop$/i.test(scheme) || !proof.valid || proof.jkt !== claims.cnf.jkt) return fail(401, 'invalid_dpop_proof', 'The DPoP proof does not match the token.')
-      // ponytail: looked up then saved; two requests racing with one proof can both pass.
-      if (await replays.find(proof.jti)) return fail(401, 'invalid_dpop_proof', 'The DPoP proof was used already.')
-      await replays.upsert(proof.jti, {}, 120)
+      if (!(await replays.insertOnce(proof.jti, {}, 120))) return fail(401, 'invalid_dpop_proof', 'The DPoP proof was used already.')
     }
     const presented = claims.cnf?.['x5t#S256'] ? certificateOf(req) : undefined
     if (claims.cnf?.['x5t#S256'] && (!presented || clientCertificates.thumbprint(presented) !== claims.cnf['x5t#S256']))
       return fail(401, 'invalid_token', 'The token is bound to another certificate.')
     const scopes = String(claims.scope ?? '').split(' ')
     if (!scopes.includes('openid')) return fail(403, 'insufficient_scope', 'The access token lacks the openid scope.')
+    // A revoked consent closes UserInfo at once: the user's grant to the client must still stand. A token from token
+    // exchange (with `act`) stands on the token it was exchanged for, checked then, as in Tars for .NET.
+    if (!claims.act && !(await grants.existsFor(String(claims.sub), String(claims.client_id))))
+      return fail(401, 'invalid_token', 'The access token was revoked.')
     const account = await options.findAccount(String(claims.sub))
     if (!account) return fail(401, 'invalid_token', 'The user no longer exists.')
     const allowed = new Set(scopes.flatMap((s) => CLAIMS[s] ?? []))
@@ -471,7 +493,10 @@ export async function identityProvider(options: IdentityProviderOptions) {
     await consents.revokeByAccountAndClient(subject, clientId)
   }
 
-  return { provider, handler, revokeConsent }
+  /** Deletes expired codes, tokens, sessions and the rest: run it on a schedule. */
+  const prune = () => consents.prune()
+
+  return { provider, handler, revokeConsent, prune }
 }
 
 function autoSubmit(ctx: KoaContextWithOIDC, form: string) {
@@ -499,9 +524,10 @@ for (const [net, prefix] of [['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10]
   nonPublic.addSubnet(net, prefix, 'ipv4')
 for (const [net, prefix] of [['::', 127], ['fc00::', 7], ['fe80::', 10], ['ff00::', 8]] as const) nonPublic.addSubnet(net, prefix, 'ipv6')
 
-/** Whether every address the host resolves to is public: no fetching a client document from the provider's own network. */
-// ponytail: resolves before the fetch, which resolves again; a DNS rebinding in between gets through. Pin the address in
-// a custom dispatcher if that matters.
+/**
+ * Whether every address the host resolves to is public: no fetching a client document from the provider's own network.
+ * A clear refusal before the fetch; the connection itself is checked again when it opens (see `fetch` above).
+ */
 export async function isPublicHost(host: string) {
   const name = host.replace(/^\[|\]$/g, '')
   const addresses = isIP(name) ? [{ address: name, family: isIP(name) }] : await lookup(name, { all: true }).catch(() => [])
@@ -515,7 +541,6 @@ export async function isPublicHost(host: string) {
 }
 
 /** panva's adapter in memory, for one process, tests and development. */
-// ponytail: expired entries are dropped when read, never swept.
 export function memoryAdapter(now: () => number = Date.now) {
   const entries = new Map<string, { payload: AdapterPayload; expiresAt: number }>()
   const index = new Map<string, string>()
@@ -546,6 +571,19 @@ export function memoryAdapter(now: () => number = Date.now) {
     // ponytail: scans every entry; fine for the one process this adapter is for.
     async revokeByAccountAndClient(accountId: string, clientId: string) {
       for (const [k, { payload }] of entries) if (payload.accountId === accountId && payload.clientId === clientId) entries.delete(k)
+    }
+    // No await between the check and the write, so no other call runs in between.
+    async insertOnce(id: string, payload: AdapterPayload, expiresIn: number) {
+      if (read(this.key(id))) return false
+      entries.set(this.key(id), { payload, expiresAt: now() + expiresIn * 1000 })
+      return true
+    }
+    async existsFor(accountId: string, clientId: string) {
+      for (const [k, { payload }] of entries) if (k.startsWith(`${this.name}:`) && payload.accountId === accountId && payload.clientId === clientId && read(k)) return true
+      return false
+    }
+    async prune() {
+      for (const key of [...entries.keys()]) read(key)
     }
   }
 

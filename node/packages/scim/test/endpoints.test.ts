@@ -55,6 +55,15 @@ describe('SCIM endpoints', () => {
     expect((await call('GET', `/Users/${user.id}`)).status).toBe(404)
   })
 
+  it('lets one of two racing creates with the same userName through', async () => {
+    const at = new Date()
+    const store = memoryScimStore<ScimUser>('user')
+    const user = (id: string, userName: string): ScimUser => ({ id, userName, active: true, emails: [], created: at, lastModified: at })
+    const results = await Promise.allSettled([store.create(user('a', 'Racer')), store.create(user('b', 'racer'))])
+    expect(results.map((r) => r.status).sort()).toEqual(['fulfilled', 'rejected'])
+    await store.replace(user('a', 'RACER')) // its own name, in another case
+  })
+
   it('answers bad filters, discovery, and callers without the scim scope', async () => {
     expect(await (await call('GET', `/Users?filter=${encodeURIComponent('nickName eq "a"')}`)).json() as any).toMatchObject({ status: '400', scimType: 'invalidFilter' })
     expect(await (await call('GET', '/ServiceProviderConfig')).json() as any).toMatchObject({ patch: { supported: true }, filter: { supported: true, maxResults: 1000 }, bulk: { supported: false } })

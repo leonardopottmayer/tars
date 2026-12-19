@@ -36,20 +36,35 @@ export function sqlAdapter<Tx>(database: SqlDatabase<Tx>, options: SqlAdapterOpt
       sql
         .query(`SELECT payload FROM ${artifactTable} WHERE kind = ? AND ${where} AND status <> 'revoked' AND (expires_at IS NULL OR expires_at > ?)`, [kind, ...params, at()])
         .then((rows) => (rows.length ? (JSON.parse(String(column(rows[0], 'payload'))) as AdapterPayload) : undefined))
+    const insert = (sql: SqlExecutor, id: string, payload: AdapterPayload, expiresIn: number | undefined, suffix = '') =>
+      sql.query(
+        `INSERT INTO ${artifactTable} (id, kind, grant_id, client_id, subject, status, user_code, uid, created_at, expires_at, consumed_at, payload) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)${suffix}`,
+        [
+          id, kind, payload.grantId ?? null, payload.clientId ?? null, payload.accountId ?? null, payload.consumed ? 'redeemed' : 'valid',
+          payload.userCode ?? null, payload.uid ?? null, at(), expiresIn ? at(now() + expiresIn * 1000) : null,
+          payload.consumed ? at(payload.consumed * 1000) : null, JSON.stringify(payload),
+        ],
+      )
     return {
       async upsert(id: string, payload: AdapterPayload, expiresIn?: number) {
         await run(async (sql) => {
           await sql.query(`DELETE FROM ${artifactTable} WHERE id = ?`, [id])
-          await sql.query(
-            `INSERT INTO ${artifactTable} (id, kind, grant_id, client_id, subject, status, user_code, uid, created_at, expires_at, consumed_at, payload) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-            [
-              id, kind, payload.grantId ?? null, payload.clientId ?? null, payload.accountId ?? null, payload.consumed ? 'redeemed' : 'valid',
-              payload.userCode ?? null, payload.uid ?? null, at(), expiresIn ? at(now() + expiresIn * 1000) : null,
-              payload.consumed ? at(payload.consumed * 1000) : null, JSON.stringify(payload),
-            ],
-          )
+          await insert(sql, id, payload, expiresIn)
         })
       },
+      // The primary key decides: of racing inserts, one returns its row. PostgreSQL and SQLite, the dialects of the DDL.
+      insertOnce: (id: string, payload: AdapterPayload, expiresIn: number) =>
+        run(async (sql) => {
+          await sql.query(`DELETE FROM ${artifactTable} WHERE id = ? AND expires_at <= ?`, [id, at()])
+          return (await insert(sql, id, payload, expiresIn, ' ON CONFLICT (id) DO NOTHING RETURNING id')).length === 1
+        }),
+      existsFor: (accountId: string, clientId: string) =>
+        run(async (sql) =>
+          (await sql.query(
+            `SELECT id FROM ${artifactTable} WHERE kind = ? AND subject = ? AND client_id = ? AND status <> 'revoked' AND (expires_at IS NULL OR expires_at > ?) LIMIT 1`,
+            [kind, accountId, clientId, at()],
+          )).length === 1,
+        ),
       find: (id: string) => run((sql) => select(sql, 'id = ?', [id])),
       findByUid: (uid: string) => run((sql) => select(sql, 'uid = ?', [uid])),
       findByUserCode: (userCode: string) => run((sql) => select(sql, 'user_code = ?', [userCode])),
@@ -65,11 +80,13 @@ export function sqlAdapter<Tx>(database: SqlDatabase<Tx>, options: SqlAdapterOpt
         run((sql) => sql.query(`UPDATE ${artifactTable} SET status = 'revoked' WHERE grant_id = ?`, [grantId])).then(() => undefined),
       revokeByAccountAndClient: (accountId: string, clientId: string) =>
         run((sql) => sql.query(`UPDATE ${artifactTable} SET status = 'revoked' WHERE subject = ? AND client_id = ?`, [accountId, clientId])).then(() => undefined),
+      prune: () => run((sql) => sql.query(`DELETE FROM ${artifactTable} WHERE expires_at <= ?`, [at()])).then(() => undefined),
     }
   }
 
-  // ponytail: a registered client keeps the metadata the columns have; the rest (contacts, post_logout_redirect_uris,
-  // application_type, …) falls back to panva's defaults when it is read again. Add columns when a client needs them.
+  // A registered client keeps what spec/identity-provider.md gives a client, the columns of tars_idp_client, as in Tars for
+  // .NET. Display-only metadata outside them (contacts, policy_uri, …) is not kept; application_type follows from the
+  // redirect URIs when the client is read (see identityProvider).
   const clients = {
     async upsert(id: string, m: AdapterPayload) {
       await run(async (sql) => {
@@ -142,6 +159,9 @@ export function sqlAdapter<Tx>(database: SqlDatabase<Tx>, options: SqlAdapterOpt
     readonly destroy: Adapter['destroy']
     readonly revokeByGrantId: Adapter['revokeByGrantId']
     readonly revokeByAccountAndClient: TarsAdapter['revokeByAccountAndClient']
+    readonly insertOnce: TarsAdapter['insertOnce']
+    readonly existsFor: TarsAdapter['existsFor']
+    readonly prune: TarsAdapter['prune']
 
     constructor(name: string) {
       this.name = name
@@ -155,6 +175,9 @@ export function sqlAdapter<Tx>(database: SqlDatabase<Tx>, options: SqlAdapterOpt
       this.consume = 'consume' in target ? target.consume : none
       this.revokeByGrantId = artifact.revokeByGrantId
       this.revokeByAccountAndClient = artifact.revokeByAccountAndClient
+      this.insertOnce = artifact.insertOnce
+      this.existsFor = artifact.existsFor
+      this.prune = artifact.prune
     }
   }
 }

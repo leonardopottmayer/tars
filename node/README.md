@@ -470,7 +470,7 @@ await totp.verify(userId, code) // after the password: { method: 'totp' | 'recov
 
 ```ts
 // the provider: no screens of its own, it sends the browser to yours
-const { provider, handler, revokeConsent } = await identityProvider({
+const { provider, handler, revokeConsent, prune } = await identityProvider({
   issuer: 'https://id.example.com',                   // no path
   signingKey: { kid: '2026-12', privateKeyPem },        // ES256
   publishedKeys: [{ kid: '2026-06', publicKeyPem }],    // rotation: the next key, or the last one until its tokens expire
@@ -485,12 +485,14 @@ const { provider, handler, revokeConsent } = await identityProvider({
 })
 // your login page: GET /connect/interactions/{id}, then POST …/login (the user's token), …/consent or …/abort; go to redirectTo
 await revokeConsent(userId, clientId)                   // "connected apps": forgets the scopes, revokes the refresh tokens
+setInterval(prune, 60 * 60_000)                          // deletes expired codes and tokens (or from your job scheduler)
 
 // SAML service providers sign in through the same provider
 const saml = samlIdentityProvider({ provider, issuer, findAccount, signingCertificatePem, signingKeyPem, serviceProviders })
 // and add samlClients(issuer, serviceProviders) to identityProvider's clients
 
 // SCIM: provisioning from Entra ID or Okta into your users
+// your stores keep userName / displayName unique, throwing ScimError(409, 'uniqueness')
 const scim = scimHandler(scimService(myUserStore, myGroupStore), { authenticate: bearer({ issuer: 'https://id.example.com', audience: 'scim' }) })
 
 http.createServer((req, res) => scim(req, res, () => saml(req, res, () => handler(req, res))))

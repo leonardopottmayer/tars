@@ -184,9 +184,8 @@ export function samlIdentityProvider(options: SamlOptions) {
     if (request.destination !== undefined && request.destination !== ssoUrl) throw new Error('wrong Destination')
     if (Math.abs(now() - request.issueInstant.getTime()) > REQUEST_LIFETIME * 1000) throw new Error('IssueInstant out of range')
     if ((sp.requireSignedRequests || options.wantAuthnRequestsSigned) && !signatureValid(sp)) throw new Error('missing or invalid signature')
-    // ponytail: look-then-save; two requests racing with the same ID may both pass. A unique insert closes that.
-    if (await seen.find(request.id)) throw new Error('replayed request')
-    await seen.upsert(request.id, {}, REQUEST_LIFETIME * 2)
+    // Atomic: of two racing copies of one request, one is accepted. A copy older than the lifetime was refused above.
+    if (!(await seen.insertOnce(`${request.issuer}:${request.id}`, {}, REQUEST_LIFETIME * 2))) throw new Error('replayed request')
     return { sp, acs: acs.url }
   }
 

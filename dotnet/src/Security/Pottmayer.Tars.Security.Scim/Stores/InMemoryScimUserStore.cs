@@ -7,6 +7,7 @@ namespace Pottmayer.Tars.Security.Scim.Stores;
 public sealed class InMemoryScimUserStore : IScimUserStore
 {
     private readonly ConcurrentDictionary<string, ScimUser> _users = new(StringComparer.Ordinal);
+    private readonly Lock _write = new();
 
     public Task<ScimUser?> FindAsync(string id, CancellationToken cancellationToken = default) => Task.FromResult(_users.GetValueOrDefault(id));
 
@@ -16,9 +17,17 @@ public sealed class InMemoryScimUserStore : IScimUserStore
         return Task.FromResult(new ScimPage<ScimUser>(matches.Count, matches.Skip(startIndex - 1).Take(count).ToList()));
     }
 
+    // userName stays unique the way a unique index keeps it: checked and written under one lock, so of two racing writes
+    // with one userName, the second fails.
     public Task CreateAsync(ScimUser user, CancellationToken cancellationToken = default)
     {
-        _users[user.Id] = user;
+        var same = new ScimComparison("eq", "userName", user.UserName);
+        lock (_write)
+        {
+            if (_users.Values.Any(r => r.Id != user.Id && ScimFilters.Matches(same, r)))
+                return Task.FromException(new ScimException(409, ScimErrorTypes.Uniqueness, "userName is already taken."));
+            _users[user.Id] = user;
+        }
         return Task.CompletedTask;
     }
 
