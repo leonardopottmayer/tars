@@ -1,3 +1,9 @@
+## [0.20.1](https://github.com/leonardopottmayer/tars/compare/dotnet-v0.20.0...dotnet-v0.20.1) (2026-12-19)
+
+### Bug Fixes
+
+* **dotnet/security:** pin Microsoft.Bcl.Cryptography to 10.0.16 ([#185](https://github.com/leonardopottmayer/tars/issues/185)) ([e2e97b8](https://github.com/leonardopottmayer/tars/commit/e2e97b8b8db167faa0f20ea493f5186db1ee5d71))
+
 ## [0.20.0](https://github.com/leonardopottmayer/tars/compare/dotnet-v0.19.1...dotnet-v0.20.0) (2026-12-19)
 
 ### Features
