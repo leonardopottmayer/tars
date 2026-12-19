@@ -56,6 +56,8 @@
     <PackageVersion Include="BouncyCastle.Cryptography" Version="2.7.0" />
     <PackageVersion Include="Fido2" Version="4.3.3" />
     <PackageVersion Include="Otp.NET" Version="1.4.1" />
+    <PackageVersion Include="OpenIddict.Core" Version="7.10.1" />
+    <PackageVersion Include="OpenIddict.Server.AspNetCore" Version="7.10.1" />
     <PackageVersion Include="Microsoft.IdentityModel.Tokens" Version="8.25.0" />
     <PackageVersion Include="System.IdentityModel.Tokens.Jwt" Version="8.25.0" />
   </ItemGroup>

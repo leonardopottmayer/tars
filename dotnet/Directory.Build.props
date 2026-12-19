@@ -63,6 +63,26 @@
         <Description>Passkey service for the Pottmayer.Tars framework: single-use expiring ceremonies, unique credentials, owner and signature counter checks, an in-memory ceremony store and options validated at startup.</Description>
       </PropertyGroup>
     </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Identity.Provider.Abstractions'">
+      <PropertyGroup>
+        <Description>Abstractions for the OAuth 2.1 / OpenID Connect provider in the Pottmayer.Tars framework: clients, consents, the engine's artifact store, the user service and the interaction error codes.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Identity.Provider'">
+      <PropertyGroup>
+        <Description>The engine-neutral OAuth 2.1 / OpenID Connect provider pieces of the Pottmayer.Tars framework: options, PKCE, redirect URI rules, Client ID Metadata Documents, dynamic client registration, device user codes, login and consent interactions, in-memory stores.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Identity.Provider.AspNetCore'">
+      <PropertyGroup>
+        <Description>ASP.NET Core endpoints of the Pottmayer.Tars OAuth 2.1 / OpenID Connect provider: login and consent interactions, dynamic client registration, and the provider's browser session.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Identity.Provider.OpenIddict'">
+      <PropertyGroup>
+        <Description>OpenIddict engine for the Pottmayer.Tars OAuth 2.1 / OpenID Connect provider: authorization code with PKCE, refresh rotation, client credentials, device flow, token exchange, PAR, DPoP, mutual TLS, introspection and revocation over the tars stores.</Description>
+      </PropertyGroup>
+    </When>
     <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Passkeys.Fido2'">
       <PropertyGroup>
         <Description>Passkey engine over Fido2NetLib for the Pottmayer.Tars framework.</Description>

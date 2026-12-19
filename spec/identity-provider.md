@@ -22,6 +22,7 @@ Paths are relative to the issuer URL. A client finds them in the metadata, never
 | Revocation | `/connect/revoke` | RFC 7009 |
 | UserInfo | `/connect/userinfo` | OIDC Core |
 | Device authorization | `/connect/device` | RFC 8628 |
+| Device verification (the browser) | `/connect/verify` | RFC 8628 |
 | Dynamic client registration | `/connect/register` | RFC 7591 |
 | Interactions (the application's frontend) | `/connect/interactions/{id}` | Tars, below |
 
@@ -98,7 +99,7 @@ The document is cached as its HTTP caching headers say, for at least 5 minutes a
 | `max_age` | OIDC Core: forces a new login when the last one is older |
 | `request_uri` | from a pushed authorization request; then the other parameters come from there |
 
-The answer goes to `redirect_uri` with `code`, `state` and `iss` (RFC 9207), or `error`, `error_description`, `state` and `iss`. An invalid `client_id` or `redirect_uri` is never redirected to: the error is shown by the provider instead (an open redirector otherwise).
+The answer goes to `redirect_uri` with `code`, `state` and `iss` (RFC 9207), or `error`, `error_description`, `state` and `iss`. An invalid `client_id` or `redirect_uri` is never redirected to: the error is shown by the provider instead (an open redirector otherwise), and so may be any error found before the provider has checked them.
 
 At `POST /connect/token` with `grant_type=authorization_code`, the client sends `code`, `redirect_uri` (when it sent one), `code_verifier` and its authentication. The provider checks `BASE64URL(SHA-256(ASCII(code_verifier))) == code_challenge` (RFC 7636); a verifier is 43 to 128 characters of `A-Z a-z 0-9 - . _ ~`. A code works **once**: a second use fails and revokes the tokens the first use issued.
 
@@ -156,11 +157,13 @@ The token response is RFC 6749's: `access_token`, `token_type` (`Bearer`, or `DP
 
 ## Device authorization
 
-`POST /connect/device` with `client_id` and `scope` answers `device_code`, `user_code`, `verification_uri` (the application's device page), `verification_uri_complete` (with `?user_code=`), `expires_in` and `interval` (5 seconds).
+`POST /connect/device` with `client_id` and `scope` answers `device_code`, `user_code`, `verification_uri` (`/connect/verify`), `verification_uri_complete` (with `?user_code=`), `expires_in` and `interval` (5 seconds).
+
+`/connect/verify` without a `user_code` redirects the browser to the application's device page, where the user types the code and the page goes back to `/connect/verify?user_code=…`. With a known code, the provider starts an [interaction](#interactions-login-and-consent-screens) for it, as for an authorization request; with an unknown or expired one, it redirects to the device page with `?error=invalid_user_code`. When the interaction ends, the browser goes back to the device page with `?result=approved`, or `?error=access_denied` when the user refused.
 
 - The **user code** is 8 characters of `BCDFGHJKLMNPQRSTVWXZ` (no vowels, no look-alikes; RFC 8628, section 6.1), shown as `XXXX-XXXX`. What the user types is normalized before comparing: uppercase, everything outside the alphabet removed.
 - The client polls `POST /connect/token` with `grant_type=urn:ietf:params:oauth:grant-type:device_code`; the answers are `authorization_pending`, `slow_down` (and the interval grows by 5 seconds), `access_denied`, `expired_token`, or the tokens.
-- Five wrong user codes in a row from one browser session end that session's attempts for the device page.
+- `/connect/verify` belongs behind the application's rate limiting: a user code is short so a person can type it.
 
 ## Token exchange
 
@@ -214,7 +217,7 @@ Each `POST` answers `{"redirectTo": "<url>"}`: where the browser goes next (the 
 |---|---|---|
 | `Tars.IdentityProvider.InteractionNotFound` | 404 | unknown or expired interaction, or another browser's |
 | `Tars.IdentityProvider.LoginRequired` | 401 | `login` without a signed-in user |
-| `Tars.IdentityProvider.InvalidScopes` | 422 | consent with a scope that was not requested |
+| `Tars.IdentityProvider.InvalidScopes` | 400 | consent with a scope that was not requested |
 
 ## Errors on the protocol endpoints
 
