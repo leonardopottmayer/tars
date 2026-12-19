@@ -56,7 +56,7 @@ internal sealed class ProviderHost : IAsyncDisposable
 
     public IServiceProvider Services => _app.Services;
 
-    public static async Task<ProviderHost> StartAsync(Dictionary<string, string?>? settings = null, Action<IServiceCollection>? services = null)
+    public static async Task<ProviderHost> StartAsync(Dictionary<string, string?>? settings = null, Action<IServiceCollection>? services = null, Action<WebApplication>? endpoints = null)
     {
         using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
         var builder = WebApplication.CreateSlimBuilder();
@@ -126,6 +126,7 @@ internal sealed class ProviderHost : IAsyncDisposable
         app.MapTarsProtectedResourceMetadata();
         app.MapGet("/mcp", (ClaimsPrincipal user) => user.FindFirst("sub")?.Value ?? user.FindFirst(ClaimTypes.NameIdentifier)!.Value)
             .RequireAuthorization(new AuthorizeAttribute { AuthenticationSchemes = "Bearer" });
+        endpoints?.Invoke(app);
         await app.StartAsync();
         return new ProviderHost(app);
     }

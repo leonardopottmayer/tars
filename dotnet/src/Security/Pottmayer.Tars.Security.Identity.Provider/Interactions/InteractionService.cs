@@ -61,6 +61,8 @@ public sealed class InteractionService(
             Id = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(16)),
             Prompt = subject is null ? "login" : "consent",
             ClientId = client.ClientId,
+            ClientName = client.ClientName,
+            SkipConsent = client.FirstParty && client.Source == ProviderClientSource.Configured,
             Scopes = scopes,
             Resources = resources,
             ResumeUrl = resumeUrl,
@@ -94,7 +96,7 @@ public sealed class InteractionService(
             ["client"] = new Dictionary<string, object?>
             {
                 ["client_id"] = interaction.ClientId,
-                ["client_name"] = client?.ClientName,
+                ["client_name"] = client?.ClientName ?? interaction.ClientName,
                 ["client_uri"] = client?.ClientUri,
                 ["logo_uri"] = client?.LogoUri,
             },
@@ -115,11 +117,14 @@ public sealed class InteractionService(
         if (interaction is null)
             return IdentityProviderErrors.InteractionNotFound;
 
-        var client = await clients.FindAsync(interaction.ClientId, cancellationToken);
-        if (client is null)
-            return IdentityProviderErrors.InteractionNotFound;
-
-        var needsConsent = await NeedsConsentAsync(subject, client, interaction.Scopes, interaction.ForceConsent, cancellationToken);
+        var needsConsent = false;
+        if (!interaction.SkipConsent)
+        {
+            var client = await clients.FindAsync(interaction.ClientId, cancellationToken);
+            if (client is null)
+                return IdentityProviderErrors.InteractionNotFound;
+            needsConsent = await NeedsConsentAsync(subject, client, interaction.Scopes, interaction.ForceConsent, cancellationToken);
+        }
         interaction = interaction with
         {
             Subject = subject,

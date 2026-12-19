@@ -62,6 +62,7 @@ This folder gathers the functional documentation of the `Pottmayer.Tars` framewo
   - [Token delivery](./security/identity/token-delivery.md): header, cookie, body, hybrid, custom transport
   - [OAuth](./security/identity/oauth.md): Google, GitHub, Microsoft and external providers
 - [Security / Identity provider](./security/identity-provider/overview.md): Tars as an OAuth 2.1 / OpenID Connect provider, the interactions, the stores, the OpenIddict engine
+- [Security / Identity provider / SAML](./security/identity-provider/saml.md): single sign-on for applications that speak only SAML 2.0, through the same interactions and session
 - [Security / SCIM](./security/scim/overview.md): company directories (Entra ID, Okta) provisioning users and groups over SCIM 2.0, the stores, the filters, PATCH
 - [Security / Passkeys](./security/passkeys/overview.md): WebAuthn sign-in with device keys, the ceremonies, the engine seam, Fido2NetLib
 - [Security / TOTP](./security/totp/overview.md): authenticator-app second factor, enrollment, no replay, recovery codes, the engine seam, Otp.NET

@@ -53,6 +53,21 @@
         <Description>ASP.NET Core [RequiresFeature] attribute that short-circuits controllers while a Pottmayer.Tars feature flag is off.</Description>
       </PropertyGroup>
     </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Identity.Provider.Saml'">
+      <PropertyGroup>
+        <Description>SAML 2.0 identity provider for Pottmayer.Tars: the configured service providers, AuthnRequest decoding and HTTP-Redirect signature checks, and the engine contract the XML signatures sit behind.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Identity.Provider.Saml.ITfoxtec'">
+      <PropertyGroup>
+        <Description>ITfoxtec.Identity.Saml2 engine for the Pottmayer.Tars SAML identity provider: signed responses and assertions, metadata, and HTTP-POST request signature checks.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Identity.Provider.Saml.AspNetCore'">
+      <PropertyGroup>
+        <Description>ASP.NET Core endpoints for the Pottmayer.Tars SAML identity provider: /saml/metadata and /saml/sso, signing in through the provider's interactions and session.</Description>
+      </PropertyGroup>
+    </When>
     <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Scim.Abstractions'">
       <PropertyGroup>
         <Description>SCIM 2.0 contracts for Pottmayer.Tars: the user and group resources, the parsed filter tree, the stores the application implements and the SCIM errors.</Description>

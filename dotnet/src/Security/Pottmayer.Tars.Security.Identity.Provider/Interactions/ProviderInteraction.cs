@@ -13,6 +13,12 @@ public sealed record ProviderInteraction
 
     public required string ClientId { get; init; }
 
+    /// <summary>The client's name when the interaction started, for a client the directory doesn't know (a SAML service provider).</summary>
+    public string? ClientName { get; init; }
+
+    /// <summary>No consent screen: a first-party client, or a SAML service provider.</summary>
+    public bool SkipConsent { get; init; }
+
     public IReadOnlyList<string> Scopes { get; init; } = [];
 
     public IReadOnlyList<string> Resources { get; init; } = [];

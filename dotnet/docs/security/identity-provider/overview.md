@@ -109,3 +109,7 @@ A service that accepts the provider's tokens (an MCP server among them) sets `Pr
 ASP.NET Core options and maps `MapTarsProtectedResourceMetadata()`: it then publishes RFC 9728 metadata, points
 to it from its `401`, accepts the resource URL as an audience and checks DPoP and certificate-bound tokens. See
 [Identity configuration](../identity/configuration.md#protectedresource).
+
+## SAML
+
+Applications that speak only SAML 2.0 sign in through the same interactions and session: see [SAML](./saml.md).

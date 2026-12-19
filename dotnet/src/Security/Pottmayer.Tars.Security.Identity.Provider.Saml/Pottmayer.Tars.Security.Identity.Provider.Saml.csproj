@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Pottmayer.Tars.Security.Identity.Provider\Pottmayer.Tars.Security.Identity.Provider.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Pottmayer.Tars.Security.Tests.Unit" />
+  </ItemGroup>
+
+</Project>
