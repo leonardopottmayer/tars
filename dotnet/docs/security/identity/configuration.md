@@ -278,6 +278,44 @@ The link sent to the user will be: `https://my-app.example/sign-in/magic-link?to
 
 ---
 
+### `ProtectedResource`
+
+The service as an OAuth protected resource (RFC 9728), for clients that know only its URL, such as an MCP
+client. Off while `Resource` is empty.
+
+```json
+"ProtectedResource": {
+  "Resource": "https://api.example/mcp",
+  "AuthorizationServers": [ "https://id.example/" ],
+  "Scopes": [ "notes:read" ]
+}
+```
+
+With it set, the JWT bearer scheme:
+
+- also accepts tokens whose `aud` is `Resource`;
+- answers a request without a valid token `401` with
+  `WWW-Authenticate: Bearer resource_metadata="https://api.example/.well-known/oauth-protected-resource/mcp"`
+  (plus `error="invalid_token"` when a token was sent).
+
+Whether or not it is set, a token with `cnf` (spec/identity-provider.md) is accepted only with its key:
+`cnf.jkt` needs `Authorization: DPoP <token>` and a fresh `DPoP` proof with `ath`, and `cnf.x5t#S256` needs the
+connection's client certificate. Checking a DPoP proof needs a `TimeProvider` and an `IDpopReplayStore`
+(`AddTarsIdentityInMemoryDpopReplayStore`, one instance; several need a shared store). Behind a proxy, forward
+the scheme and host, since the proof's `htu` is compared with the request's URL.
+
+```csharp
+builder.AddTarsIdentityAspNetCoreOptions();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddTarsIdentityInMemoryDpopReplayStore();
+builder.Services.AddTarsIdentityJwtBearerOptionsConfiguration();
+builder.Services.AddAuthentication().AddJwtBearer(o => o.ConfigureTarsIdentityProblemResponses());
+
+app.MapTarsProtectedResourceMetadata();   // /.well-known/oauth-protected-resource/mcp
+```
+
+---
+
 ## Complete `appsettings` examples
 
 ### Scenario 1 — JWT + password + refresh (header)

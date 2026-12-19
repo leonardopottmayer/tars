@@ -3,7 +3,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Pottmayer.Tars.Security.Identity.Abstractions.Contracts;
+using Microsoft.IdentityModel.JsonWebTokens;
+using Pottmayer.Tars.Security.Identity.AspNetCore.Authentication;
 using Pottmayer.Tars.Security.Identity.AspNetCore.Options;
+using Pottmayer.Tars.Security.Identity.Discovery;
 using Pottmayer.Tars.Security.Identity.Jwt;
 using Pottmayer.Tars.Security.Identity.Options;
 
@@ -36,6 +39,14 @@ internal sealed class ConfigureJwtBearerFromIdentityOptions : IConfigureNamedOpt
 
         options.TokenValidationParameters = JwtKeys.ValidationParameters(jwt);
 
+        // A protected resource (RFC 9728) also accepts tokens issued for its URL, and names its metadata in the challenge.
+        var resource = _identityAspNetCoreOptionsMonitor.CurrentValue.ProtectedResource.Resource;
+        if (!string.IsNullOrEmpty(resource))
+        {
+            options.TokenValidationParameters.ValidAudiences = [resource];
+            options.Challenge = $"{JwtBearerDefaults.AuthenticationScheme} resource_metadata=\"{MetadataUrls.ProtectedResource(resource)}\"";
+        }
+
         // A service that only verifies: the handler reads the issuer's discovery document and JWKS,
         // caches them and refetches on an unknown kid.
         if (!JwtKeys.HasLocalKeys(jwt))
@@ -48,6 +59,14 @@ internal sealed class ConfigureJwtBearerFromIdentityOptions : IConfigureNamedOpt
         options.RequireHttpsMetadata = _identityAspNetCoreOptionsMonitor.CurrentValue.Jwt.RequireHttpsMetadata;
 
         options.Events ??= new JwtBearerEvents();
+        var existingOnMessageReceived = options.Events.OnMessageReceived;
+        options.Events.OnMessageReceived = async ctx =>
+        {
+            if (existingOnMessageReceived is not null)
+                await existingOnMessageReceived(ctx).ConfigureAwait(false);
+            ctx.Token ??= BoundTokens.DpopToken(ctx.Request);
+        };
+
         var existingOnTokenValidated = options.Events.OnTokenValidated;
         options.Events.OnTokenValidated = async ctx =>
         {
@@ -56,6 +75,12 @@ internal sealed class ConfigureJwtBearerFromIdentityOptions : IConfigureNamedOpt
 
             if (ctx.Result?.Failure is not null)
                 return;
+
+            if (ctx.SecurityToken is JsonWebToken token && await BoundTokens.CheckAsync(ctx.HttpContext, token).ConfigureAwait(false) is { } unbound)
+            {
+                ctx.Fail(unbound);
+                return;
+            }
 
             var revocation = ctx.HttpContext.RequestServices.GetService(typeof(ITokenRevocationService)) as ITokenRevocationService;
             if (revocation is null)

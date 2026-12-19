@@ -2,6 +2,7 @@
   <Folder Name="/examples/">
     <Project Path="examples/Pottmayer.Tars.Examples.Grpc/Pottmayer.Tars.Examples.Grpc.csproj" />
     <Project Path="examples/Pottmayer.Tars.Examples.Grpc.Tests/Pottmayer.Tars.Examples.Grpc.Tests.csproj" />
+    <Project Path="examples/Pottmayer.Tars.Examples.IdentityProvider/Pottmayer.Tars.Examples.IdentityProvider.csproj" />
     <Project Path="examples/Pottmayer.Tars.Examples.Webhooks/Pottmayer.Tars.Examples.Webhooks.csproj" />
     <Project Path="examples/Pottmayer.Tars.Examples.Webhooks.Tests/Pottmayer.Tars.Examples.Webhooks.Tests.csproj" />
   </Folder>
@@ -101,9 +102,20 @@
     <Project Path="src/Security/Pottmayer.Tars.Security.Identity.AspNetCore/Pottmayer.Tars.Security.Identity.AspNetCore.csproj" Id="f9a1b2c3-d4e5-4f6a-7b8c-9d0e1f2a3b4c" />
     <Project Path="src/Security/Pottmayer.Tars.Security.DataProtection.Abstractions/Pottmayer.Tars.Security.DataProtection.Abstractions.csproj" />
     <Project Path="src/Security/Pottmayer.Tars.Security.DataProtection/Pottmayer.Tars.Security.DataProtection.csproj" />
+    <Project Path="src/Security/Pottmayer.Tars.Security.Identity.Provider.Saml/Pottmayer.Tars.Security.Identity.Provider.Saml.csproj" />
+    <Project Path="src/Security/Pottmayer.Tars.Security.Identity.Provider.Saml.ITfoxtec/Pottmayer.Tars.Security.Identity.Provider.Saml.ITfoxtec.csproj" />
+    <Project Path="src/Security/Pottmayer.Tars.Security.Identity.Provider.Saml.AspNetCore/Pottmayer.Tars.Security.Identity.Provider.Saml.AspNetCore.csproj" />
+    <Project Path="src/Security/Pottmayer.Tars.Security.Scim.Abstractions/Pottmayer.Tars.Security.Scim.Abstractions.csproj" />
+    <Project Path="src/Security/Pottmayer.Tars.Security.Scim/Pottmayer.Tars.Security.Scim.csproj" />
+    <Project Path="src/Security/Pottmayer.Tars.Security.Scim.AspNetCore/Pottmayer.Tars.Security.Scim.AspNetCore.csproj" />
     <Project Path="src/Security/Pottmayer.Tars.Security.Passkeys.Abstractions/Pottmayer.Tars.Security.Passkeys.Abstractions.csproj" />
     <Project Path="src/Security/Pottmayer.Tars.Security.Passkeys/Pottmayer.Tars.Security.Passkeys.csproj" />
     <Project Path="src/Security/Pottmayer.Tars.Security.Passkeys.Fido2/Pottmayer.Tars.Security.Passkeys.Fido2.csproj" />
+    <Project Path="src/Security/Pottmayer.Tars.Security.Identity.Provider.Abstractions/Pottmayer.Tars.Security.Identity.Provider.Abstractions.csproj" />
+    <Project Path="src/Security/Pottmayer.Tars.Security.Identity.Provider/Pottmayer.Tars.Security.Identity.Provider.csproj" />
+    <Project Path="src/Security/Pottmayer.Tars.Security.Identity.Provider.AspNetCore/Pottmayer.Tars.Security.Identity.Provider.AspNetCore.csproj" />
+    <Project Path="src/Security/Pottmayer.Tars.Security.Identity.Provider.EntityFrameworkCore/Pottmayer.Tars.Security.Identity.Provider.EntityFrameworkCore.csproj" />
+    <Project Path="src/Security/Pottmayer.Tars.Security.Identity.Provider.OpenIddict/Pottmayer.Tars.Security.Identity.Provider.OpenIddict.csproj" />
     <Project Path="src/Security/Pottmayer.Tars.Security.Totp.Abstractions/Pottmayer.Tars.Security.Totp.Abstractions.csproj" />
     <Project Path="src/Security/Pottmayer.Tars.Security.Totp/Pottmayer.Tars.Security.Totp.csproj" />
     <Project Path="src/Security/Pottmayer.Tars.Security.Totp.OtpNet/Pottmayer.Tars.Security.Totp.OtpNet.csproj" />

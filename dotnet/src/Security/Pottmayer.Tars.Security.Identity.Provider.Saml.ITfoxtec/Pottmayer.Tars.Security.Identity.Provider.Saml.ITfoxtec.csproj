@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="ITfoxtec.Identity.Saml2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Pottmayer.Tars.Security.Identity.Provider.Saml\Pottmayer.Tars.Security.Identity.Provider.Saml.csproj" />
+  </ItemGroup>
+
+</Project>

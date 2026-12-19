@@ -114,6 +114,18 @@
     },
     {
       "path": "packages/grpc"
+    },
+    {
+      "path": "packages/identity-provider"
+    },
+    {
+      "path": "packages/identity-provider-oidc-provider"
+    },
+    {
+      "path": "packages/scim"
+    },
+    {
+      "path": "packages/saml"
     }
   ]
 }

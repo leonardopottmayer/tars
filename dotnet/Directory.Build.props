@@ -53,6 +53,36 @@
         <Description>ASP.NET Core [RequiresFeature] attribute that short-circuits controllers while a Pottmayer.Tars feature flag is off.</Description>
       </PropertyGroup>
     </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Identity.Provider.Saml'">
+      <PropertyGroup>
+        <Description>SAML 2.0 identity provider for Pottmayer.Tars: the configured service providers, AuthnRequest decoding and HTTP-Redirect signature checks, and the engine contract the XML signatures sit behind.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Identity.Provider.Saml.ITfoxtec'">
+      <PropertyGroup>
+        <Description>ITfoxtec.Identity.Saml2 engine for the Pottmayer.Tars SAML identity provider: signed responses and assertions, metadata, and HTTP-POST request signature checks.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Identity.Provider.Saml.AspNetCore'">
+      <PropertyGroup>
+        <Description>ASP.NET Core endpoints for the Pottmayer.Tars SAML identity provider: /saml/metadata and /saml/sso, signing in through the provider's interactions and session.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Scim.Abstractions'">
+      <PropertyGroup>
+        <Description>SCIM 2.0 contracts for Pottmayer.Tars: the user and group resources, the parsed filter tree, the stores the application implements and the SCIM errors.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Scim'">
+      <PropertyGroup>
+        <Description>SCIM 2.0 service provider for Pottmayer.Tars: the full filter grammar, PATCH as Entra ID and Okta send it, the discovery documents and in-memory stores.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Scim.AspNetCore'">
+      <PropertyGroup>
+        <Description>ASP.NET Core endpoints for the Pottmayer.Tars SCIM 2.0 service provider: /Users, /Groups and discovery under /scim/v2, behind a scim-scope policy.</Description>
+      </PropertyGroup>
+    </When>
     <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Passkeys.Abstractions'">
       <PropertyGroup>
         <Description>Abstractions for passkeys (WebAuthn) in the Pottmayer.Tars framework: the passkey service, the engine seam, credential and ceremony stores, options and error codes.</Description>
@@ -61,6 +91,31 @@
     <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Passkeys'">
       <PropertyGroup>
         <Description>Passkey service for the Pottmayer.Tars framework: single-use expiring ceremonies, unique credentials, owner and signature counter checks, an in-memory ceremony store and options validated at startup.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Identity.Provider.Abstractions'">
+      <PropertyGroup>
+        <Description>Abstractions for the OAuth 2.1 / OpenID Connect provider in the Pottmayer.Tars framework: clients, consents, the engine's artifact store, the user service and the interaction error codes.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Identity.Provider'">
+      <PropertyGroup>
+        <Description>The engine-neutral OAuth 2.1 / OpenID Connect provider pieces of the Pottmayer.Tars framework: options, PKCE, redirect URI rules, Client ID Metadata Documents, dynamic client registration, device user codes, login and consent interactions, in-memory stores.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Identity.Provider.AspNetCore'">
+      <PropertyGroup>
+        <Description>ASP.NET Core endpoints of the Pottmayer.Tars OAuth 2.1 / OpenID Connect provider: login and consent interactions, dynamic client registration, and the provider's browser session.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Identity.Provider.EntityFrameworkCore'">
+      <PropertyGroup>
+        <Description>EF Core stores for the Pottmayer.Tars OAuth 2.1 / OpenID Connect provider: registered clients, consents and the engine's artifacts in the application's database, with the PostgreSQL DDL.</Description>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Identity.Provider.OpenIddict'">
+      <PropertyGroup>
+        <Description>OpenIddict engine for the Pottmayer.Tars OAuth 2.1 / OpenID Connect provider: authorization code with PKCE, refresh rotation, client credentials, device flow, token exchange, PAR, DPoP, mutual TLS, introspection and revocation over the tars stores.</Description>
       </PropertyGroup>
     </When>
     <When Condition="'$(MSBuildProjectName)' == 'Pottmayer.Tars.Security.Passkeys.Fido2'">

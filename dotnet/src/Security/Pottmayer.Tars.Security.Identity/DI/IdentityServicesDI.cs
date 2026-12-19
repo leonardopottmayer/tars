@@ -32,6 +32,13 @@ public static class IdentityServicesDI
         return services;
     }
 
+    /// <summary>Registers <see cref="InMemoryDpopReplayStore"/> as the singleton <see cref="IDpopReplayStore"/>. For development and single-instance only. Needs a <see cref="TimeProvider"/>.</summary>
+    public static IServiceCollection AddTarsIdentityInMemoryDpopReplayStore(this IServiceCollection services)
+    {
+        services.TryAddSingleton<IDpopReplayStore, InMemoryDpopReplayStore>();
+        return services;
+    }
+
     /// <summary>Registers <see cref="InMemoryMagicLinkTokenStore"/> as the singleton <see cref="IMagicLinkTokenStore"/>. For development and single-instance only.</summary>
     public static IServiceCollection AddTarsIdentityInMemoryMagicLinkTokenStore(this IServiceCollection services)
     {

@@ -1,0 +1,92 @@
+{
+  "description": "SAML as spec/saml.md says. 'requests': the HTTP-Redirect 'SAMLRequest' value (before URL encoding) inflates to 'xml', whose fields are 'fields'. 'signatures': the query string of an HTTP-Redirect request signed by the SP whose certificate is 'spCertificate'; it is accepted, or refused when 'fails'.",
+  "now": "2026-01-01T00:00:00Z",
+  "ssoUrl": "https://id.example/saml/sso",
+  "spEntityId": "https://sp.example/saml",
+  "requests": [
+    {
+      "reason": "a plain request",
+      "xml": "<samlp:AuthnRequest xmlns:samlp=\"urn:oasis:names:tc:SAML:2.0:protocol\" xmlns:saml=\"urn:oasis:names:tc:SAML:2.0:assertion\" ID=\"_a1b2c3d4e5f60718293a4b5c6d7e8f90\" Version=\"2.0\" IssueInstant=\"2026-01-01T00:00:00Z\" Destination=\"https://id.example/saml/sso\" AssertionConsumerServiceURL=\"https://sp.example/saml/acs\" ProtocolBinding=\"urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST\"><saml:Issuer>https://sp.example/saml</saml:Issuer><samlp:NameIDPolicy Format=\"urn:oasis:names:tc:SAML:2.0:nameid-format:persistent\" AllowCreate=\"true\"/></samlp:AuthnRequest>",
+      "fields": {
+        "id": "_a1b2c3d4e5f60718293a4b5c6d7e8f90",
+        "issuer": "https://sp.example/saml",
+        "destination": "https://id.example/saml/sso",
+        "assertionConsumerServiceUrl": "https://sp.example/saml/acs",
+        "assertionConsumerServiceIndex": null,
+        "forceAuthn": false,
+        "isPassive": false,
+        "nameIdFormat": "urn:oasis:names:tc:SAML:2.0:nameid-format:persistent"
+      },
+      "SAMLRequest": "fZLNTsMwEIRfxfI9jZP+W0mk0AoRqUDUFg5ckJtsqaXEDt4NlLdHSUG0Byr5tJ7Ps7PrCFVdNTJt6WDW8N4CEjvWlUHZX8S8dUZahRqlUTWgpEJu0vuVDAdCNs6SLWzFz5DrhEIER9oazrJlzF9VsAuLYTmC8X4ipsEsnA/VaDcuJuUUZvu54OwZHGprYh4OBGcZYguZQVKGYh6KcOKJwBPBVgjZnxfOloCkjaKeOhA1KH1flwM4qrqpwO+69BEtZ+lvNwtrsK3BbcB96AKe1qs/EptLUhXIWf6T/EabUpu366F3JxHKu+029/LHzZYnUfeW7OO45B+ryD8XRadNPagasmVuK118sVvrakXX3buKLr19L5VNN04kMMRZWlX2c+FAEcScXAvcT06elx8i+QY="
+    },
+    {
+      "reason": "ForceAuthn and IsPassive",
+      "xml": "<samlp:AuthnRequest xmlns:samlp=\"urn:oasis:names:tc:SAML:2.0:protocol\" xmlns:saml=\"urn:oasis:names:tc:SAML:2.0:assertion\" ID=\"_a1b2c3d4e5f60718293a4b5c6d7e8f90\" Version=\"2.0\" IssueInstant=\"2026-01-01T00:00:00Z\" Destination=\"https://id.example/saml/sso\" AssertionConsumerServiceURL=\"https://sp.example/saml/acs\" ProtocolBinding=\"urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST\" ForceAuthn=\"true\" IsPassive=\"true\"><saml:Issuer>https://sp.example/saml</saml:Issuer><samlp:NameIDPolicy Format=\"urn:oasis:names:tc:SAML:2.0:nameid-format:persistent\" AllowCreate=\"true\"/></samlp:AuthnRequest>",
+      "fields": {
+        "id": "_a1b2c3d4e5f60718293a4b5c6d7e8f90",
+        "issuer": "https://sp.example/saml",
+        "destination": "https://id.example/saml/sso",
+        "assertionConsumerServiceUrl": "https://sp.example/saml/acs",
+        "assertionConsumerServiceIndex": null,
+        "forceAuthn": true,
+        "isPassive": true,
+        "nameIdFormat": "urn:oasis:names:tc:SAML:2.0:nameid-format:persistent"
+      },
+      "SAMLRequest": "fZJfT4MwFMW/StN3RmF/bYAEtxhJppINffDFdOXONYEWe8uc397Atrg9uKRPt+fk/M5tIxR11fC0dTu9gq8W0JFDXWnk/UVMW6u5EaiQa1EDcif5On1a8nDAeGONM9JU9MJy2yEQwTplNCXZIqYfItiEcliOYLydsGkwC++GYrQZy0k5hdn2jlHyBhaV0TENB4ySDLGFTKMT2sU0ZOHEY4HHgoIx3p93ShaATmnhetfOuQa576tyAAdRNxX4HaWPaChJzzRzo7Gtwa7B7pWE19Xyz4nNtVNIpCQ/Nb9XulT683bpzVGE/LEoci9/WReUPBgrod96TJ1toauWC0S1h9Mgibo43je2yT80kX8pio6P+SxqyBa5qZT86YJq4W4DdhNVetteyptu4+hAO0rSqjLfcwvCnbH85Jh5/WeSXw=="
+    },
+    {
+      "reason": "an ACS index instead of a URL",
+      "xml": "<samlp:AuthnRequest xmlns:samlp=\"urn:oasis:names:tc:SAML:2.0:protocol\" xmlns:saml=\"urn:oasis:names:tc:SAML:2.0:assertion\" ID=\"_a1b2c3d4e5f60718293a4b5c6d7e8f90\" Version=\"2.0\" IssueInstant=\"2026-01-01T00:00:00Z\" Destination=\"https://id.example/saml/sso\" ProtocolBinding=\"urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST\" AssertionConsumerServiceIndex=\"1\"><saml:Issuer>https://sp.example/saml</saml:Issuer><samlp:NameIDPolicy Format=\"urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress\" AllowCreate=\"true\"/></samlp:AuthnRequest>",
+      "fields": {
+        "id": "_a1b2c3d4e5f60718293a4b5c6d7e8f90",
+        "issuer": "https://sp.example/saml",
+        "destination": "https://id.example/saml/sso",
+        "assertionConsumerServiceUrl": null,
+        "assertionConsumerServiceIndex": 1,
+        "forceAuthn": false,
+        "isPassive": false,
+        "nameIdFormat": "urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress"
+      },
+      "SAMLRequest": "fZFLa8MwEIT/itDdtuy8hW1wE0oNfYTG9NBLUaxNI9DD1cpt+u9LnQaSQwN72p1hvmVyFEZ3vOrD3j7DRw8YyMFoi3w4FLT3ljuBCrkVBpCHlm+qh3uexYx33gXXOk3PLNcdAhF8UM5SUq8K+ibSbdaO5BgmuymbpfNsMRLj7aSdyhnMdwtGyQt4VM4WNIsZJTViD7XFIGwoaMayacTSiKUNY3yYV0pWgEFZEQbXPoQOeZIoGcNBmE5D8kuZIDpK1n/8N8pKZd+vo2+PIuR3TbOO1k+bhpLq9M7SWewN+A34T9VCbSUcCprSMv9N4wO2L08w2F3A5Mm5KD828igM1Ku106r9JrfOGxH+50vjdNgoGe0GKQcjlK6k9IBISaW1+1p6EAEKGnwPNCmPqZfVlz8="
+    }
+  ],
+  "spCertificate": "-----BEGIN CERTIFICATE-----\nMIIC+jCCAeKgAwIBAgIBAjANBgkqhkiG9w0BAQsFADAVMRMwEQYDVQQDDApzcC5l\neGFtcGxlMCAXDTI2MTIxOTEyMzY1MVoYDzIxMjYxMTI1MTIzNjUxWjAVMRMwEQYD\nVQQDDApzcC5leGFtcGxlMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA\nhkcuueFzdrFvvVUDQIaDcQfUw70rFGyzGHntHj1Mor4NzKYCcrBDawE1mJZ0tace\ngueGzUmd6FBC5fP3W3aOJ7VtmOM+gpt+WC8f6WtUGMqMRqM6e2cgnFkjmOC2p0LS\n5bAZ+6ONKdziniIBwco2EBy544aKKMEYaTxHuc2TkXf0lUCMzBIdHQVRUDWi9Xd/\nVTSFto3iuYDLV9U1iO457UNluP48yoeNQlaQmbb1s2IkpaR0UecpOvefIZfjMMDa\nlxeAE9K2cvLGH+tgWwHk2EYzFbeWWGQZOjgdm+WRiYkQwdhSqsNvOedfiWKg3xt4\n3VBojNNHRjXpMuQqgdW00QIDAQABo1MwUTAdBgNVHQ4EFgQUwllkqayWvyg3Li05\nLfd2eL701rYwHwYDVR0jBBgwFoAUwllkqayWvyg3Li05Lfd2eL701rYwDwYDVR0T\nAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOCAQEAWESQTHC2oEgs4e8GSq2AgYGQ\nj3h/bWWi6SduIOq5sN6y1dWHuvo4z4TOM+EIcTA5yqlXQbhaO6EFeLOqAQW3XOrq\nBjrKPNS0XbcMJBmFctDYG/F1TsWW/9wNzafHz4WV60Q+2pVekAydK0z8Z/0IZesF\nvWcxkqPxfPNrnTtWe+lhToD1h7wM4zxRE4O02H7Ao4CUscr0iaA1+64OrOdKHGO5\neGPGwWX2G9MXFAyoZxQvbUe23aG/zpOgqmx22BhCnQ7vGjBK1ZGl5CU2bdjrrRvY\n4w+kaYLPa5dVfxcKrE9VpZ7pC8n5GxcWdNDyoVjLelU8puFSlvwVeVGbDt43xA==\n-----END CERTIFICATE-----",
+  "signatures": [
+    {
+      "reason": "signed, with RelayState",
+      "query": "SAMLRequest=fZLNTsMwEIRfxfI9jZP%2BW0mk0AoRqUDUFg5ckJtsqaXEDt4NlLdHSUG0Byr5tJ7Ps7PrCFVdNTJt6WDW8N4CEjvWlUHZX8S8dUZahRqlUTWgpEJu0vuVDAdCNs6SLWzFz5DrhEIER9oazrJlzF9VsAuLYTmC8X4ipsEsnA%2FVaDcuJuUUZvu54OwZHGprYh4OBGcZYguZQVKGYh6KcOKJwBPBVgjZnxfOloCkjaKeOhA1KH1flwM4qrqpwO%2B69BEtZ%2BlvNwtrsK3BbcB96AKe1qs%2FEptLUhXIWf6T%2FEabUpu366F3JxHKu%2B029%2FLHzZYnUfeW7OO45B%2BryD8XRadNPagasmVuK118sVvrakXX3buKLr19L5VNN04kMMRZWlX2c%2BFAEcScXAvcT06elx8i%2BQY%3D&RelayState=https%3A%2F%2Fsp.example%2Fapp%3Fx%3D1&SigAlg=http%3A%2F%2Fwww.w3.org%2F2001%2F04%2Fxmldsig-more%23rsa-sha256&Signature=DmRwmiKA7%2FzFZjAwRVnpaTClBFza1TwZ73t61nw%2Bd5raj0dWd30gZtf0ZxG8OwVwpvKvgKWZhlB%2BLXkJWk1FAXQxTZrhdvkIynluG8dIOeNVrb3lvjpc61JTYPKd8cKbVTIrUbGAHQRjeOfRPowibW5B9aGnyRwjnxdVXfld9uAGf5P98BOXaQ9C4RkVHr84Z7SgC%2F3ZGC7UeluYS1J5WbyefPUYsNEOQznncu7w8ObMhWrg7D2wvc2eb5r%2BOOtN%2F6bHg6Aagm915Yuiodsz6FvMNruCX6BYCCP5hQnTs7v70EIooP88ZEnUreNmKxAYDnr8Y8Lyu9H26djeMS0cjg%3D%3D"
+    },
+    {
+      "reason": "signed, without RelayState",
+      "query": "SAMLRequest=fZLNTsMwEIRfxfI9jZP%2BW0mk0AoRqUDUFg5ckJtsqaXEDt4NlLdHSUG0Byr5tJ7Ps7PrCFVdNTJt6WDW8N4CEjvWlUHZX8S8dUZahRqlUTWgpEJu0vuVDAdCNs6SLWzFz5DrhEIER9oazrJlzF9VsAuLYTmC8X4ipsEsnA%2FVaDcuJuUUZvu54OwZHGprYh4OBGcZYguZQVKGYh6KcOKJwBPBVgjZnxfOloCkjaKeOhA1KH1flwM4qrqpwO%2B69BEtZ%2BlvNwtrsK3BbcB96AKe1qs%2FEptLUhXIWf6T%2FEabUpu366F3JxHKu%2B029%2FLHzZYnUfeW7OO45B%2BryD8XRadNPagasmVuK118sVvrakXX3buKLr19L5VNN04kMMRZWlX2c%2BFAEcScXAvcT06elx8i%2BQY%3D&SigAlg=http%3A%2F%2Fwww.w3.org%2F2001%2F04%2Fxmldsig-more%23rsa-sha256&Signature=A3X6fTrm4Aoohxg1Lh7R%2BJJGfbbnq5hJv6H3WduxZPADZC4kp%2FLF6myCYdycD6GRsrpLcCMywQE3Xvq%2F9d3js78UkhQ9oeGd149a86Q%2Bn2WWyqfc3nnmN9Rh8SXtFUsfLHkTUTHfm5LHyoqxzfJURebAldQimb0X4ACeqxKwKWqA1PLe6uIg%2F5AKMwX9nigHueESHDj6tXWYDYV5yPdXC1RJnovcT5tRN0N5jUNHXh1bxBO1CIyqBrtcUlnrwjZ6rD7G0GVenkisVZqWd1SGQB5n4GwtB5ZTraxPVjCybHBbP1vOIHBafznPTrmvZvencXjNhYWz64WuKc2Nt8cNvg%3D%3D"
+    },
+    {
+      "reason": "parameters in another order in the URL",
+      "query": "SigAlg=http%3A%2F%2Fwww.w3.org%2F2001%2F04%2Fxmldsig-more%23rsa-sha256&Signature=DmRwmiKA7%2FzFZjAwRVnpaTClBFza1TwZ73t61nw%2Bd5raj0dWd30gZtf0ZxG8OwVwpvKvgKWZhlB%2BLXkJWk1FAXQxTZrhdvkIynluG8dIOeNVrb3lvjpc61JTYPKd8cKbVTIrUbGAHQRjeOfRPowibW5B9aGnyRwjnxdVXfld9uAGf5P98BOXaQ9C4RkVHr84Z7SgC%2F3ZGC7UeluYS1J5WbyefPUYsNEOQznncu7w8ObMhWrg7D2wvc2eb5r%2BOOtN%2F6bHg6Aagm915Yuiodsz6FvMNruCX6BYCCP5hQnTs7v70EIooP88ZEnUreNmKxAYDnr8Y8Lyu9H26djeMS0cjg%3D%3D&RelayState=https%3A%2F%2Fsp.example%2Fapp%3Fx%3D1&SAMLRequest=fZLNTsMwEIRfxfI9jZP%2BW0mk0AoRqUDUFg5ckJtsqaXEDt4NlLdHSUG0Byr5tJ7Ps7PrCFVdNTJt6WDW8N4CEjvWlUHZX8S8dUZahRqlUTWgpEJu0vuVDAdCNs6SLWzFz5DrhEIER9oazrJlzF9VsAuLYTmC8X4ipsEsnA%2FVaDcuJuUUZvu54OwZHGprYh4OBGcZYguZQVKGYh6KcOKJwBPBVgjZnxfOloCkjaKeOhA1KH1flwM4qrqpwO%2B69BEtZ%2BlvNwtrsK3BbcB96AKe1qs%2FEptLUhXIWf6T%2FEabUpu366F3JxHKu%2B029%2FLHzZYnUfeW7OO45B%2BryD8XRadNPagasmVuK118sVvrakXX3buKLr19L5VNN04kMMRZWlX2c%2BFAEcScXAvcT06elx8i%2BQY%3D"
+    },
+    {
+      "reason": "signed over the URL's own encoding (lowercase hex), not a re-encoding",
+      "query": "SAMLRequest=fZLNTsMwEIRfxfI9jZP%2BW0mk0AoRqUDUFg5ckJtsqaXEDt4NlLdHSUG0Byr5tJ7Ps7PrCFVdNTJt6WDW8N4CEjvWlUHZX8S8dUZahRqlUTWgpEJu0vuVDAdCNs6SLWzFz5DrhEIER9oazrJlzF9VsAuLYTmC8X4ipsEsnA%2FVaDcuJuUUZvu54OwZHGprYh4OBGcZYguZQVKGYh6KcOKJwBPBVgjZnxfOloCkjaKeOhA1KH1flwM4qrqpwO%2B69BEtZ%2BlvNwtrsK3BbcB96AKe1qs%2FEptLUhXIWf6T%2FEabUpu366F3JxHKu%2B029%2FLHzZYnUfeW7OO45B%2BryD8XRadNPagasmVuK118sVvrakXX3buKLr19L5VNN04kMMRZWlX2c%2BFAEcScXAvcT06elx8i%2BQY%3D&RelayState=https%3a%2f%2fsp.example%2fapp%3fx%3d1&SigAlg=http%3a%2f%2fwww.w3.org%2f2001%2f04%2fxmldsig-more%23rsa-sha256&Signature=I%2FJuMaWf5KymGiT%2FOEYYBGTHBmgP2BD%2BMj%2Brzlaqka8LiLfssofw4RHA8GXAk3xGd9cy1rensx6jJq5zSzb%2FGv3PArspqOOniTJeEk0TfjiFrmWZhCewPItvIFE7iBjJvA%2FSBQmV0b9S620SJmypi%2FmEO%2BwsZrX8of%2Fn46nxOyP%2F0lcY8ZcSR7Y%2Bez4aDW%2BEDzQTLj55aTz0mXrH2anQoAhbk4OrQBSNwIR8XRVhV6waIGGwQtrTEDDVbOuu2Di73H7VgQNAwX2l3ws1TcIXHvQFp%2FZEVkPPu65obmUSkU6XsWwZC9Gh%2Fx2OGFFQQTIJInCNz4IqVEZ4p4CV1hf7iQ%3D%3D"
+    },
+    {
+      "reason": "RelayState changed after signing",
+      "query": "SAMLRequest=fZLNTsMwEIRfxfI9jZP%2BW0mk0AoRqUDUFg5ckJtsqaXEDt4NlLdHSUG0Byr5tJ7Ps7PrCFVdNTJt6WDW8N4CEjvWlUHZX8S8dUZahRqlUTWgpEJu0vuVDAdCNs6SLWzFz5DrhEIER9oazrJlzF9VsAuLYTmC8X4ipsEsnA%2FVaDcuJuUUZvu54OwZHGprYh4OBGcZYguZQVKGYh6KcOKJwBPBVgjZnxfOloCkjaKeOhA1KH1flwM4qrqpwO%2B69BEtZ%2BlvNwtrsK3BbcB96AKe1qs%2FEptLUhXIWf6T%2FEabUpu366F3JxHKu%2B029%2FLHzZYnUfeW7OO45B%2BryD8XRadNPagasmVuK118sVvrakXX3buKLr19L5VNN04kMMRZWlX2c%2BFAEcScXAvcT06elx8i%2BQY%3D&RelayState=https%3A%2F%2Fevil.example%2F&SigAlg=http%3A%2F%2Fwww.w3.org%2F2001%2F04%2Fxmldsig-more%23rsa-sha256&Signature=DmRwmiKA7%2FzFZjAwRVnpaTClBFza1TwZ73t61nw%2Bd5raj0dWd30gZtf0ZxG8OwVwpvKvgKWZhlB%2BLXkJWk1FAXQxTZrhdvkIynluG8dIOeNVrb3lvjpc61JTYPKd8cKbVTIrUbGAHQRjeOfRPowibW5B9aGnyRwjnxdVXfld9uAGf5P98BOXaQ9C4RkVHr84Z7SgC%2F3ZGC7UeluYS1J5WbyefPUYsNEOQznncu7w8ObMhWrg7D2wvc2eb5r%2BOOtN%2F6bHg6Aagm915Yuiodsz6FvMNruCX6BYCCP5hQnTs7v70EIooP88ZEnUreNmKxAYDnr8Y8Lyu9H26djeMS0cjg%3D%3D",
+      "fails": true
+    },
+    {
+      "reason": "signed by another key",
+      "query": "SAMLRequest=fZLNTsMwEIRfxfI9jZP%2BW0mk0AoRqUDUFg5ckJtsqaXEDt4NlLdHSUG0Byr5tJ7Ps7PrCFVdNTJt6WDW8N4CEjvWlUHZX8S8dUZahRqlUTWgpEJu0vuVDAdCNs6SLWzFz5DrhEIER9oazrJlzF9VsAuLYTmC8X4ipsEsnA%2FVaDcuJuUUZvu54OwZHGprYh4OBGcZYguZQVKGYh6KcOKJwBPBVgjZnxfOloCkjaKeOhA1KH1flwM4qrqpwO%2B69BEtZ%2BlvNwtrsK3BbcB96AKe1qs%2FEptLUhXIWf6T%2FEabUpu366F3JxHKu%2B029%2FLHzZYnUfeW7OO45B%2BryD8XRadNPagasmVuK118sVvrakXX3buKLr19L5VNN04kMMRZWlX2c%2BFAEcScXAvcT06elx8i%2BQY%3D&RelayState=https%3A%2F%2Fsp.example%2Fapp%3Fx%3D1&SigAlg=http%3A%2F%2Fwww.w3.org%2F2001%2F04%2Fxmldsig-more%23rsa-sha256&Signature=BFQb8tc%2Bopx8%2BgrW2I9lvTq9LZG5T%2BAq0UunNFkNVarH90tqeqXMnOJHPq2V%2FsF%2BCI1UeA0OHleDygAYy3oYZ5VzuNJ2u%2BXJNLqRv%2BZWRmYoeOl45YukJgEaV8vdr%2BDrwp17AaA1tU2xvjHyZHHhSD%2BEJoNHLGti%2BDzv5ArMqrMF4c1Ck3NIf0DiEBgX63qrTyp%2BykvS46yw1qfN8zs66%2F8GsjP0rdQXaShl%2B4U8X9xfdRYYsNHcsjtwDp1SIDy7JVcoXziIfBv%2Fd%2F7zkib0HwLyx5%2BW2r2qEYY1LuphhZlpkip3LPPtbZE4jl%2B1D44ByC2JCL5PwtpFsOZeZG0hLA%3D%3D",
+      "fails": true
+    },
+    {
+      "reason": "rsa-sha1 is refused",
+      "query": "SAMLRequest=fZLNTsMwEIRfxfI9jZP%2BW0mk0AoRqUDUFg5ckJtsqaXEDt4NlLdHSUG0Byr5tJ7Ps7PrCFVdNTJt6WDW8N4CEjvWlUHZX8S8dUZahRqlUTWgpEJu0vuVDAdCNs6SLWzFz5DrhEIER9oazrJlzF9VsAuLYTmC8X4ipsEsnA%2FVaDcuJuUUZvu54OwZHGprYh4OBGcZYguZQVKGYh6KcOKJwBPBVgjZnxfOloCkjaKeOhA1KH1flwM4qrqpwO%2B69BEtZ%2BlvNwtrsK3BbcB96AKe1qs%2FEptLUhXIWf6T%2FEabUpu366F3JxHKu%2B029%2FLHzZYnUfeW7OO45B%2BryD8XRadNPagasmVuK118sVvrakXX3buKLr19L5VNN04kMMRZWlX2c%2BFAEcScXAvcT06elx8i%2BQY%3D&RelayState=https%3A%2F%2Fsp.example%2Fapp%3Fx%3D1&SigAlg=http%3A%2F%2Fwww.w3.org%2F2000%2F09%2Fxmldsig%23rsa-sha1&Signature=LiMEeoFR4kfOA3dTnaJHYGLnWpz%2BVvzcBOrQ2pk5BkORKVvCSZet6kldd3iMsrtRXnNPwEZcmZFExHwXzhxar2FxvBwVqCfa9XkEXC%2BCVBgoWfql7tuXEa1sCKWnjLysVQbifitES4QZPjxP2hRVlI%2FFCXMQZx06OLIkyI1ed3Rl46aeK46eCBKrNEKrUMZgqNy862VoboGtFpnsLGwqtDDCnP4X8IjjOiE7H1JXkqHYhtma6eS4F6jBV5QzsKVI%2FD%2BNrVl8szoWy57tlWL2u3rJJgKmKiFof90Vy2jbZ%2BW6eLuFEShM8zNBenqULPnYitpRIlcwYX7XD7Vi6MULtQ%3D%3D",
+      "fails": true
+    },
+    {
+      "reason": "the signature left out RelayState",
+      "query": "SAMLRequest=fZLNTsMwEIRfxfI9jZP%2BW0mk0AoRqUDUFg5ckJtsqaXEDt4NlLdHSUG0Byr5tJ7Ps7PrCFVdNTJt6WDW8N4CEjvWlUHZX8S8dUZahRqlUTWgpEJu0vuVDAdCNs6SLWzFz5DrhEIER9oazrJlzF9VsAuLYTmC8X4ipsEsnA%2FVaDcuJuUUZvu54OwZHGprYh4OBGcZYguZQVKGYh6KcOKJwBPBVgjZnxfOloCkjaKeOhA1KH1flwM4qrqpwO%2B69BEtZ%2BlvNwtrsK3BbcB96AKe1qs%2FEptLUhXIWf6T%2FEabUpu366F3JxHKu%2B029%2FLHzZYnUfeW7OO45B%2BryD8XRadNPagasmVuK118sVvrakXX3buKLr19L5VNN04kMMRZWlX2c%2BFAEcScXAvcT06elx8i%2BQY%3D&RelayState=https%3A%2F%2Fsp.example%2Fapp%3Fx%3D1&SigAlg=http%3A%2F%2Fwww.w3.org%2F2001%2F04%2Fxmldsig-more%23rsa-sha256&Signature=A3X6fTrm4Aoohxg1Lh7R%2BJJGfbbnq5hJv6H3WduxZPADZC4kp%2FLF6myCYdycD6GRsrpLcCMywQE3Xvq%2F9d3js78UkhQ9oeGd149a86Q%2Bn2WWyqfc3nnmN9Rh8SXtFUsfLHkTUTHfm5LHyoqxzfJURebAldQimb0X4ACeqxKwKWqA1PLe6uIg%2F5AKMwX9nigHueESHDj6tXWYDYV5yPdXC1RJnovcT5tRN0N5jUNHXh1bxBO1CIyqBrtcUlnrwjZ6rD7G0GVenkisVZqWd1SGQB5n4GwtB5ZTraxPVjCybHBbP1vOIHBafznPTrmvZvencXjNhYWz64WuKc2Nt8cNvg%3D%3D",
+      "fails": true
+    }
+  ]
+}

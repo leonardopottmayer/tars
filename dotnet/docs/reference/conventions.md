@@ -29,6 +29,12 @@ appsettings-bound.
 There is **no "register everything" method** in a Runtime or provider-core library. Each registration is
 its own small, public, independently callable method; the caller composes exactly what it uses.
 
+**One method per registered item.** A method that registers two services is two methods, even when they are
+siblings (`AddTarsIdentityProviderInMemoryClientStore`, `…InMemoryConsentStore`, `…InMemoryArtifactStore`,
+never one `…InMemoryStores`). Only a provider entry point that wires a third-party engine
+(`AddTarsIdentityProviderOpenIddict`, `AddTarsMassTransitRabbitMq`) may set up several things, and it still
+registers none of its dependencies.
+
 > `BrokerMessagingServicesDI` states it in its own doc: *"The pieces every broker provider needs,
 > registered one at a time. There is deliberately no 'register everything' method."*
 
@@ -47,8 +53,9 @@ foreach (var (asm, life) in handlerAssemblies)
 ```
 
 A method registers **only its own piece**, not what that piece depends on: no `TimeProvider.System`, no
-`AddOptions<T>()`, no call to another `AddTars*`. Its XML doc and the package's docs name what else must be
-registered, and the setup example shows those calls:
+`AddOptions<T>()`, no call to another `AddTars*`. Its XML doc names what else must be registered, and the
+package's docs have a **Registration** section that lists every call, one per line, with what each needs and
+which are optional; the setup example shows those calls:
 
 ```csharp
 services.AddSingleton(TimeProvider.System);   // the hub and the replay store need a clock

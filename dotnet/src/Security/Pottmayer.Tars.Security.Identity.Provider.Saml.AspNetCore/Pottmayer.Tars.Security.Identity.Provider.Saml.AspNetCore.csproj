@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Pottmayer.Tars.Security.Identity.Provider.Saml\Pottmayer.Tars.Security.Identity.Provider.Saml.csproj" />
+    <ProjectReference Include="..\Pottmayer.Tars.Security.Identity.Provider.AspNetCore\Pottmayer.Tars.Security.Identity.Provider.AspNetCore.csproj" />
+    <ProjectReference Include="..\Pottmayer.Tars.Security.Identity\Pottmayer.Tars.Security.Identity.csproj" />
+  </ItemGroup>
+
+</Project>
