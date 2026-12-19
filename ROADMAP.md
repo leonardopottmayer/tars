@@ -11,6 +11,7 @@ Where the Tars ecosystem is going, in order. The [spec](spec/README.md) fixes wh
 | 3 | .NET adopts the spec (see below) | done (`dotnet-v0.11.0`, adopted by pandora 1.17.0) |
 | 4 | Node phase 0: monorepo, core, context (AsyncLocalStorage), config, DI descriptors, and the first family (caching), each piece working in Express, Fastify, NestJS and Next.js, with and without a container (Awilix) | done (`node-v0.1.0`) |
 | 5 | Node families, in order: observability, HTTP, user context, messaging, data, security, multitenancy, feature flags, communication, AI | done (`node-v0.11.0`) |
+| 6 | Rust (`rust/`), as a learning project: a thin slice first (HTTP responses and Problem Details, then tokens, then an `axum` service in the interop tests), written by hand and checked against the same conformance vectors; parity with .NET and Node only if the slice proves worth it | idea, not started |
 
 ### Stage 3: .NET adopting the spec
 
