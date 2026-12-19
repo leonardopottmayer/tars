@@ -173,8 +173,18 @@ describe('identity provider over oidc-provider', () => {
       grant_type: 'authorization_code', client_id: 'web', code: back.searchParams.get('code')!, redirect_uri: REDIRECT, code_verifier: verifier,
     })).json() as any
     expect(first.refresh_token).toBeTruthy()
+    const day = 24 * 3600
+    const stored = (await idp.provider.RefreshToken.find(first.refresh_token))!
+    expect(stored.exp! - stored.iat!).toBe(14 * day)
+    // The family started 20 days ago: the rotated token lives only to day 30.
+    const adapter = idp.provider.RefreshToken.adapter
+    const payload = (await adapter.find(stored.jti))!
+    await adapter.upsert(stored.jti, { ...payload, iiat: (payload.iiat as number) - 20 * day }, 14 * day)
     const second = await (await form('/connect/token', { grant_type: 'refresh_token', client_id: 'web', refresh_token: first.refresh_token })).json() as any
     expect(second.refresh_token).not.toBe(first.refresh_token)
+    const rotated = (await idp.provider.RefreshToken.find(second.refresh_token))!
+    expect(rotated.exp! - rotated.iat!).toBeGreaterThan(10 * day - 5)
+    expect(rotated.exp! - rotated.iat!).toBeLessThanOrEqual(10 * day)
     expect((await form('/connect/token', { grant_type: 'refresh_token', client_id: 'web', refresh_token: first.refresh_token })).status).toBe(400)
     const third = await form('/connect/token', { grant_type: 'refresh_token', client_id: 'web', refresh_token: second.refresh_token })
     expect((await third.json() as any).error).toBe('invalid_grant')

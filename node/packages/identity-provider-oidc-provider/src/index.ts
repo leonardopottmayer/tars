@@ -186,8 +186,8 @@ export async function identityProvider(options: IdentityProviderOptions) {
       DeviceCode: 600,
       Interaction: 600,
       PushedAuthorizationRequest: 60,
-      // ponytail: 30 days from issue; the 14-day idle limit is not enforced.
-      RefreshToken: 30 * 24 * 3600,
+      // 14 days without use, and never past 30 days from the first token of the family (iiat survives rotation).
+      RefreshToken: (_ctx, token) => Math.max(0, Math.min(14 * 24 * 3600, (token.iiat ?? token.iat ?? Math.floor(Date.now() / 1000)) + 30 * 24 * 3600 - Math.floor(Date.now() / 1000))),
       Session: 14 * 24 * 3600,
       Grant: 365 * 24 * 3600,
     },
