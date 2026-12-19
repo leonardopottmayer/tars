@@ -1,5 +1,6 @@
 using System.Text.Json;
 using AwesomeAssertions;
+using Pottmayer.Tars.Security.Identity.Discovery;
 using Pottmayer.Tars.Security.Identity.Provider.Protocol;
 
 namespace Pottmayer.Tars.Security.Tests.Unit.Conformance;

@@ -1,4 +1,4 @@
-namespace Pottmayer.Tars.Security.Identity.Provider.Protocol;
+namespace Pottmayer.Tars.Security.Identity.Discovery;
 
 /// <summary>Where the metadata documents of an issuer (RFC 8414, OpenID Connect Discovery) and a resource (RFC 9728) are.</summary>
 public static class MetadataUrls

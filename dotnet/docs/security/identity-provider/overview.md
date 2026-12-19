@@ -102,3 +102,10 @@ code or a refresh token is one `UPDATE` with the status in its `WHERE`: of two r
 
 The PostgreSQL DDL ships in the package (`sql/identity-provider.postgres.sql`, for migris); replace `{schema}` and
 run it once. Prune expired artifacts with `IArtifactStore.PruneAsync` from a scheduled job.
+
+## The resource the tokens are for
+
+A service that accepts the provider's tokens (an MCP server among them) sets `ProtectedResource` in the Identity
+ASP.NET Core options and maps `MapTarsProtectedResourceMetadata()`: it then publishes RFC 9728 metadata, points
+to it from its `401`, accepts the resource URL as an audience and checks DPoP and certificate-bound tokens. See
+[Identity configuration](../identity/configuration.md#protectedresource).

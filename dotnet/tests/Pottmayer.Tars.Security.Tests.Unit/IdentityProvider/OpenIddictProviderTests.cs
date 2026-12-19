@@ -239,6 +239,63 @@ public class OpenIddictProviderTests
     }
 
     [Fact]
+    public async Task The_resource_publishes_its_metadata_and_its_challenge_points_to_it()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var host = await ProviderHost.StartAsync();
+
+        var metadata = await host.Client.GetFromJsonAsync<JsonElement>("/.well-known/oauth-protected-resource/mcp", ct);
+        metadata.GetProperty("resource").GetString().Should().Be(ProviderHost.Resource);
+        metadata.GetProperty("authorization_servers")[0].GetString().Should().Be(ProviderHost.Issuer);
+        metadata.GetProperty("scopes_supported")[0].GetString().Should().Be("notes:read");
+
+        var anonymous = await host.Client.GetAsync("/mcp", ct);
+        anonymous.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        anonymous.Headers.WwwAuthenticate.ToString().Should().Be("Bearer resource_metadata=\"https://api.example/.well-known/oauth-protected-resource/mcp\"");
+
+        using var forged = new HttpRequestMessage(HttpMethod.Get, "/mcp") { Headers = { Authorization = new("Bearer", "not.a.token") } };
+        (await host.Client.SendAsync(forged, ct)).Headers.WwwAuthenticate.ToString().Should().EndWith(", error=\"invalid_token\"");
+
+        var token = (await ClientCredentialsAsync(host, "notes:read", ProviderHost.Resource)).GetProperty("access_token").GetString();
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/mcp") { Headers = { Authorization = new("Bearer", token) } };
+        var response = await host.Client.SendAsync(request, ct);
+        response.StatusCode.Should().Be(HttpStatusCode.OK, "a token issued for the resource's URL is accepted");
+        (await response.Content.ReadAsStringAsync(ct)).Should().Be("service");
+    }
+
+    [Fact]
+    public async Task A_dpop_bound_token_works_at_the_resource_only_with_a_fresh_proof_of_its_key()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var host = await ProviderHost.StartAsync();
+        using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        using var tokenRequest = new HttpRequestMessage(HttpMethod.Post, "/connect/token")
+        {
+            Content = new FormUrlEncodedContent(new Dictionary<string, string> { ["grant_type"] = "client_credentials", ["resource"] = ProviderHost.Resource }),
+        };
+        tokenRequest.Headers.Authorization = Basic();
+        tokenRequest.Headers.Add("DPoP", DpopProof(key, "https://id.example/connect/token"));
+        var token = (await (await host.Client.SendAsync(tokenRequest, ct)).Content.ReadFromJsonAsync<JsonElement>(ct)).GetProperty("access_token").GetString()!;
+
+        Task<HttpResponseMessage> CallAsync(string scheme, string? proof)
+        {
+            var request = new HttpRequestMessage(HttpMethod.Get, "/mcp") { Headers = { Authorization = new(scheme, token) } };
+            if (proof is not null)
+                request.Headers.Add("DPoP", proof);
+            return host.Client.SendAsync(request, ct);
+        }
+
+        var proof = DpopProof(key, "https://id.example/mcp", "GET", token);
+        (await CallAsync("Bearer", proof)).StatusCode.Should().Be(HttpStatusCode.Unauthorized, "a bound token never goes as Bearer");
+        (await CallAsync("DPoP", null)).StatusCode.Should().Be(HttpStatusCode.Unauthorized, "the proof is missing");
+        using var other = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        (await CallAsync("DPoP", DpopProof(other, "https://id.example/mcp", "GET", token))).StatusCode.Should().Be(HttpStatusCode.Unauthorized, "another key");
+        (await CallAsync("DPoP", DpopProof(key, "https://id.example/mcp", "GET"))).StatusCode.Should().Be(HttpStatusCode.Unauthorized, "no ath");
+        (await CallAsync("DPoP", proof)).StatusCode.Should().Be(HttpStatusCode.OK);
+        (await CallAsync("DPoP", proof)).StatusCode.Should().Be(HttpStatusCode.Unauthorized, "a proof works once");
+    }
+
+    [Fact]
     public async Task A_replayed_dpop_proof_is_refused()
     {
         await using var host = await ProviderHost.StartAsync();
@@ -319,7 +376,7 @@ public class OpenIddictProviderTests
         response.Headers.Location!.GetLeftPart(UriPartial.Path).Should().Be("https://app.example/login");
     }
 
-    private static string DpopProof(ECDsa key, string url)
+    private static string DpopProof(ECDsa key, string url, string method = "POST", string? accessToken = null)
     {
         var p = key.ExportParameters(false);
         return new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
@@ -333,10 +390,11 @@ public class OpenIddictProviderTests
             Claims = new Dictionary<string, object>
             {
                 ["jti"] = Guid.NewGuid().ToString("N"),
-                ["htm"] = "POST",
+                ["htm"] = method,
                 ["htu"] = url,
                 ["iat"] = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
-            },
+            }.Concat(accessToken is null ? [] : [new("ath", Base64UrlEncoder.Encode(SHA256.HashData(Encoding.ASCII.GetBytes(accessToken))))])
+             .ToDictionary(),
         });
     }
 
@@ -381,12 +439,12 @@ public class OpenIddictProviderTests
             ["client_id"] = "web",
         }));
 
-    private static async Task<JsonElement> ClientCredentialsAsync(ProviderHost host, string scope)
+    private static async Task<JsonElement> ClientCredentialsAsync(ProviderHost host, string scope, string? resource = null)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Post, "/connect/token")
-        {
-            Content = new FormUrlEncodedContent(new Dictionary<string, string> { ["grant_type"] = "client_credentials", ["scope"] = scope }),
-        };
+        var form = new Dictionary<string, string> { ["grant_type"] = "client_credentials", ["scope"] = scope };
+        if (resource is not null)
+            form["resource"] = resource;
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/connect/token") { Content = new FormUrlEncodedContent(form) };
         request.Headers.Authorization = Basic();
         var response = await host.Client.SendAsync(request);
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();

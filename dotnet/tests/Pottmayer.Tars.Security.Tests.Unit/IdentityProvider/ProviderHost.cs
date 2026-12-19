@@ -14,7 +14,11 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Pottmayer.Tars.Core.Localization.DI;
+using Pottmayer.Tars.Security.Identity.AspNetCore.DI;
+using Pottmayer.Tars.Security.Identity.AspNetCore.Endpoints;
 using Pottmayer.Tars.Security.Identity.DI;
 using Pottmayer.Tars.Security.Identity.Provider.Abstractions;
 using Pottmayer.Tars.Security.Identity.Provider.AspNetCore.DI;
@@ -35,6 +39,7 @@ internal sealed class ProviderHost : IAsyncDisposable
 {
     public const string Issuer = "https://id.example/";
     public const string RedirectUri = "https://app.example/cb";
+    public const string Resource = "https://api.example/mcp";
     public const string ServiceSecret = "service-secret-0123456789";
 
     private readonly WebApplication _app;
@@ -80,12 +85,17 @@ internal sealed class ProviderHost : IAsyncDisposable
             ["Tars:Security:IdentityProvider:Clients:1:GrantTypes:0"] = GrantTypes.ClientCredentials,
             ["Tars:Security:IdentityProvider:Clients:1:GrantTypes:1"] = GrantTypes.TokenExchange,
             ["Tars:Security:IdentityProvider:Clients:1:Scopes:0"] = "notes:read",
+            // The same application is also the resource the tokens are for, as an MCP server would be.
+            ["Tars:Security:Identity:ProtectedResource:Resource"] = Resource,
+            ["Tars:Security:Identity:ProtectedResource:AuthorizationServers:0"] = Issuer,
+            ["Tars:Security:Identity:ProtectedResource:Scopes:0"] = "notes:read",
         });
         if (settings is not null)
             builder.Configuration.AddInMemoryCollection(settings);
 
         builder.AddTarsIdentityOptions();
         builder.AddTarsIdentityProviderOptions();
+        builder.AddTarsIdentityAspNetCoreOptions();
         builder.Services.AddSingleton(TimeProvider.System);
         services?.Invoke(builder.Services);   // registered first: TryAdd keeps them over the in-memory stores
         builder.Services.AddTarsLocalization().AddTarsDefaultHttpErrorMapper()
@@ -102,7 +112,9 @@ internal sealed class ProviderHost : IAsyncDisposable
             .AddSingleton<IProviderUserService, Users>();
         builder.Services.AddAuthentication(TestUser.Scheme)
             .AddScheme<AuthenticationSchemeOptions, TestUser>(TestUser.Scheme, null)
-            .AddTarsIdentityProviderSession();
+            .AddTarsIdentityProviderSession()
+            .AddJwtBearer(o => o.ConfigureTarsIdentityProblemResponses());
+        builder.Services.AddTarsIdentityJwtBearerOptionsConfiguration();
         builder.Services.AddAuthorization();
 
         var app = builder.Build();
@@ -111,6 +123,9 @@ internal sealed class ProviderHost : IAsyncDisposable
         app.MapTarsIdentityProviderProtocolEndpoints();
         app.MapTarsIdentityProviderInteractionEndpoints();
         app.MapTarsIdentityProviderRegistrationEndpoint();
+        app.MapTarsProtectedResourceMetadata();
+        app.MapGet("/mcp", (ClaimsPrincipal user) => user.FindFirst("sub")?.Value ?? user.FindFirst(ClaimTypes.NameIdentifier)!.Value)
+            .RequireAuthorization(new AuthorizeAttribute { AuthenticationSchemes = "Bearer" });
         await app.StartAsync();
         return new ProviderHost(app);
     }
