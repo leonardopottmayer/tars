@@ -1,44 +1,160 @@
 import { requireTransaction } from '@leonardopottmayer/tars-data'
 import type { SqlDatabase, SqlExecutor } from '@leonardopottmayer/tars-data-sql'
 import type { Adapter, AdapterPayload } from 'oidc-provider'
+import { CONSENT_MODEL, type TarsAdapter } from './index.js'
+
+export interface SqlAdapterOptions {
+  /** The tables, with their schema when it isn't the connection's default. */
+  clientTable?: string
+  consentTable?: string
+  artifactTable?: string
+  now?: () => number
+}
 
 /**
- * panva's adapter over a SQL database: one table (the `sql/identity-provider.*.sql` scripts create it) holds every
- * entry the provider keeps, by model and id: sessions, interactions, grants, codes, tokens, registered clients, consents.
+ * panva's adapter on the tables of Tars for .NET's identity provider (`sql/identity-provider.*.sql`, the same as
+ * Pottmayer.Tars.Security.Identity.Provider.EntityFrameworkCore's): registered clients in `tars_idp_client`, consents in
+ * `tars_idp_consent`, and everything else panva keeps (sessions, interactions, grants, codes, tokens) in
+ * `tars_idp_artifact`, with panva's JSON in `payload`. A code or a token is read only by the engine that wrote it.
  */
-export function sqlAdapter<Tx>(database: SqlDatabase<Tx>, { table = 'tars_identity_provider_entry', now = Date.now } = {}) {
+export function sqlAdapter<Tx>(database: SqlDatabase<Tx>, options: SqlAdapterOptions = {}) {
+  const { clientTable = 'tars_idp_client', consentTable = 'tars_idp_consent', artifactTable = 'tars_idp_artifact', now = Date.now } = options
   const { dialect, unitOfWork } = database
   const run = <T>(work: (sql: SqlExecutor) => Promise<T>) => unitOfWork.run(() => work(database.executor(requireTransaction(unitOfWork))))
-  const at = () => dialect.time(new Date(now()))
-  const select = (sql: SqlExecutor, where: string, params: unknown[]) =>
-    sql.query(`SELECT payload FROM ${table} WHERE ${where} AND expires_at > ?`, [...params, at()]).then((rows) =>
-      rows.length ? (JSON.parse(String(Object.values(rows[0]!)[0])) as AdapterPayload) : undefined,
-    )
+  const at = (ms = now()) => dialect.time(new Date(ms))
+  // Oracle answers in upper case.
+  const column = (row: Record<string, unknown> | undefined, name: string) => row?.[name] ?? row?.[name.toUpperCase()]
+  // Text, which PostgreSQL reads as a boolean and SQLite stores as an integer.
+  const flag = (value: unknown) => (value ? '1' : '0')
+  const kindOf = (model: string) => model.replace(/(?<!^)[A-Z]/g, (c) => `_${c}`).toLowerCase()
+  const split = (value: unknown) => String(value ?? '').split(' ').filter(Boolean)
+  const optional = (value: unknown) => (value === null || value === undefined ? undefined : String(value))
 
-  return class SqlAdapter implements Adapter {
-    constructor(readonly name: string) {}
+  const artifacts = (model: string) => {
+    const kind = kindOf(model)
+    const select = (sql: SqlExecutor, where: string, params: unknown[]) =>
+      sql
+        .query(`SELECT payload FROM ${artifactTable} WHERE kind = ? AND ${where} AND status <> 'revoked' AND (expires_at IS NULL OR expires_at > ?)`, [kind, ...params, at()])
+        .then((rows) => (rows.length ? (JSON.parse(String(column(rows[0], 'payload'))) as AdapterPayload) : undefined))
+    return {
+      async upsert(id: string, payload: AdapterPayload, expiresIn?: number) {
+        await run(async (sql) => {
+          await sql.query(`DELETE FROM ${artifactTable} WHERE id = ?`, [id])
+          await sql.query(
+            `INSERT INTO ${artifactTable} (id, kind, grant_id, client_id, subject, status, user_code, uid, created_at, expires_at, consumed_at, payload) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            [
+              id, kind, payload.grantId ?? null, payload.clientId ?? null, payload.accountId ?? null, payload.consumed ? 'redeemed' : 'valid',
+              payload.userCode ?? null, payload.uid ?? null, at(), expiresIn ? at(now() + expiresIn * 1000) : null,
+              payload.consumed ? at(payload.consumed * 1000) : null, JSON.stringify(payload),
+            ],
+          )
+        })
+      },
+      find: (id: string) => run((sql) => select(sql, 'id = ?', [id])),
+      findByUid: (uid: string) => run((sql) => select(sql, 'uid = ?', [uid])),
+      findByUserCode: (userCode: string) => run((sql) => select(sql, 'user_code = ?', [userCode])),
+      consume: (id: string) =>
+        run(async (sql) => {
+          const payload = await select(sql, 'id = ?', [id])
+          if (!payload) return
+          payload.consumed = Math.floor(now() / 1000)
+          await sql.query(`UPDATE ${artifactTable} SET status = 'redeemed', consumed_at = ?, payload = ? WHERE id = ?`, [at(), JSON.stringify(payload), id])
+        }),
+      destroy: (id: string) => run((sql) => sql.query(`DELETE FROM ${artifactTable} WHERE kind = ? AND id = ?`, [kind, id])).then(() => undefined),
+      revokeByGrantId: (grantId: string) =>
+        run((sql) => sql.query(`UPDATE ${artifactTable} SET status = 'revoked' WHERE grant_id = ?`, [grantId])).then(() => undefined),
+      revokeByAccountAndClient: (accountId: string, clientId: string) =>
+        run((sql) => sql.query(`UPDATE ${artifactTable} SET status = 'revoked' WHERE subject = ? AND client_id = ?`, [accountId, clientId])).then(() => undefined),
+    }
+  }
 
-    upsert(id: string, payload: AdapterPayload, expiresIn: number) {
-      return run(async (sql) => {
-        await sql.query(`DELETE FROM ${table} WHERE model = ? AND id = ?`, [this.name, id])
-        await sql.query(`INSERT INTO ${table} (model, id, payload, grant_id, user_code, uid, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?)`, [
-          this.name, id, JSON.stringify(payload), payload.grantId ?? null, payload.userCode ?? null, payload.uid ?? null,
-          dialect.time(new Date(now() + expiresIn * 1000)),
-        ])
+  // ponytail: a registered client keeps the metadata the columns have; the rest (contacts, post_logout_redirect_uris,
+  // application_type, …) falls back to panva's defaults when it is read again. Add columns when a client needs them.
+  const clients = {
+    async upsert(id: string, m: AdapterPayload) {
+      await run(async (sql) => {
+        await sql.query(`DELETE FROM ${clientTable} WHERE client_id = ?`, [id])
+        await sql.query(
+          `INSERT INTO ${clientTable} (client_id, source, client_secret_hash, token_endpoint_auth_method, client_name, client_uri, logo_uri, redirect_uris, grant_types, scopes, jwks, jwks_uri, tls_client_auth_subject_dn, require_pushed_authorization_requests, dpop_bound_access_tokens, first_party, created_at) VALUES (?, 'Registered', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '0', ?)`,
+          [
+            id, m.client_secret ?? null, m.token_endpoint_auth_method ?? 'client_secret_basic', m.client_name ?? null, m.client_uri ?? null, m.logo_uri ?? null,
+            (m.redirect_uris ?? []).join(' '), (m.grant_types ?? []).join(' '), m.scope ?? '', m.jwks ? JSON.stringify(m.jwks) : null, m.jwks_uri ?? null,
+            m.tls_client_auth_subject_dn ?? null, flag(m.require_pushed_authorization_requests), flag(m.dpop_bound_access_tokens),
+            m.client_id_issued_at ? at(Number(m.client_id_issued_at) * 1000) : at(),
+          ],
+        )
       })
-    }
-    find = (id: string) => run((sql) => select(sql, 'model = ? AND id = ?', [this.name, id]))
-    findByUid = (uid: string) => run((sql) => select(sql, 'model = ? AND uid = ?', [this.name, uid]))
-    findByUserCode = (userCode: string) => run((sql) => select(sql, 'model = ? AND user_code = ?', [this.name, userCode]))
-    consume(id: string) {
-      return run(async (sql) => {
-        const payload = await select(sql, 'model = ? AND id = ?', [this.name, id])
-        if (!payload) return
-        payload.consumed = Math.floor(now() / 1000)
-        await sql.query(`UPDATE ${table} SET payload = ? WHERE model = ? AND id = ?`, [JSON.stringify(payload), this.name, id])
+    },
+    find: (id: string) =>
+      run(async (sql) => {
+        const [row] = await sql.query(`SELECT * FROM ${clientTable} WHERE client_id = ?`, [id])
+        if (!row) return undefined
+        const value = (name: string) => optional(column(row, name))
+        const grantTypes = split(column(row, 'grant_types'))
+        const secret = value('client_secret_hash')
+        const metadata: Record<string, unknown> = {
+          client_id: id,
+          ...(secret ? { client_secret: secret, client_secret_expires_at: 0 } : {}),
+          token_endpoint_auth_method: value('token_endpoint_auth_method'),
+          redirect_uris: split(column(row, 'redirect_uris')),
+          grant_types: grantTypes,
+          response_types: grantTypes.includes('authorization_code') ? ['code'] : [],
+          require_pushed_authorization_requests: Boolean(Number(column(row, 'require_pushed_authorization_requests') ?? 0)),
+          dpop_bound_access_tokens: Boolean(Number(column(row, 'dpop_bound_access_tokens') ?? 0)),
+        }
+        for (const name of ['client_name', 'client_uri', 'logo_uri', 'jwks_uri', 'tls_client_auth_subject_dn']) if (value(name)) metadata[name] = value(name)
+        if (value('scopes')) metadata.scope = value('scopes')
+        if (value('jwks')) metadata.jwks = JSON.parse(value('jwks')!)
+        return metadata as AdapterPayload
+      }),
+    destroy: (id: string) => run((sql) => sql.query(`DELETE FROM ${clientTable} WHERE client_id = ?`, [id])).then(() => undefined),
+  }
+
+  // A consent's id is `{subject} {client_id}` (the client id has no spaces); its payload holds the scopes.
+  const consents = {
+    async upsert(id: string, payload: AdapterPayload) {
+      const [subject, clientId] = [id.slice(0, id.lastIndexOf(' ')), id.slice(id.lastIndexOf(' ') + 1)]
+      await run(async (sql) => {
+        await sql.query(`DELETE FROM ${consentTable} WHERE subject = ? AND client_id = ?`, [subject, clientId])
+        await sql.query(`INSERT INTO ${consentTable} (subject, client_id, scopes, granted_at) VALUES (?, ?, ?, ?)`, [subject, clientId, ((payload.scopes as string[] | undefined) ?? []).join(' '), at()])
       })
+    },
+    find: (id: string) =>
+      run(async (sql) => {
+        const [subject, clientId] = [id.slice(0, id.lastIndexOf(' ')), id.slice(id.lastIndexOf(' ') + 1)]
+        const [row] = await sql.query(`SELECT scopes FROM ${consentTable} WHERE subject = ? AND client_id = ?`, [subject, clientId])
+        return row ? ({ scopes: split(column(row, 'scopes')) } as AdapterPayload) : undefined
+      }),
+    destroy: (id: string) =>
+      run((sql) => sql.query(`DELETE FROM ${consentTable} WHERE subject = ? AND client_id = ?`, [id.slice(0, id.lastIndexOf(' ')), id.slice(id.lastIndexOf(' ') + 1)])).then(
+        () => undefined,
+      ),
+  }
+
+  const none = async () => undefined
+  return class SqlAdapter implements TarsAdapter {
+    readonly name: string
+    readonly upsert: Adapter['upsert']
+    readonly find: Adapter['find']
+    readonly findByUid: Adapter['findByUid']
+    readonly findByUserCode: Adapter['findByUserCode']
+    readonly consume: Adapter['consume']
+    readonly destroy: Adapter['destroy']
+    readonly revokeByGrantId: Adapter['revokeByGrantId']
+    readonly revokeByAccountAndClient: TarsAdapter['revokeByAccountAndClient']
+
+    constructor(name: string) {
+      this.name = name
+      const target = name === 'Client' ? clients : name === CONSENT_MODEL ? consents : artifacts(name)
+      const artifact = artifacts(name)
+      this.upsert = (id, payload, expiresIn) => target.upsert(id, payload, expiresIn)
+      this.find = (id) => target.find(id)
+      this.destroy = (id) => target.destroy(id)
+      this.findByUid = 'findByUid' in target ? target.findByUid : none
+      this.findByUserCode = 'findByUserCode' in target ? target.findByUserCode : none
+      this.consume = 'consume' in target ? target.consume : none
+      this.revokeByGrantId = artifact.revokeByGrantId
+      this.revokeByAccountAndClient = artifact.revokeByAccountAndClient
     }
-    destroy = (id: string) => run((sql) => sql.query(`DELETE FROM ${table} WHERE model = ? AND id = ?`, [this.name, id])).then(() => undefined)
-    revokeByGrantId = (grantId: string) => run((sql) => sql.query(`DELETE FROM ${table} WHERE grant_id = ?`, [grantId])).then(() => undefined)
   }
 }

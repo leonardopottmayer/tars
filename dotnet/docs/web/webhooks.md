@@ -60,7 +60,7 @@ the same transaction as its change: never lost, never sent for a change that rol
 
 ```csharp
 // OnModelCreating
-modelBuilder.AddTarsWebhooks("orders");                // the tables of Sql/webhooks.postgres.sql
+modelBuilder.AddTarsWebhooks("orders");                // the tables of sql/webhooks.postgres.sql
 
 services.AddTarsWebhookEndpointRepository();
 services.AddTarsWebhookMessageRepository();

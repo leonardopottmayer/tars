@@ -14,7 +14,7 @@ const pgPool = POSTGRES_URL ? new pg.Pool({ connectionString: POSTGRES_URL }) : 
 afterAll(() => pgPool?.end())
 
 const statements = (file: string, schema: string) =>
-  readFileSync(new URL(`../sql/${file}`, import.meta.url), 'utf8').replace(/--.*$/gm, '').replaceAll('{schema}', schema).split(';').map((s) => s.trim()).filter(Boolean)
+  readFileSync(new URL(`../../../../spec/sql/${file}`, import.meta.url), 'utf8').replace(/--.*$/gm, '').replaceAll('{schema}', schema).split(';').map((s) => s.trim()).filter(Boolean)
 
 // The tables from the shipped script: in memory on SQLite, in a fresh schema on PostgreSQL.
 const backends = {

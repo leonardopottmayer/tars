@@ -10,14 +10,17 @@ import { identityProvider, isPublicHost, TOKEN_EXCHANGE } from '../src/index.js'
 const REDIRECT = 'http://127.0.0.1/cb'
 let server: Server
 let issuer: string
+let idp: Awaited<ReturnType<typeof identityProvider>>
+const previousKey = generateKeyPairSync('ec', { namedCurve: 'prime256v1' }).publicKey.export({ type: 'spki', format: 'pem' }) as string
 
 beforeAll(async () => {
   server = createServer()
   await new Promise<void>((r) => server.listen(0, r))
   issuer = `http://localhost:${(server.address() as AddressInfo).port}`
-  const { handler } = await identityProvider({
+  idp = await identityProvider({
     issuer,
     signingKey: { kid: 'key-1', privateKeyPem: generateKeyPairSync('ec', { namedCurve: 'prime256v1' }).privateKey.export({ type: 'pkcs8', format: 'pem' }) as string },
+    publishedKeys: [{ kid: 'key-0', publicKeyPem: previousKey }],
     cookieKeys: ['test-cookie-key-0123456789abcdef'],
     loginUrl: 'https://app.example/login',
     consentUrl: 'https://app.example/consent',
@@ -37,7 +40,7 @@ beforeAll(async () => {
       { client_id: 'tv', token_endpoint_auth_method: 'none', grant_types: ['urn:ietf:params:oauth:grant-type:device_code', 'refresh_token'], response_types: [], redirect_uris: [] },
     ],
   })
-  server.on('request', handler)
+  server.on('request', idp.handler)
 })
 
 afterAll(() => server.close())
@@ -80,6 +83,7 @@ async function authorize(b: ReturnType<typeof browser>, clientId: string, scope:
   const prompts: string[] = []
   for (let i = 0; i < 4 && res.status === 303 && res.headers.get('location')!.startsWith('https://app.example/'); i++) {
     const id = new URL(res.headers.get('location')!).searchParams.get('interaction')!
+    expect(id).toMatch(/^[0-9a-f]{32}$/)
     const described = await (await b(`/connect/interactions/${id}`)).json() as any
     prompts.push(described.prompt)
     const answer = described.prompt === 'login'
@@ -105,6 +109,10 @@ describe('identity provider over oidc-provider', () => {
       dpop_signing_alg_values_supported: ['ES256'],
       client_id_metadata_document_supported: true,
     })
+    // The signing key and the one published beside it, for rotation.
+    const jwks = await (await fetch(`${issuer}/.well-known/jwks.json`)).json() as any
+    expect(jwks.keys.map((k: any) => k.kid)).toEqual(['key-1', 'key-0'])
+    expect(jwks.keys.some((k: any) => 'd' in k)).toBe(false)
   })
 
   it('runs the authorization code flow through login and consent, then remembers the consent', async () => {
@@ -119,9 +127,14 @@ describe('identity provider over oidc-provider', () => {
     })).json() as any
     const { payload, protectedHeader } = await jwtVerify(tokens.access_token, createRemoteJWKSet(new URL(`${issuer}/.well-known/jwks.json`)), { issuer, audience: 'tars' })
     expect(protectedHeader).toMatchObject({ alg: 'ES256', typ: 'at+jwt', kid: 'key-1' })
-    expect(payload).toMatchObject({ sub: 'user-1', client_id: 'web', scope: 'notes:read', auth_time: 1_700_000_000, amr: ['pwd'] })
-    // The access token is for the resource, never UserInfo: the ID token carries the profile claims.
-    expect(decodeJwt(tokens.id_token)).toMatchObject({ sub: 'user-1', aud: 'web', nonce: 'n1', name: 'User user-1' })
+    expect(payload).toMatchObject({ sub: 'user-1', client_id: 'web', scope: 'openid profile notes:read', auth_time: 1_700_000_000, amr: ['pwd'] })
+    // An access token goes with the ID token, so the profile claims are at UserInfo, not in the ID token.
+    const idToken = decodeJwt(tokens.id_token)
+    expect(idToken).toMatchObject({ sub: 'user-1', aud: 'web', nonce: 'n1' })
+    expect(idToken.name).toBeUndefined()
+    const userinfo = await fetch(`${issuer}/connect/userinfo`, { headers: { authorization: `Bearer ${tokens.access_token}` } })
+    expect(await userinfo.json()).toEqual({ sub: 'user-1', name: 'User user-1' })
+    expect((await fetch(`${issuer}/connect/userinfo`, { headers: { authorization: 'Bearer nope' } })).status).toBe(401)
 
     // Another browser: a new login, but no consent screen.
     const again = await authorize(browser(), 'web', 'openid notes:read')
@@ -160,11 +173,31 @@ describe('identity provider over oidc-provider', () => {
       grant_type: 'authorization_code', client_id: 'web', code: back.searchParams.get('code')!, redirect_uri: REDIRECT, code_verifier: verifier,
     })).json() as any
     expect(first.refresh_token).toBeTruthy()
+    const day = 24 * 3600
+    const stored = (await idp.provider.RefreshToken.find(first.refresh_token))!
+    expect(stored.exp! - stored.iat!).toBe(14 * day)
+    // The family started 20 days ago: the rotated token lives only to day 30.
+    const adapter = idp.provider.RefreshToken.adapter
+    const payload = (await adapter.find(stored.jti))!
+    await adapter.upsert(stored.jti, { ...payload, iiat: (payload.iiat as number) - 20 * day }, 14 * day)
     const second = await (await form('/connect/token', { grant_type: 'refresh_token', client_id: 'web', refresh_token: first.refresh_token })).json() as any
     expect(second.refresh_token).not.toBe(first.refresh_token)
+    const rotated = (await idp.provider.RefreshToken.find(second.refresh_token))!
+    expect(rotated.exp! - rotated.iat!).toBeGreaterThan(10 * day - 5)
+    expect(rotated.exp! - rotated.iat!).toBeLessThanOrEqual(10 * day)
     expect((await form('/connect/token', { grant_type: 'refresh_token', client_id: 'web', refresh_token: first.refresh_token })).status).toBe(400)
     const third = await form('/connect/token', { grant_type: 'refresh_token', client_id: 'web', refresh_token: second.refresh_token })
     expect((await third.json() as any).error).toBe('invalid_grant')
+  })
+
+  it('revokes a consent: its refresh tokens stop working and the consent screen comes back', async () => {
+    const { back, verifier } = await authorize(browser(), 'web', 'openid offline_access', ['openid', 'offline_access'], { prompt: 'consent' })
+    const tokens = await (await form('/connect/token', {
+      grant_type: 'authorization_code', client_id: 'web', code: back.searchParams.get('code')!, redirect_uri: REDIRECT, code_verifier: verifier,
+    })).json() as any
+    await idp.revokeConsent('user-1', 'web')
+    expect((await (await form('/connect/token', { grant_type: 'refresh_token', client_id: 'web', refresh_token: tokens.refresh_token })).json() as any).error).toBe('invalid_grant')
+    expect((await authorize(browser(), 'web', 'openid', ['openid'])).prompts).toEqual(['login', 'consent'])
   })
 
   it('issues client credentials and exchanges a token for another resource, keeping the actor', async () => {
@@ -185,6 +218,10 @@ describe('identity provider over oidc-provider', () => {
     const registered = await (await json({ redirect_uris: ['https://client.example/cb'], client_name: 'Agent' })).json() as any
     expect(registered.client_id).toMatch(/^[0-9a-f]{32}$/)
     expect(registered.client_secret).toMatch(/^[A-Za-z0-9_-]{43}$/)
+    // Stored as its hash, and still accepted.
+    expect((await (idp.provider.Client as any).adapter.find(registered.client_id)).client_secret).toMatch(/^sha256:[0-9a-f]{64}$/)
+    expect((await form('/connect/revoke', { token: 'unknown' }, basic(registered.client_id, registered.client_secret))).status).toBe(200)
+    expect((await form('/connect/revoke', { token: 'unknown' }, basic(registered.client_id, 'wrong'))).status).toBe(401)
     const refused = await json({ redirect_uris: ['https://client.example/cb'], grant_types: ['client_credentials'] })
     expect((await refused.json() as any).error).toBe('invalid_client_metadata')
     expect((await (await json({ redirect_uris: ['https://client.example/cb'], first_party: true })).json() as any).error).toBe('invalid_client_metadata')

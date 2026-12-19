@@ -39,5 +39,9 @@
     "@types/oidc-provider": "9.16.1",
     "jose": "^6.3.1",
     "oidc-provider": "9.16.2"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1",
+    "pg": "^8.23.1"
   }
 }

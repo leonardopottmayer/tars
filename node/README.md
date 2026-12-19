@@ -470,9 +470,10 @@ await totp.verify(userId, code) // after the password: { method: 'totp' | 'recov
 
 ```ts
 // the provider: no screens of its own, it sends the browser to yours
-const { provider, handler } = await identityProvider({
+const { provider, handler, revokeConsent } = await identityProvider({
   issuer: 'https://id.example.com',                   // no path
   signingKey: { kid: '2026-12', privateKeyPem },        // ES256
+  publishedKeys: [{ kid: '2026-06', publicKeyPem }],    // rotation: the next key, or the last one until its tokens expire
   cookieKeys: [cookieSecret],
   loginUrl: 'https://app.example.com/login',            // ?interaction=<id>
   consentUrl: 'https://app.example.com/consent',
@@ -483,6 +484,7 @@ const { provider, handler } = await identityProvider({
   adapter: sqlAdapter(database),                        // /sql: run sql/identity-provider.{postgres,sqlite}.sql; default in memory
 })
 // your login page: GET /connect/interactions/{id}, then POST …/login (the user's token), …/consent or …/abort; go to redirectTo
+await revokeConsent(userId, clientId)                   // "connected apps": forgets the scopes, revokes the refresh tokens
 
 // SAML service providers sign in through the same provider
 const saml = samlIdentityProvider({ provider, issuer, findAccount, signingCertificatePem, signingKeyPem, serviceProviders })
@@ -497,9 +499,11 @@ http.createServer((req, res) => scim(req, res, () => saml(req, res, () => handle
 - **Provider**: the endpoints under `/connect/*` and discovery at both well-known paths. PKCE is required; refresh
   tokens rotate; consent is remembered per user and client, and first-party clients skip it. Access tokens are JWTs
   for `tars` or the `resource` asked for (RFC 8707). Clients come from `clients`, dynamic registration (with
-  `registrationAccessToken`) or a client ID metadata document URL (public hosts only).
-- **Stores**: one table (`tars_identity_provider_entry`) for codes, tokens, sessions, grants and registered clients.
-  Expired rows are not deleted yet: delete `WHERE expires_at < now` on a schedule.
+  `registrationAccessToken`) or a client ID metadata document URL (public hosts only); secrets are kept as SHA-256
+  hashes. With an access token, the scopes' claims are at UserInfo, not in the ID token.
+- **Stores**: the tables of Tars for .NET (`tars_idp_client`, `tars_idp_consent`, `tars_idp_artifact`), so both share
+  one schema; codes and tokens are read only by the engine that wrote them. Expired rows are not deleted yet: delete
+  `WHERE expires_at < now` on a schedule.
 - **SAML**: `/saml/metadata` and `/saml/sso`; requests are checked (issuer, ACS URL, destination, 3-minute window,
   replay, signature when required) before anything is posted back. The key is RSA with a certificate, apart from the
   token key.
@@ -508,9 +512,6 @@ http.createServer((req, res) => scim(req, res, () => saml(req, res, () => handle
 - **Interop**: `examples/identity-provider`, with `TARS_DOTNET_IDENTITY_PROVIDER_EXAMPLE` set to the built
   `dotnet/examples/Pottmayer.Tars.Examples.IdentityProvider` dll, has each side's tokens verified by the other and each
   side's SAML responses read by the other's SP library (samlify, ITfoxtec).
-- Not in Node yet: revoking a consent, rotating the signing key (only one key is published), hashing client secrets.
-  The ID token carries the scopes' claims even with an access token (the spec puts them at UserInfo then): an access
-  token for a `resource` can't be used at UserInfo here.
 
 ## Multitenancy
 

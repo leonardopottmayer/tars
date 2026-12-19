@@ -1,9 +1,9 @@
-import { createPrivateKey, randomBytes, X509Certificate } from 'node:crypto'
+import { createHash, createPrivateKey, createPublicKey, randomBytes, timingSafeEqual, X509Certificate } from 'node:crypto'
 import { lookup } from 'node:dns/promises'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { BlockList, isIP } from 'node:net'
 import { PROBLEM_CONTENT_TYPE, problem } from '@leonardopottmayer/tars-core'
-import { clientCertificates, clientIdMetadataUrls, metadataUrls } from '@leonardopottmayer/tars-identity-provider'
+import { clientCertificates, clientIdMetadataUrls, metadataUrls, verifyDpopProof } from '@leonardopottmayer/tars-identity-provider'
 import type { Authenticator } from '@leonardopottmayer/tars-user-context'
 import { createLocalJWKSet, type JWK, type JWTPayload, jwtVerify } from 'jose'
 import Provider, { type Adapter, type AdapterPayload, type ClientMetadata, type Configuration, errors, type KoaContextWithOIDC } from 'oidc-provider'
@@ -18,6 +18,8 @@ export interface IdentityProviderOptions {
   issuer: string
   /** The P-256 key that signs tokens (PKCS#8 or SEC1 PEM): the same key as the issuer of spec/tokens.md. */
   signingKey: { kid: string; privateKeyPem: string }
+  /** Public keys published beside the signing key (rotation): the next key before it signs, the last one until its tokens expire. */
+  publishedKeys?: { kid: string; publicKeyPem: string }[]
   /** Keys that sign the provider's cookies, newest first. */
   cookieKeys: string[]
   /** The application's pages, opened with `?interaction={id}` (login, consent) and for the device flow. */
@@ -36,7 +38,7 @@ export interface IdentityProviderOptions {
   /** The resource servers a client may name in `resource`, and the scopes each one takes. */
   resources?: { uri: string; scopes: string[] }[]
   /** Where everything the provider keeps lives. Default `memoryAdapter`: one process, lost on restart. */
-  adapter?: new (name: string) => Adapter
+  adapter?: new (name: string) => TarsAdapter
   /** Grant types a dynamically registered client may ask for. Default `authorization_code`, `refresh_token`. */
   registrationGrantTypes?: string[]
   /** Requires `Authorization: Bearer <token>` on dynamic registration. Default: open. */
@@ -49,10 +51,35 @@ export interface IdentityProviderOptions {
   configure?: (configuration: Configuration) => void
 }
 
+/** panva's adapter, plus what consent revocation needs. */
+export interface TarsAdapter extends Adapter {
+  /** Revokes everything issued to the client for the user: grants, codes, tokens. */
+  revokeByAccountAndClient(accountId: string, clientId: string): Promise<void>
+}
+
+/** The model consents are kept under, by `{subject} {client_id}`, as `{ scopes }`. */
+export const CONSENT_MODEL = 'TarsConsent'
+
+/** How a client secret is stored: the same as Tars for .NET's `ClientSecretHashes`, so both read one client table. */
+export const hashClientSecret = (secret: string) => `sha256:${createHash('sha256').update(secret, 'utf8').digest('hex')}`
+
+/** Whether `secret` is the one `hash` was made from, in constant time. */
+export function verifyClientSecret(secret: string, hash: string | undefined) {
+  const [actual, expected] = [Buffer.from(hashClientSecret(secret)), Buffer.from(hash ?? '')]
+  return actual.length === expected.length && timingSafeEqual(actual, expected)
+}
+
 export const TOKEN_EXCHANGE = 'urn:ietf:params:oauth:grant-type:token-exchange'
 export const ACCESS_TOKEN_TYPE = 'urn:ietf:params:oauth:token-type:access_token'
 const INTERACTIONS = /^\/connect\/interactions\/([^/]+)(?:\/(login|consent|abort))?$/
 const OIDC_SCOPES = ['openid', 'offline_access', 'profile', 'email']
+const CLAIMS: Record<string, string[]> = {
+  openid: ['sub'],
+  profile: ['name', 'given_name', 'family_name', 'preferred_username', 'picture', 'locale', 'zoneinfo', 'updated_at'],
+  email: ['email', 'email_verified'],
+}
+// panva's interaction ids are nanoids; the spec's are 32 hex characters, derived here so there is nothing to keep.
+const interactionId = (uid: string) => createHash('sha256').update(uid).digest('hex').slice(0, 32)
 const STANDARD_SCOPES: Record<string, string> = {
   openid: 'Sign you in',
   offline_access: 'Stay connected when you are away',
@@ -72,17 +99,37 @@ export async function identityProvider(options: IdentityProviderOptions) {
   if (key.asymmetricKeyDetails?.namedCurve !== 'prime256v1') throw new TypeError('The signing key is not a P-256 key; ES256 needs P-256.')
   const jwk = { ...(key.export({ format: 'jwk' }) as JWK), kid: options.signingKey.kid, alg: 'ES256', use: 'sig' }
   const { d: _, ...publicJwk } = jwk
-  const ownKeys = createLocalJWKSet({ keys: [publicJwk] })
+  // panva's keystore takes private keys only, so the provider serves the JWK Set itself.
+  const published = [publicJwk as JWK]
+  for (const k of options.publishedKeys ?? []) {
+    const key = createPublicKey(k.publicKeyPem)
+    if (key.asymmetricKeyDetails?.namedCurve !== 'prime256v1') throw new TypeError(`Key '${k.kid}' is not a P-256 key; ES256 needs P-256.`)
+    if (published.some((p) => p.kid === k.kid)) throw new TypeError(`The kid '${k.kid}' appears twice.`)
+    published.push({ ...(key.export({ format: 'jwk' }) as JWK), kid: k.kid, alg: 'ES256', use: 'sig' })
+  }
+  const ownKeys = createLocalJWKSet({ keys: published })
 
-  const Store = options.adapter ?? memoryAdapter()
-  const consents = new Store('TarsConsent')
+  const Base = options.adapter ?? memoryAdapter()
+  // A registered client's secret is stored as its hash; a generated secret is base64url, so never looks like one.
+  const Store = class extends Base {
+    constructor(name: string) {
+      super(name)
+      if (name !== 'Client') return
+      const upsert = this.upsert.bind(this)
+      this.upsert = (id, payload, expiresIn) =>
+        upsert(id, typeof payload.client_secret === 'string' && !payload.client_secret.startsWith('sha256:') ? { ...payload, client_secret: hashClientSecret(payload.client_secret) } : payload, expiresIn)
+    }
+  }
+  const consents = new Store(CONSENT_MODEL)
+  const replays = new Store('TarsDpopProof')
   const firstParty = new Set((options.clients ?? []).filter((c) => c.first_party).map((c) => c.client_id))
   const catalog = new Map(Object.entries(STANDARD_SCOPES))
   for (const s of options.scopes ?? []) catalog.set(s.name, s.description)
-  const resources = new Map((options.resources ?? []).map((r) => [r.uri, r.scopes]))
+  // A token for any resource carries the granted OIDC scopes too, so it opens UserInfo.
+  const resources = new Map((options.resources ?? []).map((r) => [r.uri, [...r.scopes, ...Object.keys(CLAIMS)]]))
   // panva wants a resource indicator to be an absolute URI, and the default audience (`tars`) needn't be one.
   const defaultResource = URL.canParse(defaultAudience) ? defaultAudience : `urn:tars:audience:${defaultAudience}`
-  resources.set(defaultResource, [...(options.scopes ?? []).map((s) => s.name)])
+  resources.set(defaultResource, [...(options.scopes ?? []).map((s) => s.name), ...Object.keys(CLAIMS)])
 
   const resourceServer = (indicator: string) => {
     const scopes = resources.get(indicator)
@@ -90,15 +137,18 @@ export async function identityProvider(options: IdentityProviderOptions) {
     return { scope: scopes.join(' '), audience: indicator === defaultResource ? defaultAudience : indicator, accessTokenTTL: 900, accessTokenFormat: 'jwt' as const, jwt: { sign: { alg: 'ES256' as const } } }
   }
 
-  const certificate = (ctx: KoaContextWithOIDC) => {
-    if (options.trustClientCertHeader) return clientCertificates.fromHeader(ctx.get('client-cert') || undefined)
-    const peer = (ctx.socket as { getPeerCertificate?: (detailed: boolean) => { raw?: Buffer } }).getPeerCertificate?.(true)
+  const certificateOf = (req: IncomingMessage) => {
+    if (options.trustClientCertHeader) return clientCertificates.fromHeader([req.headers['client-cert']].flat()[0] || undefined)
+    const peer = (req.socket as { getPeerCertificate?: (detailed: boolean) => { raw?: Buffer } }).getPeerCertificate?.(true)
     return peer?.raw ? new X509Certificate(peer.raw) : undefined
   }
+  const certificate = (ctx: KoaContextWithOIDC) => certificateOf(ctx.req)
 
   const configuration: Configuration = {
     adapter: Store,
-    clients: (options.clients ?? []).map(({ first_party: _, ...client }) => client),
+    clients: (options.clients ?? []).map(({ first_party: _, ...client }) =>
+      client.client_secret ? { ...client, client_secret: hashClientSecret(client.client_secret) } : client,
+    ),
     jwks: { keys: [jwk] },
     cookies: { keys: options.cookieKeys, short: { path: '/', httpOnly: true, sameSite: 'lax' } },
     routes: {
@@ -114,15 +164,8 @@ export async function identityProvider(options: IdentityProviderOptions) {
       jwks: '/.well-known/jwks.json',
     },
     scopes: OIDC_SCOPES,
-    claims: {
-      openid: ['sub'],
-      profile: ['name', 'given_name', 'family_name', 'preferred_username', 'picture', 'locale', 'zoneinfo', 'updated_at'],
-      email: ['email', 'email_verified'],
-    },
+    claims: CLAIMS,
     responseTypes: ['code'],
-    // Access tokens always name a resource (the default audience at least), so UserInfo never accepts them: the ID token
-    // carries the claims of the granted scopes.
-    conformIdTokenClaims: false,
     pkce: { required: () => true },
     clientDefaults: { grant_types: ['authorization_code', 'refresh_token'], response_types: ['code'], id_token_signed_response_alg: 'ES256' },
     enabledJWA: {
@@ -143,8 +186,8 @@ export async function identityProvider(options: IdentityProviderOptions) {
       DeviceCode: 600,
       Interaction: 600,
       PushedAuthorizationRequest: 60,
-      // ponytail: 30 days from issue; the 14-day idle limit is not enforced.
-      RefreshToken: 30 * 24 * 3600,
+      // 14 days without use, and never past 30 days from the first token of the family (iiat survives rotation).
+      RefreshToken: (_ctx, token) => Math.max(0, Math.min(14 * 24 * 3600, (token.iiat ?? token.iat ?? Math.floor(Date.now() / 1000)) + 30 * 24 * 3600 - Math.floor(Date.now() / 1000))),
       Session: 14 * 24 * 3600,
       Grant: 365 * 24 * 3600,
     },
@@ -163,21 +206,23 @@ export async function identityProvider(options: IdentityProviderOptions) {
     async loadExistingGrant(ctx) {
       const clientId = ctx.oidc.client!.clientId
       const accountId = ctx.oidc.session!.accountId!
-      const remembered = (await consents.find(`${accountId} ${clientId}`)) as { grantId?: string } | undefined
-      const grantId = ctx.oidc.result?.consent?.grantId ?? ctx.oidc.session!.grantIdFor(clientId) ?? remembered?.grantId
+      const grantId = ctx.oidc.result?.consent?.grantId ?? ctx.oidc.session!.grantIdFor(clientId)
       const grant = grantId ? await ctx.oidc.provider.Grant.find(grantId) : undefined
       if (grant?.accountId === accountId && grant.clientId === clientId) return grant
-      if (!firstParty.has(clientId)) return undefined
+      // A new grant holds what the user consented to before (everything, for a first-party client); panva asks for the rest.
+      const remembered = (await consents.find(`${accountId} ${clientId}`)) as { scopes?: string[] } | undefined
+      if (!remembered && !firstParty.has(clientId)) return undefined
       const granted = new ctx.oidc.provider.Grant({ accountId, clientId })
-      const requested = String(ctx.oidc.params!.scope ?? '')
-      granted.addOIDCScope(requested)
-      for (const indicator of Object.keys(ctx.oidc.resourceServers ?? {})) granted.addResourceScope(indicator, requested)
+      const requested = String(ctx.oidc.params!.scope ?? '').split(' ')
+      const scope = requested.filter((s) => firstParty.has(clientId) || remembered!.scopes?.includes(s)).join(' ')
+      granted.addOIDCScope(scope)
+      for (const indicator of Object.keys(ctx.oidc.resourceServers ?? {})) granted.addResourceScope(indicator, scope)
       await granted.save()
       return granted
     },
     interactions: {
       url: async (_ctx, interaction) =>
-        `${interaction.prompt.name === 'login' ? options.loginUrl : options.consentUrl}?interaction=${interaction.uid}`,
+        `${interaction.prompt.name === 'login' ? options.loginUrl : options.consentUrl}?interaction=${interactionId(interaction.uid)}`,
     },
     extraClientMetadata: {
       properties: ['first_party'],
@@ -258,6 +303,18 @@ export async function identityProvider(options: IdentityProviderOptions) {
 
   const provider = new Provider(issuer, configuration)
   provider.proxy = true
+  // An access token always goes with the ID token, so its claims are at UserInfo (served below, not by panva). panva's
+  // conformIdTokenClaims keeps them in the ID token when the access token has an audience, and every one here has.
+  const IdToken = provider.IdToken.prototype as unknown as { scope: string; issue(options: { use: string }): Promise<string> }
+  const issue = IdToken.issue
+  IdToken.issue = function (this: typeof IdToken, issueOptions) {
+    if (issueOptions.use === 'idtoken') this.scope = 'openid'
+    return issue.call(this, issueOptions)
+  }
+  // Secrets are kept as hashes (above), so the comparison hashes what the client sent.
+  ;(provider.Client.prototype as { compareClientSecret(actual: string): boolean }).compareClientSecret = function (this: { clientSecret?: string }, actual: string) {
+    return verifyClientSecret(actual, this.clientSecret)
+  }
 
   provider.registerGrantType(
     TOKEN_EXCHANGE,
@@ -308,7 +365,7 @@ export async function identityProvider(options: IdentityProviderOptions) {
     } catch {
       return fail(404, 'Tars.IdentityProvider.InteractionNotFound', 'The interaction does not exist, expired, or belongs to another browser.')
     }
-    if (interaction.uid !== id || (action === undefined) !== (req.method === 'GET'))
+    if (interactionId(interaction.uid) !== id || (action === undefined) !== (req.method === 'GET'))
       return fail(404, 'Tars.IdentityProvider.InteractionNotFound', 'The interaction does not exist, expired, or belongs to another browser.')
 
     const params = interaction.params as Record<string, string | string[] | undefined>
@@ -353,23 +410,68 @@ export async function identityProvider(options: IdentityProviderOptions) {
     for (const [indicator, missing] of Object.entries(details.missingResourceScopes ?? {}))
       grant.addResourceScope(indicator, missing.filter((s) => granted.includes(s)).join(' '))
     const grantId = await grant.save()
-    await consents.upsert(`${accountId} ${clientId}`, { grantId }, 365 * 24 * 3600)
+    const remembered = (await consents.find(`${accountId} ${clientId}`)) as { scopes?: string[] } | undefined
+    await consents.upsert(`${accountId} ${clientId}`, { scopes: [...new Set([...(remembered?.scopes ?? []), ...granted])] }, 365 * 24 * 3600)
     return finish({ consent: { grantId } })
+  }
+
+  // panva's UserInfo refuses a token with an audience, and every token here has one.
+  // ponytail: the token is checked by signature, not looked up: a revoked consent still opens UserInfo until the token
+  // expires (15 minutes), as at any resource server. The token is read from the Authorization header only.
+  const userinfo = async (req: IncomingMessage, res: ServerResponse) => {
+    const fail = (status: number, error: string, description: string) =>
+      void res
+        .writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store', 'www-authenticate': `Bearer error="${error}"` })
+        .end(JSON.stringify({ error, error_description: description }))
+    const [scheme = '', token] = (req.headers.authorization ?? '').split(' ')
+    if (!token || !/^(bearer|dpop)$/i.test(scheme)) return fail(401, 'invalid_token', 'An access token is required.')
+    let claims: JWTPayload & { cnf?: { jkt?: string; 'x5t#S256'?: string } }
+    try {
+      claims = (await jwtVerify(token, ownKeys, { issuer, typ: 'at+jwt', algorithms: ['ES256'] })).payload
+    } catch {
+      return fail(401, 'invalid_token', 'The access token is not valid.')
+    }
+    if (claims.cnf?.jkt) {
+      const proof = await verifyDpopProof(String(req.headers.dpop ?? ''), { method: req.method!, url: new URL('/connect/userinfo', issuer).href, accessToken: token })
+      if (!/^dpop$/i.test(scheme) || !proof.valid || proof.jkt !== claims.cnf.jkt) return fail(401, 'invalid_dpop_proof', 'The DPoP proof does not match the token.')
+      // ponytail: looked up then saved; two requests racing with one proof can both pass.
+      if (await replays.find(proof.jti)) return fail(401, 'invalid_dpop_proof', 'The DPoP proof was used already.')
+      await replays.upsert(proof.jti, {}, 120)
+    }
+    const presented = claims.cnf?.['x5t#S256'] ? certificateOf(req) : undefined
+    if (claims.cnf?.['x5t#S256'] && (!presented || clientCertificates.thumbprint(presented) !== claims.cnf['x5t#S256']))
+      return fail(401, 'invalid_token', 'The token is bound to another certificate.')
+    const scopes = String(claims.scope ?? '').split(' ')
+    if (!scopes.includes('openid')) return fail(403, 'insufficient_scope', 'The access token lacks the openid scope.')
+    const account = await options.findAccount(String(claims.sub))
+    if (!account) return fail(401, 'invalid_token', 'The user no longer exists.')
+    const allowed = new Set(scopes.flatMap((s) => CLAIMS[s] ?? []))
+    const body = Object.fromEntries(Object.entries({ ...account, sub: claims.sub }).filter(([k, v]) => allowed.has(k) && v !== undefined && v !== null))
+    res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify(body))
   }
 
   const handler = (req: IncomingMessage, res: ServerResponse) => {
     const path = (req.url ?? '/').split('?')[0]!
     // RFC 8414 asks for the same document at its own well-known path.
     if (path === oauthMetadata) req.url = '/.well-known/openid-configuration'
+    if (path === '/.well-known/jwks.json' && req.method === 'GET')
+      return void res.writeHead(200, { 'content-type': 'application/jwk-set+json', 'cache-control': 'public, max-age=300' }).end(JSON.stringify({ keys: published }))
     const match = INTERACTIONS.exec(path)
-    if (!match) return callback(req, res)
-    interactions(req, res, match[1]!, match[2]).catch((error: unknown) => {
+    const work = match ? interactions(req, res, match[1]!, match[2]) : path === '/connect/userinfo' ? userinfo(req, res) : undefined
+    if (!work) return callback(req, res)
+    work.catch((error: unknown) => {
       if (!res.headersSent) res.writeHead(500).end()
       console.error(error)
     })
   }
 
-  return { provider, handler }
+  /** Forgets the scopes the user granted the client and revokes what it was issued for the user: grants, refresh tokens. */
+  const revokeConsent = async (subject: string, clientId: string) => {
+    await consents.destroy(`${subject} ${clientId}`)
+    await consents.revokeByAccountAndClient(subject, clientId)
+  }
+
+  return { provider, handler, revokeConsent }
 }
 
 function autoSubmit(ctx: KoaContextWithOIDC, form: string) {
@@ -417,11 +519,11 @@ export async function isPublicHost(host: string) {
 export function memoryAdapter(now: () => number = Date.now) {
   const entries = new Map<string, { payload: AdapterPayload; expiresAt: number }>()
   const index = new Map<string, string>()
-  return class MemoryAdapter implements Adapter {
+  return class MemoryAdapter implements TarsAdapter {
     constructor(readonly name: string) {}
     key = (id: string) => `${this.name}:${id}`
-    async upsert(id: string, payload: AdapterPayload, expiresIn: number) {
-      entries.set(this.key(id), { payload, expiresAt: now() + expiresIn * 1000 })
+    async upsert(id: string, payload: AdapterPayload, expiresIn?: number) {
+      entries.set(this.key(id), { payload, expiresAt: expiresIn ? now() + expiresIn * 1000 : Infinity })
       if (payload.grantId) index.set(`grant:${payload.grantId}:${this.key(id)}`, this.key(id))
       if (payload.userCode) index.set(`user:${payload.userCode}`, this.key(id))
       if (payload.uid) index.set(`uid:${this.name}:${payload.uid}`, this.key(id))
@@ -440,6 +542,10 @@ export function memoryAdapter(now: () => number = Date.now) {
     }
     async revokeByGrantId(grantId: string) {
       for (const [k, target] of index) if (k.startsWith(`grant:${grantId}:`)) entries.delete(target)
+    }
+    // ponytail: scans every entry; fine for the one process this adapter is for.
+    async revokeByAccountAndClient(accountId: string, clientId: string) {
+      for (const [k, { payload }] of entries) if (payload.accountId === accountId && payload.clientId === clientId) entries.delete(k)
     }
   }
 
