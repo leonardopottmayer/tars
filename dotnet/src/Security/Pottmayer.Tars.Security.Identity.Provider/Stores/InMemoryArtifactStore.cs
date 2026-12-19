@@ -33,6 +33,9 @@ public sealed class InMemoryArtifactStore : IArtifactStore
         return Task.CompletedTask;
     }
 
+    public Task<bool> TryAddAsync(ProviderArtifact artifact, CancellationToken cancellationToken = default)
+        => Task.FromResult(_artifacts.TryAdd(artifact.Id, artifact));
+
     public Task<bool> TryConsumeAsync(string id, DateTimeOffset at, CancellationToken cancellationToken = default)
     {
         lock (_consume)

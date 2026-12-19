@@ -93,6 +93,13 @@ public sealed class EntityFrameworkStoreTests : IDisposable
         wins.Count(w => w).Should().Be(1);
         (await store.FindAsync("code", ct)).Should().BeEquivalentTo(new { Status = ArtifactStatuses.Redeemed, ConsumedAt = (DateTimeOffset?)Now });
 
+        // Ten requests race to add one id: one wins, and an existing id is never replaced.
+        var added = await Task.WhenAll(Enumerable.Range(0, 10).Select(_ => Store<IArtifactStore>().TryAddAsync(Artifact("once", "seen", expires: Now.AddMinutes(1)), ct)));
+        added.Count(a => a).Should().Be(1);
+        (await store.TryAddAsync(Artifact("g", "seen"), ct)).Should().BeFalse();
+        (await store.FindAsync("g", ct))!.Kind.Should().Be("grant");
+        await store.DeleteAsync("once", ct);
+
         (await store.RevokeGrantAsync("g", ct)).Should().Be(3);
         (await store.TryConsumeAsync("device", Now, ct)).Should().BeFalse("a revoked artifact can't be used");
 

@@ -4,7 +4,7 @@ import type { AddressInfo } from 'node:net'
 import { pkce } from '@leonardopottmayer/tars-identity-provider'
 import { userFromClaims } from '@leonardopottmayer/tars-user-context'
 import { calculateJwkThumbprint, createRemoteJWKSet, decodeJwt, exportJWK, generateKeyPair, jwtVerify, SignJWT } from 'jose'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { identityProvider, isPublicHost, TOKEN_EXCHANGE } from '../src/index.js'
 
 const REDIRECT = 'http://127.0.0.1/cb'
@@ -190,12 +190,15 @@ describe('identity provider over oidc-provider', () => {
     expect((await third.json() as any).error).toBe('invalid_grant')
   })
 
-  it('revokes a consent: its refresh tokens stop working and the consent screen comes back', async () => {
+  it('revokes a consent: its tokens stop working at once and the consent screen comes back', async () => {
     const { back, verifier } = await authorize(browser(), 'web', 'openid offline_access', ['openid', 'offline_access'], { prompt: 'consent' })
     const tokens = await (await form('/connect/token', {
       grant_type: 'authorization_code', client_id: 'web', code: back.searchParams.get('code')!, redirect_uri: REDIRECT, code_verifier: verifier,
     })).json() as any
+    const userinfo = () => fetch(`${issuer}/connect/userinfo`, { headers: { authorization: `Bearer ${tokens.access_token}` } })
+    expect((await userinfo()).status).toBe(200)
     await idp.revokeConsent('user-1', 'web')
+    expect((await userinfo()).status, 'UserInfo, though the access token has not expired').toBe(401)
     expect((await (await form('/connect/token', { grant_type: 'refresh_token', client_id: 'web', refresh_token: tokens.refresh_token })).json() as any).error).toBe('invalid_grant')
     expect((await authorize(browser(), 'web', 'openid', ['openid'])).prompts).toEqual(['login', 'consent'])
   })
@@ -225,6 +228,13 @@ describe('identity provider over oidc-provider', () => {
     const refused = await json({ redirect_uris: ['https://client.example/cb'], grant_types: ['client_credentials'] })
     expect((await refused.json() as any).error).toBe('invalid_client_metadata')
     expect((await (await json({ redirect_uris: ['https://client.example/cb'], first_party: true })).json() as any).error).toBe('invalid_client_metadata')
+
+    // A native app (a private-use scheme, a loopback port) registers without naming its application_type, and keeps
+    // working once read back from the store.
+    const native = await (await json({ redirect_uris: ['com.example.app:/cb', 'http://127.0.0.1/cb'], token_endpoint_auth_method: 'none' })).json() as any
+    expect(native).toMatchObject({ client_id: expect.stringMatching(/^[0-9a-f]{32}$/) })
+    const stored = await (idp.provider.Client as any).adapter.find(native.client_id)
+    expect(await idp.provider.Client.validate(stored).then(() => 'valid', (e: Error) => e.message)).toBe('valid')
   })
 
   it('runs the device flow through the application device page', async () => {
@@ -272,5 +282,22 @@ describe('identity provider over oidc-provider', () => {
   it('fetches Client ID Metadata Documents only from public hosts', async () => {
     for (const host of ['127.0.0.1', '10.1.2.3', '192.168.0.1', '169.254.169.254', '[::1]', '[fd00::1]', '[::ffff:127.0.0.1]', 'localhost']) expect(await isPublicHost(host)).toBe(false)
     expect(await isPublicHost('8.8.8.8')).toBe(true)
+
+    // The fetch goes out with panva's dispatcher, which checks the address of the connection once it is open.
+    const real = globalThis.fetch
+    const fetched: RequestInit[] = []
+    const spy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+      if (!String(url).startsWith('https://8.8.8.8/')) return real(url, init)
+      fetched.push(init!)
+      return Response.json({ client_id: String(url), redirect_uris: ['https://8.8.8.8/cb'], token_endpoint_auth_method: 'none' })
+    })
+    try {
+      const query = new URLSearchParams({ client_id: 'https://8.8.8.8/client', response_type: 'code', redirect_uri: 'https://8.8.8.8/cb', scope: 'openid', code_challenge: 'x'.repeat(43), code_challenge_method: 'S256' })
+      await browser()(`/connect/authorize?${query}`)
+    } finally {
+      spy.mockRestore()
+    }
+    expect(fetched).toHaveLength(1)
+    expect((fetched[0] as { dispatcher?: unknown }).dispatcher).toBeDefined()
   })
 })

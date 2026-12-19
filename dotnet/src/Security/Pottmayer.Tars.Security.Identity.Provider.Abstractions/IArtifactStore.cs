@@ -69,6 +69,12 @@ public interface IArtifactStore
     Task SaveAsync(ProviderArtifact artifact, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Creates the artifact unless one with its <see cref="ProviderArtifact.Id"/> exists. Atomic: of racing callers with
+    /// the same id, one gets <c>true</c>, so a one-time value (a SAML request id, a DPoP proof) is accepted once.
+    /// </summary>
+    Task<bool> TryAddAsync(ProviderArtifact artifact, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Marks the artifact consumed when it still is <see cref="ArtifactStatuses.Valid"/>. Atomic: <c>true</c> for one
     /// caller only, so a code or a refresh token can't be used twice by racing requests.
     /// </summary>

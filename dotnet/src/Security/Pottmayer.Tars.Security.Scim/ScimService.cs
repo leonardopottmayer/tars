@@ -112,7 +112,7 @@ public sealed class ScimService(IScimUserStore users, IScimGroupStore groups, Ti
         return ScimJson.ToJson(user with { Groups = memberOf.Resources.Select(g => new ScimReference(g.Id, g.DisplayName)).ToList() }, baseUrl);
     }
 
-    // ponytail: checked before the write, so two racing creates may both pass; a unique index in the store closes that.
+    // A clear error for the common case. Two racing writes both pass this check; the store's unique index refuses the second.
     private async Task EnsureUniqueUserNameAsync(ScimUser user, CancellationToken cancellationToken)
     {
         var same = await users.ListAsync(new ScimComparison("eq", "userName", user.UserName), 1, 2, cancellationToken).ConfigureAwait(false);

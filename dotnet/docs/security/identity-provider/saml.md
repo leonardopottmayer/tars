@@ -78,5 +78,5 @@ app.MapTarsSamlEndpoints();                            // needs both of the abov
   plain `400` page and is never posted back. Errors after that are posted to the ACS URL as a `Response` with a
   nested status: `NoPassive`, `InvalidNameIDPolicy`, `AuthnFailed` (the user aborted), `RequestDenied` (the user can't
   sign in).
-- Request ids are remembered in the `IArtifactStore`, looked up before they are saved: two copies of a request racing
-  each other may both pass.
+- Request ids are remembered in the `IArtifactStore` with `TryAddAsync`, one insert that fails when the id is there:
+  of two copies of a request racing each other, only one passes.

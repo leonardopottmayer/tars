@@ -48,8 +48,16 @@ export interface ScimStore<T> {
   find(id: string): Promise<T | undefined>
   /** The resources matching `filter` (none: all), `count` of them from the 1-based `startIndex`. */
   list(filter: ScimFilter | undefined, startIndex: number, count: number): Promise<ScimPage<T>>
+  /**
+   * Stores a new resource. `userName` (users) and `displayName` (groups) are unique case-insensitively: the store keeps a
+   * unique index and throws `ScimError(409, 'uniqueness')` when it is taken. The service checks first only for a clear
+   * error; two racing writes both pass that check.
+   */
   create(resource: T): Promise<void>
-  /** Stores the new state. For a user whose `active` turns false, the application ends their sessions and refresh tokens. */
+  /**
+   * Stores the new state, its `userName` or `displayName` unique as for `create`. For a user whose `active` turns false,
+   * the application ends their sessions and refresh tokens.
+   */
   replace(resource: T): Promise<void>
   /** Deletes (or, for a user, only deactivates: the application decides). */
   delete(id: string): Promise<void>
@@ -153,14 +161,22 @@ export function toGroup(json: unknown, id: string, created: Date, lastModified: 
 export function memoryScimStore<T extends ScimUser | ScimGroup>(kind: ScimResourceKind): ScimStore<T> {
   const all = new Map<string, T>()
   const json = (r: T) => (kind === 'user' ? userJson(r as ScimUser) : groupJson(r as ScimGroup))
+  const path = kind === 'user' ? 'userName' : 'displayName'
+  // No await between the check and the write, so a racing write sees this one.
+  const save = async (r: T) => {
+    const value = kind === 'user' ? (r as ScimUser).userName : (r as ScimGroup).displayName
+    if ([...all.values()].some((o) => o.id !== r.id && matches({ op: 'eq', path, value }, json(o), kind)))
+      throw new ScimError(409, 'uniqueness', `${path} is already taken.`)
+    all.set(r.id, r)
+  }
   return {
     find: async (id) => all.get(id),
     async list(filter, startIndex, count) {
       const hits = [...all.values()].filter((r) => !filter || matches(filter, json(r), kind))
       return { totalResults: hits.length, resources: hits.slice(startIndex - 1, startIndex - 1 + count) }
     },
-    create: async (r) => void all.set(r.id, r),
-    replace: async (r) => void all.set(r.id, r),
+    create: save,
+    replace: save,
     delete: async (id) => void all.delete(id),
   }
 }
@@ -176,7 +192,7 @@ export function scimService(users: ScimStore<ScimUser>, groups: ScimStore<ScimGr
     const memberOf = await groups.list({ op: 'valuePath', path: 'members', filter: { op: 'eq', path: 'value', value: user.id } }, 1, MAX_RESULTS)
     return userJson(user, baseUrl, memberOf.resources.map((g) => ({ value: g.id, display: g.displayName })))
   }
-  // ponytail: checked before the write, so two racing creates may both pass; a unique index in the store closes that.
+  // A clear error for the common case. Two racing writes both pass this check; the store's unique index refuses the second.
   const unique = async (store: ScimStore<ScimUser | ScimGroup>, path: string, value: string, id: string) => {
     const same = await store.list({ op: 'eq', path, value }, 1, 2)
     if (same.resources.some((r) => r.id !== id)) throw new ScimError(409, 'uniqueness', `${path} is already taken.`)

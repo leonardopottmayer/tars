@@ -56,8 +56,10 @@ The stores are the application's, over its own user and group tables:
 - `ReplaceAsync` with `Active = false` is a deactivation: the application blocks sign-in and ends the user's sessions
   and refresh tokens (`IArtifactStore.RevokeGrantAsync` for the provider's grants).
 - `DeleteAsync` deletes or only deactivates: the application decides.
-- `userName` and group `displayName` are unique case-insensitively. The service checks before writing; a unique index
-  in the store closes the race between two creates.
+- `userName` and group `displayName` are unique case-insensitively. `CreateAsync` and `ReplaceAsync` keep them so with
+  a unique index (on the lower-cased value) and throw `ScimException(409, ScimErrorTypes.Uniqueness, ...)` when one is
+  taken. The service checks first only for a clear error: two racing writes both pass that check. The in-memory stores
+  do this under a lock.
 
 ## Errors
 

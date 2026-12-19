@@ -5,8 +5,8 @@
 --  (.NET) and @leonardopottmayer/tars-identity-provider-oidc-provider/sql (Node).
 --  Column names match AddTarsIdentityProvider exactly. Clients and consents are
 --  read by both; codes and tokens only by the engine that wrote them.
---  ponytail: expired artifacts are never read but never deleted; delete where
---  expires_at < now() on a schedule.
+--  Expired artifacts are never read; a scheduled job deletes them
+--  (IArtifactStore.PruneAsync in .NET, prune() in Node).
 --
 --  Usage: replace {schema} with the module's schema and run it once, like any
 --  other migration (migris).

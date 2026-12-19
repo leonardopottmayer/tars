@@ -74,6 +74,32 @@ describe.each([
     expect(await refresh.find('r4')).toBeDefined()
   })
 
+  it.skipIf(skip)('inserts a one-time entry once, finds standing grants and prunes what expired', async () => {
+    let now = Date.now()
+    const Adapter = await make(() => now)
+    const proofs = new Adapter('TarsDpopProof')
+    const wins = await Promise.all(Array.from({ length: 10 }, () => proofs.insertOnce('p1', {}, 60)))
+    expect(wins.filter(Boolean)).toHaveLength(1)
+
+    const grants = new Adapter('Grant')
+    await grants.upsert('g1', { accountId: 'user-1', clientId: 'web' }, 600)
+    expect(await grants.existsFor('user-1', 'web')).toBe(true)
+    expect(await grants.existsFor('user-1', 'other')).toBe(false)
+    expect(await new Adapter('RefreshToken').existsFor('user-1', 'web')).toBe(false)
+
+    now += 61_000
+    expect(await proofs.insertOnce('p1', {}, 60), 'an expired entry no longer blocks its id').toBe(true)
+    await proofs.upsert('p2', {}, 30)
+    now += 31_000
+    await grants.prune()
+    now -= 31_000
+    expect(await proofs.find('p2'), 'pruned, so not found even back in its lifetime').toBeUndefined()
+    expect(await grants.existsFor('user-1', 'web')).toBe(true)
+
+    await grants.revokeByAccountAndClient('user-1', 'web')
+    expect(await grants.existsFor('user-1', 'web')).toBe(false)
+  })
+
   it.skipIf(skip)('keeps registered clients with no expiry, and consents as their scopes', async () => {
     const Adapter = await make(Date.now)
     const clients = new Adapter('Client')

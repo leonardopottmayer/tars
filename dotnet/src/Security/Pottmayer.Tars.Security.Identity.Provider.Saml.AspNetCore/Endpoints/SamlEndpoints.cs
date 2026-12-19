@@ -134,11 +134,10 @@ public static class SamlEndpoints
         if (sp.RequireSignedRequests && !verify(SamlCertificates.Of(sp)!))
             return (null, "The request's signature is missing or invalid.");
 
-        // ponytail: look-then-save, so two racing copies of one request may both pass; an atomic insert in the store closes that.
-        var seen = $"{SeenKind}:{request.Issuer}:{request.Id}";
-        if (await c.Artifacts.FindAsync(seen, c.Http.RequestAborted) is { } previous && previous.ExpiresAt > now)
+        // Atomic: of two racing copies of one request, one is accepted. A copy older than the lifetime was refused above.
+        var seen = new ProviderArtifact { Id = $"{SeenKind}:{request.Issuer}:{request.Id}", Kind = SeenKind, ClientId = sp.EntityId, CreatedAt = now, ExpiresAt = now + 2 * c.Options.RequestLifetime };
+        if (!await c.Artifacts.TryAddAsync(seen, c.Http.RequestAborted))
             return (null, "The request was already used.");
-        await c.Artifacts.SaveAsync(new ProviderArtifact { Id = seen, Kind = SeenKind, ClientId = sp.EntityId, CreatedAt = now, ExpiresAt = now + 2 * c.Options.RequestLifetime }, c.Http.RequestAborted);
 
         // Accepted: a NameIDPolicy the SP may not use is answered at its ACS URL.
         var badPolicy = request.NameIdFormat is { } format && format != SamlNameIdFormats.Unspecified && format != sp.NameIdFormat;
