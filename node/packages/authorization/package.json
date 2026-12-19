@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-authorization",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "description": "Tars authorization: permissions per action declared in code, roles with allow and deny (spec/permissions.md), a cached check, feature flags per permission, API keys bounded by what they list, and adapters for Express, Fastify, NestJS and Next.js.",
   "type": "module",
   "exports": {

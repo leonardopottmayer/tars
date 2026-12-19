@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-identity-provider-oidc-provider",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "description": "Tars identity provider engine over panva's oidc-provider: the OAuth 2.1 / OpenID Connect profile of spec/identity-provider.md (authorization code with PKCE, PAR, refresh rotation, client credentials, device flow, token exchange, DPoP, mutual TLS, introspection, revocation, dynamic registration, Client ID Metadata Documents) and its JSON interaction endpoints.",
   "type": "module",
   "exports": {

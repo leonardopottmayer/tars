@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-http-signatures",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "description": "Tars HTTP Message Signatures (RFC 9421): the signature base, Content-Digest (RFC 9530), and a signer and verifier over the Tars signature algorithms (spec/webhooks.md).",
   "type": "module",
   "exports": {

@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-scim",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "description": "Tars SCIM 2.0 service provider (spec/scim.md): users and groups a company directory provisions, the full RFC 7644 filter grammar, PATCH as Entra and Okta send it, in-memory stores and a node:http handler.",
   "type": "module",
   "exports": {

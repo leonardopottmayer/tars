@@ -1,6 +1,6 @@
 {
   "name": "@leonardopottmayer/tars-saml",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "description": "Tars SAML 2.0 identity provider (spec/saml.md) over samlify: SP-initiated and IdP-initiated Web Browser SSO, requests over HTTP-Redirect and HTTP-POST, signed responses over HTTP-POST, with the login through the OpenID Connect provider's interactions.",
   "type": "module",
   "exports": {
