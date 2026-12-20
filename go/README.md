@@ -44,6 +44,7 @@ go get github.com/leonardopottmayer/tars/go@latest
 | `totp` | two-factor sign-in with an authenticator app (RFC 6238): enrollment URI, drift, no replay, recovery codes |
 | `email` | e-mail through SMTP (`net/smtp`, STARTTLS or implicit TLS) or a logging sender |
 | `telegram` | the Telegram Bot API for named bots: messages with inline buttons, voice notes, polling, webhooks with the secret token, downloads, errors that say whether to retry |
+| `realtime`, `realtime/redis` | Server-Sent Events and WebSocket (`tars.v1`, coder/websocket): targets by tenant, user, group and connection, replay from `Last-Event-ID`, client requests with `tars.ack`/`tars.error`, a Redis pub/sub backplane shared with .NET and Node |
 | `health` | `/health/live` and `/health/ready`: checks in parallel with a timeout, `application/health+json`, 200 or 503 |
 | `ratelimit` | named policies over fixed windows, counters in the shared cache, the `RateLimit-Policy` and `RateLimit` fields, 429 `Tars.RateLimited` |
 | `idempotency` | `Idempotency-Key` scoped to the caller, fingerprints, an atomic claim, kept answers replayed with `Idempotent-Replayed` |
@@ -53,7 +54,7 @@ go get github.com/leonardopottmayer/tars/go@latest
 
 | Contract | Version |
 |---|---|
-| JSON, HTTP responses, tokens (issuing and verifying), events (Tars envelope, CloudEvents), protected data, permissions, webhooks, TOTP, passkeys, identity provider rules, SAML requests, SCIM filters and PatchOp, health, rate limits, idempotency, tenant resolution | v1 |
+| JSON, HTTP responses, tokens (issuing and verifying), events (Tars envelope, CloudEvents), protected data, permissions, webhooks, TOTP, passkeys, identity provider rules, SAML requests, SCIM filters and PatchOp, health, rate limits, idempotency, tenant resolution, realtime | v1 |
 
 ## Tests
 
