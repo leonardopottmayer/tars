@@ -193,3 +193,36 @@ upgrade path.
 - **B. Implement it now**: needs the per-event .NET type URN configuration and has no vectors to test against.
 
 **Chosen: A ⭐.**
+
+## 16. SQL access
+
+**Problem.** Node ships connectors for a dozen drivers and ORMs; .NET uses EF Core. Go has `database/sql` and ORMs
+on top of it (GORM, ent, sqlc output, sqlx, bun), plus pgx's own API.
+
+- **A. `database/sql` only**: the unit of work holds a `*sql.Tx` on the context; GORM, sqlx, bun and sqlc code can run on
+  the same `*sql.DB`/`*sql.Tx`. Any driver; five dialects for the shared tables.
+- **B. pgx native + per-ORM adapters**: faster on PostgreSQL, but one adapter per library, as in Node.
+- **C. GORM only**: popular, but forces an ORM on every service.
+
+**Chosen: A ⭐.** Adapters for a specific ORM come when an application needs one.
+
+## 17. Shipping the shared DDL
+
+**Problem.** spec/sql is the one copy of the shared tables; packages ship it. `go:embed` can't read outside the module
+folder (`go/`).
+
+- **A. Copies in `data/sqldb/sql`, made by `go generate`** (a small `internal/copysql` program), checked in CI with
+  `go generate ./... && git diff --exit-code`, so they can't drift.
+- **B. Read `../spec/sql` at run time**: doesn't work for consumers of the module (only the module folder is downloaded).
+- **C. Move spec/sql into `go/`**: breaks .NET and Node.
+
+**Chosen: A ⭐.**
+
+## 18. MongoDB driver
+
+**Problem.** The MongoDB outbox and inbox need a driver.
+
+- **A. The official `go.mongodb.org/mongo-driver/v2`** ⭐: sessions and transactions on the context.
+- **B. Community drivers** (qmgo, mgm): wrappers over A.
+
+**Chosen: A ⭐.**

@@ -38,6 +38,34 @@ jobs:
         image: apache/kafka:4.1.0
         ports: ["9092:9092"]
         options: --health-cmd "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list" --health-interval 5s --health-timeout 10s --health-retries 20
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: tars
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 2s --health-retries 30
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: tars
+          MYSQL_DATABASE: tars
+        ports: ["3306:3306"]
+        options: --health-cmd "mysqladmin ping -h localhost -ptars" --health-interval 5s --health-timeout 5s --health-retries 30
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: Tars-test-1
+        ports: ["1433:1433"]
+        options: --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P Tars-test-1 -Q 'select 1'" --health-interval 5s --health-timeout 5s --health-retries 30
+      oracle:
+        image: gvenzl/oracle-free:23-slim-faststart
+        env:
+          ORACLE_PASSWORD: tars
+          APP_USER: tars
+          APP_USER_PASSWORD: tars
+        ports: ["1521:1521"]
+        options: --health-cmd healthcheck.sh --health-interval 10s --health-timeout 5s --health-retries 30
 
     steps:
       - name: Checkout
@@ -55,11 +83,22 @@ jobs:
       - name: Format
         run: test -z "$(gofmt -l .)" || (gofmt -l . && exit 1)
 
+      # The SQL files the packages embed are copies of spec/sql; they must not drift.
+      - name: Generated files are current
+        run: go generate ./... && git diff --exit-code
+
       - name: Vet
         run: go vet ./...
 
       - name: Build
         run: go build ./...
+
+      # A service can't take arguments: MongoDB needs --replSet for transactions, so it starts here.
+      - name: Start MongoDB
+        run: |
+          docker run -d --name mongo -p 27017:27017 mongo:7 --replSet rs0
+          until docker exec mongo mongosh --quiet --eval "db.adminCommand('ping').ok" >/dev/null 2>&1; do sleep 1; done
+          docker exec mongo mongosh --quiet --eval "rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'localhost:27017'}]})"
 
       # The conformance tests read ../spec/conformance, the same vectors .NET and Node run.
       - name: Test
@@ -68,3 +107,8 @@ jobs:
           REDIS_URL: redis://localhost:6379
           RABBITMQ_URL: amqp://guest:guest@localhost:5672
           KAFKA_BROKERS: localhost:9092
+          POSTGRES_URL: postgres://postgres:tars@localhost:5432/postgres
+          MYSQL_URL: mysql://root:tars@localhost:3306/tars
+          SQLSERVER_URL: sqlserver://sa:Tars-test-1@localhost:1433?encrypt=disable
+          ORACLE_URL: oracle://tars:tars@localhost:1521/FREEPDB1
+          MONGODB_URL: mongodb://localhost:27017/?replicaSet=rs0&directConnection=true

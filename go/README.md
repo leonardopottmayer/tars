@@ -26,6 +26,9 @@ go get github.com/leonardopottmayer/tars/go@latest
 | `messaging` | integration events (names, versions, routing keys), the Tars envelope and CloudEvents formats read by `content-type`, a bus with retries and dead letters carrying the correlation id and tenant, an in-process transport, the AsyncAPI 3.0 document |
 | `messaging/rabbitmq` | the RabbitMQ transport (amqp091-go) with the .NET/Node topology and `{queue}.dlq` |
 | `messaging/kafka` | the Kafka transport (franz-go), broadcast events only, `{group}.dlq` |
+| `data` | the unit of work, the transactional outbox and its relay, the inbox, as ports |
+| `data/sqldb` | the unit of work over `database/sql`, the outbox and inbox in the tables shared with .NET and Node (spec/sql) for PostgreSQL, MySQL, SQL Server, SQLite and Oracle, with any driver |
+| `data/mongodb` | the unit of work on MongoDB sessions, the outbox and inbox in collections |
 | `caching`, `caching/redis` | a cache with atomic `SetIfAbsent` and `Increment`, in memory or Redis (go-redis), keys shared with .NET and Node |
 
 ## Contracts supported
