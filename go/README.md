@@ -23,13 +23,16 @@ go get github.com/leonardopottmayer/tars/go@latest
 | `observability` | OpenTelemetry traces, metrics and logs from the `OTEL_*` variables, the correlation id on the server span and on every `slog` line as `tars.correlation_id` |
 | `web`, `web/openapi` | errors as Problem Details (RFC 9457), the mux's 404/405 as problems, panics as 500, JSON body decoding with field pointers, pagination headers, the optional envelope, the errors in an OpenAPI document |
 | `usercontext` | the current user from a verified access token (RFC 9068, ES256, JWKS through OpenID Connect Discovery), middleware answering 401 `invalid_token` |
+| `messaging` | integration events (names, versions, routing keys), the Tars envelope and CloudEvents formats read by `content-type`, a bus with retries and dead letters carrying the correlation id and tenant, an in-process transport, the AsyncAPI 3.0 document |
+| `messaging/rabbitmq` | the RabbitMQ transport (amqp091-go) with the .NET/Node topology and `{queue}.dlq` |
+| `messaging/kafka` | the Kafka transport (franz-go), broadcast events only, `{group}.dlq` |
 | `caching`, `caching/redis` | a cache with atomic `SetIfAbsent` and `Increment`, in memory or Redis (go-redis), keys shared with .NET and Node |
 
 ## Contracts supported
 
 | Contract | Version |
 |---|---|
-| JSON, HTTP responses, tokens (verifying) | v1 |
+| JSON, HTTP responses, tokens (verifying), events (Tars envelope, CloudEvents) | v1 |
 
 ## Tests
 

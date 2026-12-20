@@ -157,3 +157,39 @@ uses `jose`, .NET `Microsoft.IdentityModel`.
   identity provider.
 
 **Chosen: A ⭐.**
+
+## 13. Messaging API shape
+
+**Problem.** Node's bus is `bus.publish(definition, data)` with a typed definition; .NET is MassTransit-style consumers
+resolved from DI. Go methods can't have type parameters.
+
+- **A. Typed event declarations `messaging.Event[T]` and generic functions** `messaging.Publish(ctx, bus, event, data, opts)`
+  / `messaging.Subscribe(bus, event, pattern, handler)`: payloads are typed at compile time, handlers are plain functions.
+- **B. Untyped bus methods** (`bus.Publish(ctx, name, any)`): simpler signatures, no compile-time payload types.
+- **C. MassTransit-style consumer interfaces** registered per type: closest to .NET, but needs reflection and a registry.
+
+**Chosen: A ⭐.**
+
+## 14. Broker clients
+
+**Problem.** RabbitMQ and Kafka each have several Go clients.
+
+- RabbitMQ: **A. `rabbitmq/amqp091-go`** (the official one, maintained by the RabbitMQ team) ⭐; B. `wagslane/go-rabbitmq`
+  (adds reconnection on top of A, smaller community).
+- Kafka: **A. `twmb/franz-go`** (pure Go, complete protocol, consumer groups, admin API) ⭐; B. `confluent-kafka-go`
+  (librdkafka like Node, but cgo: harder cross-compiling and static builds); C. `segmentio/kafka-go` (pure Go, slower
+  release pace, weaker group handling).
+
+**Chosen: A for both ⭐.** amqp091-go does not reconnect by itself: the transport doesn't either (marked `ponytail:` in
+the code; `Check` reports the dropped connection so the orchestrator restarts the service). A reconnect loop is the
+upgrade path.
+
+## 15. MassTransit envelope
+
+**Problem.** spec/events.md lists a third wire format, the MassTransit envelope, and says implementations outside
+.NET support it only when they need to talk to MassTransit services. Node doesn't ship it.
+
+- **A. Defer**: Tars envelope and CloudEvents only, like Node; the `Format` interface lets an application add it.
+- **B. Implement it now**: needs the per-event .NET type URN configuration and has no vectors to test against.
+
+**Chosen: A ⭐.**
