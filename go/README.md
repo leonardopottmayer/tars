@@ -35,6 +35,9 @@ go get github.com/leonardopottmayer/tars/go@latest
 | `httpsignatures` | HTTP Message Signatures (RFC 9421) and Content-Digest (RFC 9530): the signature base, a signer, a verifier |
 | `webhooks`, `webhooks/sqlwebhooks` | Standard Webhooks (v1, v2a) and the RFC 9421 webhook profile, a dispatcher with the spec's retry schedule, a receiver that drops duplicates, the endpoint and message tables shared with .NET and Node |
 | `identity` | access token issuing (ES256 with JWKS and discovery, or HS256), refresh tokens with rotation and reuse detection, magic links, revocation, the sign-in endpoints |
+| `identityprovider` | the identity provider rules: PKCE, redirect URIs, client ID metadata URLs, device codes, DPoP, certificate binding, metadata URLs (the server is deferred) |
+| `saml` | SAML AuthnRequests: inflation, fields, redirect binding signatures |
+| `scim` | SCIM filters, matching and PatchOp (the endpoints are deferred) |
 | `passkeys` | WebAuthn registration and sign-in with discoverable passkeys (go-webauthn), single-use ceremonies, clone detection |
 | `totp` | two-factor sign-in with an authenticator app (RFC 6238): enrollment URI, drift, no replay, recovery codes |
 | `caching`, `caching/redis` | a cache with atomic `SetIfAbsent` and `Increment`, in memory or Redis (go-redis), keys shared with .NET and Node |
@@ -43,7 +46,7 @@ go get github.com/leonardopottmayer/tars/go@latest
 
 | Contract | Version |
 |---|---|
-| JSON, HTTP responses, tokens (issuing and verifying), events (Tars envelope, CloudEvents), protected data, permissions, webhooks, TOTP, passkeys | v1 |
+| JSON, HTTP responses, tokens (issuing and verifying), events (Tars envelope, CloudEvents), protected data, permissions, webhooks, TOTP, passkeys, identity provider rules, SAML requests, SCIM filters and PatchOp | v1 |
 
 ## Tests
 

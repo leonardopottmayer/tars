@@ -300,3 +300,36 @@ and they belong to the application's database.
 
 **Chosen: A ⭐.** No engine port: one implementation. `Options.VerifyRegistration` and `Options.VerifySignIn` are public
 for an application that keeps its own ceremony flow.
+
+## 25. The identity provider engine and SAML
+
+**Problem.** .NET's identity provider wraps OpenIddict and ITfoxtec, Node's wraps panva `oidc-provider` and samlify:
+a full OAuth 2.1 / OpenID Connect authorization server (authorization code with PKCE, device flow, DPoP, mTLS, client
+registration, consent, Client ID Metadata Documents) and a SAML IdP issuing signed assertions. Go has no library of
+that reach that is maintained and spec-tight (`ory/fosite` is the closest, with its own storage model and no DPoP
+or Client ID Metadata Documents; `crewjam/saml` is lightly maintained).
+
+- **A. The rules now, the engine later**: `identityprovider` has every checkable rule of spec/identity-provider.md
+  (PKCE, redirect URIs, client ID metadata URLs, device codes, DPoP, certificate binding, metadata URLs), `saml`
+  reads AuthnRequests and checks redirect signatures, all against the vectors. The authorization server and the
+  identity provider interop test are deferred.
+- **B. Wrap `fosite` and `crewjam/saml`**: weeks of adapter work, and still no DPoP nor metadata documents; the
+  result would differ from .NET and Node where the interop test looks.
+- **C. Write the authorization server**: the largest and most security-sensitive piece of the ecosystem, written
+  from scratch without the review the others got.
+
+**Chosen: A ⭐.** A Go service signs users in with `identity` (tokens, refresh, magic links, passkeys, TOTP) and
+trusts a .NET or Node identity provider through `usercontext`'s discovery; the rules are what a Go engine would be
+built on, and what a Go resource server needs (DPoP, `cnf`, metadata URLs) already works.
+
+## 26. SCIM endpoints
+
+**Problem.** spec/scim.md is a filter grammar, PatchOp, and the `/scim/v2` Users and Groups endpoints over a store.
+
+- **A. Filter, matching and PatchOp now; the endpoints later**: the vectors cover the first three, which are also the
+  hard part.
+- **B. Everything now**: the endpoints are mostly translation (JSON ↔ store, list paging, discovery documents), but
+  have no vectors and no interop test to catch a difference.
+- **C. Defer SCIM**: leaves the parser, the part every implementation gets wrong, unported.
+
+**Chosen: A ⭐.** The endpoints come with the identity provider engine (decision 25), which is what provisions to.
