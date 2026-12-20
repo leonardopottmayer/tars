@@ -22,6 +22,14 @@ jobs:
       run:
         working-directory: go
 
+    # Real brokers and databases for the tests that skip without them (REDIS_URL, ...). The passwords only open these
+    # containers.
+    services:
+      redis:
+        image: redis:8-alpine
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 2s --health-timeout 2s --health-retries 15
+
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -47,3 +55,5 @@ jobs:
       # The conformance tests read ../spec/conformance, the same vectors .NET and Node run.
       - name: Test
         run: go test -race ./...
+        env:
+          REDIS_URL: redis://localhost:6379
