@@ -117,3 +117,17 @@ top of it (chi, gorilla), plus frameworks with their own context (gin, echo, fib
 - **B. A plus golangci-lint**: more checks, but another pinned tool and its configuration to agree on.
 
 **Chosen: A ⭐.** golangci-lint can be added later without code changes.
+
+## 10. Handlers and request validation
+
+**Problem.** Node validates with any Standard Schema library and throws; .NET uses FluentValidation and data
+annotations. Go handlers write responses and have no exceptions.
+
+- **A. `web.HandlerFunc` returns an `error`**, answered as Problem Details; a request body validates itself through a
+  `Validatable` interface (`Validate() []core.FieldError`). No dependency; the application may call any validator inside
+  `Validate`.
+- **B. Integrate `go-playground/validator`**: struct tags, but its error messages and JSON pointers need a mapping layer
+  and it becomes a dependency of every HTTP service.
+- **C. Write errors directly** (`web.WriteError(w, r, err)` in every branch): no adapter, but every handler repeats it.
+
+**Chosen: A ⭐**, with `Options.WriteError` still available for C-style code.
