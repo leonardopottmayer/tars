@@ -41,14 +41,15 @@ a tag is a release.
 ## 3. Go version
 
 **Problem.** The minimum Go version in `go.mod` limits who can use the module and which standard library features the
-code can use.
+code can use. The dependencies set a floor too.
 
-- **A. 1.25**: the oldest supported release at the time of writing; has `http.ServeMux` patterns (1.22), `log/slog`,
-  `crypto/ecdh`, `iter`, `testing/synctest`.
-- **B. 1.26** (the installed toolchain): newest features, but drops consumers still on 1.25.
+- **A. 1.25**: one release older, but the current OpenTelemetry Go (v1.48, contrib v0.73) requires 1.26, so it would
+  mean pinning OpenTelemetry to older releases and staying behind on its fixes.
+- **B. 1.26** (the installed toolchain, and what OpenTelemetry requires): `http.ServeMux` patterns, `log/slog`,
+  `testing/synctest`, current OpenTelemetry.
 - **C. 1.22**: the oldest with mux patterns; out of support.
 
-**Chosen: A ⭐.** Both supported Go releases can build it.
+**Chosen: B ⭐** (first written as A, changed when the observability family pulled OpenTelemetry in).
 
 ## 4. Error model
 
@@ -131,3 +132,15 @@ annotations. Go handlers write responses and have no exceptions.
 - **C. Write errors directly** (`web.WriteError(w, r, err)` in every branch): no adapter, but every handler repeats it.
 
 **Chosen: A ⭐**, with `Options.WriteError` still available for C-style code.
+
+## 11. Logging and telemetry
+
+**Problem.** Node logs with pino and .NET with `ILogger`; both send logs over OTLP with the correlation id. Go has
+several logging libraries.
+
+- **A. `log/slog`** (standard library) bridged to OpenTelemetry with `otelslog`, plus a `slog.Handler` wrapper that adds
+  `tars.correlation_id`; exporters from `autoexport` (the `OTEL_*` variables).
+- **B. zap or zerolog**: faster, but a dependency the application may not use, and every Tars package would log through it.
+- **C. No logging integration**: leaves the correlation id out of logs, against spec/headers.md.
+
+**Chosen: A ⭐.** Tars packages log through `slog` so any handler (zap, zerolog have slog handlers) receives them.

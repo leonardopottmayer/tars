@@ -20,6 +20,7 @@ go get github.com/leonardopottmayer/tars/go@latest
 | `core` | error types and codes (`Area.PascalCase`), the status of each type, Problem Details (RFC 9457), decimal strings |
 | `requestcontext` | the correlation id (`X-Correlation-ID`) and trace id (`traceparent`) on `context.Context`; middleware and an outgoing `http.RoundTripper` |
 | `config` | typed configuration from environment variables (`TARS__SECTION__KEY`), validated at startup |
+| `observability` | OpenTelemetry traces, metrics and logs from the `OTEL_*` variables, the correlation id on the server span and on every `slog` line as `tars.correlation_id` |
 | `web`, `web/openapi` | errors as Problem Details (RFC 9457), the mux's 404/405 as problems, panics as 500, JSON body decoding with field pointers, pagination headers, the optional envelope, the errors in an OpenAPI document |
 | `caching`, `caching/redis` | a cache with atomic `SetIfAbsent` and `Increment`, in memory or Redis (go-redis), keys shared with .NET and Node |
 
