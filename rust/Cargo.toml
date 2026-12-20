@@ -29,6 +29,7 @@ tars-idempotency = { path = "crates/tars-idempotency" }
 tars-messaging = { path = "crates/tars-messaging" }
 tars-messaging-rabbitmq = { path = "crates/tars-messaging-rabbitmq" }
 tars-data = { path = "crates/tars-data" }
+tars-webhooks = { path = "crates/tars-webhooks" }
 tars-caching = { path = "crates/tars-caching" }
 tars-caching-redis = { path = "crates/tars-caching-redis" }
 
@@ -39,6 +40,7 @@ base64 = "0.22"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std", "serde"] }
 data-encoding = "2"
 rand = "0.8"
+ed25519-dalek = { version = "2", features = ["rand_core"] }
 hmac = "0.12"
 lapin = "2"
 p256 = { version = "0.13", features = ["ecdsa", "pem", "jwk"] }

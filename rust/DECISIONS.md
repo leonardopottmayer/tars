@@ -262,3 +262,18 @@ trade-off, the one chosen (⭐) and why. Newest at the bottom; an entry that a l
     databases no Rust service uses.
 - **Chosen**: ⭐ **A**. SQLite, MySQL and MongoDB are deferred; the tables are spec/sql's, so a relay in any language can
   drain an outbox another wrote. The inbox claims with `ON CONFLICT DO NOTHING`, so concurrent deliveries need no retry.
+
+## 21. Webhooks scope
+
+- **Date**: 2026-12-19
+- **Problem**: spec/webhooks.md has two signing schemes (Standard Webhooks, the default; RFC 9421 HTTP Message
+  Signatures with four algorithms, derived components and a webhook profile) plus delivery through the outbox, endpoint
+  stores and disabling.
+- **Options**:
+  - A. Standard Webhooks v1 and v2a (sign, verify with rotation and tolerance), content digests, the delivery outcome
+    and schedule rules, and one signed attempt over reqwest; RFC 9421 deferred. Every default path interoperates.
+  - B. A plus RFC 9421. Parity; the component parser, structured fields and RSA-PSS (the `rsa` crate) are a large,
+    security-sensitive surface for the non-default scheme.
+  - C. Verification only. A Rust service could receive but never send.
+- **Chosen**: ⭐ **A**. RFC 9421 waits for a receiver that asks for it. The endpoint store and the attempt loop over
+  the outbox are left to the application: `deliver` returns the outcome and the delay before the next attempt.
