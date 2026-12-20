@@ -333,3 +333,32 @@ built on, and what a Go resource server needs (DPoP, `cnf`, metadata URLs) alrea
 - **C. Defer SCIM**: leaves the parser, the part every implementation gets wrong, unported.
 
 **Chosen: A ⭐.** The endpoints come with the identity provider engine (decision 25), which is what provisions to.
+
+## 27. The gRPC example without protoc
+
+**Problem.** The Orders example shares `orders.proto` with .NET and Node. Go normally generates code with `protoc` and
+`protoc-gen-go`, which neither the repository's toolchain nor the Go CI has (.NET and Node compile the `.proto` at
+build or load time).
+
+- **A. Describe the `.proto` in Go** (`descriptorpb` + `protodesc`) and use `dynamicpb` messages with a hand-written
+  `grpc.ServiceDesc`: no generated files, no extra tool; the descriptor is 20 lines and the interop test catches a
+  mismatch.
+- **B. Commit generated `orders.pb.go`**: the usual Go way, but needs `protoc` to regenerate and goes stale silently
+  when the shared `.proto` changes.
+- **C. `buf` in CI**: another tool to install and pin for one example.
+
+**Chosen: A ⭐.** Only the example does this; `tarsgrpc` works with generated code like any interceptor.
+
+## 28. AI (chat, speech, Gemini, MCP)
+
+**Problem.** Node and .NET have `ai` (chat and speech clients as ports), a Gemini adapter (chat, streaming, tool calls,
+speech synthesis) and MCP helpers (permissions on tools, Tars errors as tool errors). None of it is a cross-process
+contract: there is no spec file and no vector.
+
+- **A. Defer the AI family**: every family with a contract and vectors is done first; the Go SDKs
+  (`google.golang.org/genai`, `modelcontextprotocol/go-sdk`) are usable directly meanwhile.
+- **B. Port the ports only**: interfaces with no implementation.
+- **C. Port everything now**: a Gemini adapter of 350 lines and MCP internals to wrap, with nothing to test it
+  against but a live API key.
+
+**Chosen: A ⭐.** The port and the Gemini adapter come together, when a Go service needs them.
