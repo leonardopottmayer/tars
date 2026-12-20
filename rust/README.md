@@ -61,6 +61,12 @@ cargo test --workspace
 Tests that need a server (Redis, RabbitMQ, PostgreSQL) skip without its URL: `REDIS_URL`, `RABBITMQ_URL`,
 `POSTGRES_URL`, as in `.github/workflows/ci-rust.yml`.
 
+## Examples
+
+| Example | What it shows |
+|---|---|
+| [`examples/webhooks`](examples/webhooks) | sends and receives Standard Webhooks with the API of the .NET and Node examples; `node/examples/webhooks/test/interop-rust.test.ts` has Node and Rust send to each other (`TARS_RUST_WEBHOOKS_EXAMPLE`) |
+
 ## Composition
 
 There is no container (decision 6): each crate gives constructors and traits, the application builds what it needs

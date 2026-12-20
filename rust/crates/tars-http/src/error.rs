@@ -11,7 +11,7 @@ use tars_core::{ErrorType, FieldError, ProblemDetails, TarsError, codes};
 #[derive(Debug)]
 pub enum HttpError {
     Tars(TarsError),
-    Problem(ProblemDetails),
+    Problem(Box<ProblemDetails>),
 }
 
 impl HttpError {
@@ -32,7 +32,7 @@ impl IntoResponse for HttpError {
     fn into_response(self) -> Response {
         problem_response(match self {
             Self::Tars(error) => ProblemDetails::from_error(&error, None),
-            Self::Problem(problem) => problem,
+            Self::Problem(problem) => *problem,
         })
     }
 }
@@ -86,7 +86,7 @@ fn rejected(rejection: JsonRejection) -> HttpError {
         JsonRejection::MissingJsonContentType(_) => {
             let mut problem = ProblemDetails::for_status(415, None);
             problem.detail = Some("Expected a JSON body (content-type: application/json).".into());
-            HttpError::Problem(problem)
+            HttpError::Problem(Box::new(problem))
         }
         other => HttpError::Tars(
             TarsError::of(ErrorType::Validation)

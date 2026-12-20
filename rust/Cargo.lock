@@ -3124,6 +3124,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "tars-example-webhooks"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "chrono",
+ "serde",
+ "serde_json",
+ "tars-core",
+ "tars-http",
+ "tars-webhooks",
+ "tokio",
+ "uuid",
+]
+
+[[package]]
 name = "tars-health"
 version = "0.1.0"
 dependencies = [

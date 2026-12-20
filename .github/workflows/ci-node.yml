@@ -123,9 +123,14 @@ jobs:
       - name: Build the .NET identity provider example
         run: dotnet build ../dotnet/examples/Pottmayer.Tars.Examples.IdentityProvider --configuration Release --output ${{ runner.temp }}/identity-provider-example
 
+      # The Rust webhooks example, for the test that has Rust and Node send to each other (rust/examples/webhooks).
+      - name: Build the Rust webhooks example
+        run: cargo build --manifest-path ../rust/Cargo.toml --locked --release -p tars-example-webhooks
+
       - name: Test
         run: pnpm test
         env:
+          TARS_RUST_WEBHOOKS_EXAMPLE: ${{ github.workspace }}/rust/target/release/tars-example-webhooks
           TARS_DOTNET_WEBHOOKS_EXAMPLE: ${{ runner.temp }}/webhooks-example/Pottmayer.Tars.Examples.Webhooks.dll
           TARS_DOTNET_GRPC_EXAMPLE: ${{ runner.temp }}/grpc-example/Pottmayer.Tars.Examples.Grpc.dll
           TARS_DOTNET_IDENTITY_PROVIDER_EXAMPLE: ${{ runner.temp }}/identity-provider-example/Pottmayer.Tars.Examples.IdentityProvider.dll
