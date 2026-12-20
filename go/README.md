@@ -34,6 +34,7 @@ go get github.com/leonardopottmayer/tars/go@latest
 | `signatures` | the signature algorithms of spec/webhooks.md (hmac-sha256, ecdsa-p256-sha256, rsa-pss-sha512, ed25519) and trusted keys by id |
 | `httpsignatures` | HTTP Message Signatures (RFC 9421) and Content-Digest (RFC 9530): the signature base, a signer, a verifier |
 | `webhooks`, `webhooks/sqlwebhooks` | Standard Webhooks (v1, v2a) and the RFC 9421 webhook profile, a dispatcher with the spec's retry schedule, a receiver that drops duplicates, the endpoint and message tables shared with .NET and Node |
+| `passkeys` | WebAuthn registration and sign-in with discoverable passkeys (go-webauthn), single-use ceremonies, clone detection |
 | `totp` | two-factor sign-in with an authenticator app (RFC 6238): enrollment URI, drift, no replay, recovery codes |
 | `caching`, `caching/redis` | a cache with atomic `SetIfAbsent` and `Increment`, in memory or Redis (go-redis), keys shared with .NET and Node |
 
@@ -41,7 +42,7 @@ go get github.com/leonardopottmayer/tars/go@latest
 
 | Contract | Version |
 |---|---|
-| JSON, HTTP responses, tokens (verifying), events (Tars envelope, CloudEvents), protected data, permissions, webhooks, TOTP | v1 |
+| JSON, HTTP responses, tokens (verifying), events (Tars envelope, CloudEvents), protected data, permissions, webhooks, TOTP, passkeys | v1 |
 
 ## Tests
 

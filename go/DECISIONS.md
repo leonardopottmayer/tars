@@ -286,3 +286,17 @@ refuses (it reads RSA keys only under `rsaEncryption`).
 
 **Chosen: A ⭐.** The credential store stays a port (`totp.Store`): its conditional updates are what stop a replay,
 and they belong to the application's database.
+
+## 24. WebAuthn library
+
+**Problem.** Passkeys need the WebAuthn checks (client data, RP ID hash, flags, COSE keys, signatures, attestation
+`none`). Node wraps SimpleWebAuthn behind an engine port, .NET wraps Fido2.
+
+- **A. `go-webauthn/webauthn`'s protocol layer** (`ParseCredential*ResponseBytes` + `Verify`), with the ceremony,
+  owner and counter rules in the package: the options JSON is ours and stored as Node stores it.
+- **B. Its high-level `webauthn.WebAuthn` API**: also needs a `User` adapter and session data, and rejects a stored
+  credential whose backup-eligible flag it doesn't know (the spec's stored credential has none).
+- **C. Write WebAuthn verification**: CBOR, COSE and attestation parsing; far too much to own.
+
+**Chosen: A ⭐.** No engine port: one implementation. `Options.VerifyRegistration` and `Options.VerifySignIn` are public
+for an application that keeps its own ceremony flow.
