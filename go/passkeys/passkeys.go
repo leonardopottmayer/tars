@@ -254,7 +254,9 @@ func (o Options) VerifySignIn(optionsJSON, responseJSON string, stored Passkey) 
 }
 
 // CounterMovedOn: both zero (synced passkeys keep it at zero), or the received counter is higher.
-func CounterMovedOn(stored, received uint32) bool { return (stored == 0 && received == 0) || received > stored }
+func CounterMovedOn(stored, received uint32) bool {
+	return (stored == 0 && received == 0) || received > stored
+}
 
 // FinishRegistration verifies the response and stores the passkey under name.
 func (s *Service) FinishRegistration(ctx context.Context, ceremonyID, responseJSON, name string) (*Passkey, error) {

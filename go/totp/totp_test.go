@@ -20,7 +20,7 @@ type vectors struct {
 		Unix, Step int64
 		Code       string
 	}
-	URIs []struct{ Issuer, Account, URI string } `json:"uris"`
+	URIs   []struct{ Issuer, Account, URI string } `json:"uris"`
 	Now    int64
 	Verify []struct {
 		Reason, Code string

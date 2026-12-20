@@ -281,4 +281,6 @@ func (s *Service) RegenerateRecoveryCodes(ctx context.Context, userID string) ([
 }
 
 // Disable removes the authenticator and its recovery codes.
-func (s *Service) Disable(ctx context.Context, userID string) error { return s.Store.Delete(ctx, userID) }
+func (s *Service) Disable(ctx context.Context, userID string) error {
+	return s.Store.Delete(ctx, userID)
+}
