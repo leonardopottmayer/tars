@@ -26,6 +26,8 @@ tars-totp = { path = "crates/tars-totp" }
 tars-multitenancy = { path = "crates/tars-multitenancy" }
 tars-rate-limit = { path = "crates/tars-rate-limit" }
 tars-idempotency = { path = "crates/tars-idempotency" }
+tars-messaging = { path = "crates/tars-messaging" }
+tars-messaging-rabbitmq = { path = "crates/tars-messaging-rabbitmq" }
 tars-caching = { path = "crates/tars-caching" }
 tars-caching-redis = { path = "crates/tars-caching-redis" }
 
@@ -33,9 +35,11 @@ tars-caching-redis = { path = "crates/tars-caching-redis" }
 aes-gcm = "0.10"
 async-trait = "0.1"
 base64 = "0.22"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std", "serde"] }
 data-encoding = "2"
 rand = "0.8"
 hmac = "0.12"
+lapin = "2"
 p256 = { version = "0.13", features = ["ecdsa", "pem", "jwk"] }
 rand_core = { version = "0.6", features = ["getrandom"] }
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
@@ -46,6 +50,8 @@ axum = "0.8"
 futures = "0.3"
 http = "1"
 http-body-util = "0.1"
+tokio-executor-trait = "2"
+tokio-reactor-trait = "1"
 tower = { version = "0.5", features = ["util"] }
 redis = { version = "0.32", default-features = false, features = ["tokio-comp", "connection-manager", "script"] }
 serde = { version = "1", features = ["derive"] }

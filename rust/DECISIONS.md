@@ -220,3 +220,30 @@ trade-off, the one chosen (⭐) and why. Newest at the bottom; an entry that a l
     the vectors check it.
   - C. Both: own code plus an optional engine seam. Flexibility nobody asked for.
 - **Chosen**: ⭐ **B**.
+
+## 18. Messaging handlers and payloads
+
+- **Date**: 2026-12-19
+- **Problem**: .NET binds an event to a CLR type and Node to a Standard Schema; Rust needs a typed handler over one
+  dyn-safe bus.
+- **Options**:
+  - A. Events as `EventDefinition` values (name, version, keyed, format); handlers are closures over any
+    `DeserializeOwned` payload, the envelope keeps `serde_json::Value`. One bus type, typed handlers, validation is
+    serde's.
+  - B. A trait per event type (`impl Event for OrderPlaced { const NAME }`). Compile-time names; every publish and
+    subscribe generic, and renaming the type is tempting to move the name.
+  - C. Untyped `Value` handlers only. The least code; every handler parses by hand.
+- **Chosen**: ⭐ **A**. A payload that doesn't deserialize fails the delivery, so it is retried and dead-lettered like
+  a throwing handler.
+
+## 19. RabbitMQ client and Kafka
+
+- **Date**: 2026-12-19
+- **Problem**: the RabbitMQ transport needs an AMQP 0-9-1 client; .NET and Node also ship Kafka.
+- **Options**:
+  - A. `lapin` for RabbitMQ (the mature async client, publisher confirms), Kafka deferred.
+  - B. `amqprs`. Smaller, younger, fewer users.
+  - C. `lapin` plus `rdkafka` for Kafka. Parity; rdkafka links librdkafka (C, cmake), which complicates the build and
+    CI for a transport no Rust service needs yet.
+- **Chosen**: ⭐ **A**. The `Transport` trait's `keyed_routing() == false` path is already there for a Kafka transport.
+  Reconnecting is left to the process (lapin doesn't reconnect); the readiness check reports a dropped connection.

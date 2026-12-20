@@ -25,6 +25,8 @@ Started as roadmap stage 6. The choices behind it are in [DECISIONS.md](DECISION
 | `tars-multitenancy` | the current tenant from the token, `X-Tenant-Key` or the subdomain, refused when sources disagree | [requests](docs/requests.md) |
 | `tars-rate-limit` | named fixed-window policies per caller over tars-caching, RateLimit fields, 429 with `Retry-After` | [requests](docs/requests.md) |
 | `tars-idempotency` | `Idempotency-Key`: a retried POST or PATCH gets the first answer again | [requests](docs/requests.md) |
+| `tars-messaging` | event names, routing keys, Tars envelope and CloudEvents, a bus with retries and dead letters | [messaging](docs/messaging.md) |
+| `tars-messaging-rabbitmq` | the RabbitMQ transport (lapin), with the .NET and Node topology | [messaging](docs/messaging.md) |
 | `tars-health` | `/health/live` and `/health/ready` in health+json, checks in parallel with a timeout | [health](docs/health.md) |
 
 `tars-conformance` is test support only: it reads the vector files.
@@ -40,6 +42,7 @@ Started as roadmap stage 6. The choices behind it are in [DECISIONS.md](DECISION
 | Permissions | v1 | vectors pass |
 | Protected data | v1 | vectors pass |
 | TOTP | v1 | vectors pass |
+| Events | v1 | event names, routing keys and envelope vectors pass |
 | Headers | v1 | correlation, tenant, idempotency and rate limit vectors pass |
 
 ## Building

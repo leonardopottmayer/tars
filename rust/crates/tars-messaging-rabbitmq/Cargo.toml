@@ -1,0 +1,22 @@
+[package]
+name = "tars-messaging-rabbitmq"
+description = "The RabbitMQ transport of tars-messaging (lapin), with the topology of the .NET and Node packages."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+async-trait.workspace = true
+futures.workspace = true
+lapin.workspace = true
+tars-messaging.workspace = true
+tokio.workspace = true
+tokio-executor-trait.workspace = true
+tokio-reactor-trait.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+uuid.workspace = true
