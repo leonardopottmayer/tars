@@ -29,13 +29,14 @@ go get github.com/leonardopottmayer/tars/go@latest
 | `data` | the unit of work, the transactional outbox and its relay, the inbox, as ports |
 | `data/sqldb` | the unit of work over `database/sql`, the outbox and inbox in the tables shared with .NET and Node (spec/sql) for PostgreSQL, MySQL, SQL Server, SQLite and Oracle, with any driver |
 | `data/mongodb` | the unit of work on MongoDB sessions, the outbox and inbox in collections |
+| `dataprotection` | secrets at rest with AES-256-GCM bound to a context, versioned keys: the format of .NET and Node |
 | `caching`, `caching/redis` | a cache with atomic `SetIfAbsent` and `Increment`, in memory or Redis (go-redis), keys shared with .NET and Node |
 
 ## Contracts supported
 
 | Contract | Version |
 |---|---|
-| JSON, HTTP responses, tokens (verifying), events (Tars envelope, CloudEvents) | v1 |
+| JSON, HTTP responses, tokens (verifying), events (Tars envelope, CloudEvents), protected data | v1 |
 
 ## Tests
 
