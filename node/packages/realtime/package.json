@@ -38,7 +38,7 @@
     "@leonardopottmayer/tars-core": "workspace:*",
     "@leonardopottmayer/tars-multitenancy": "workspace:*",
     "@leonardopottmayer/tars-user-context": "workspace:*",
-    "ws": "^8.23.2"
+    "ws": "^8.23.3"
   },
   "devDependencies": {
     "@types/ws": "^8.18.2",
