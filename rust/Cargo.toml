@@ -23,6 +23,9 @@ tars-data-protection = { path = "crates/tars-data-protection" }
 tars-identity = { path = "crates/tars-identity" }
 tars-user-context = { path = "crates/tars-user-context" }
 tars-totp = { path = "crates/tars-totp" }
+tars-multitenancy = { path = "crates/tars-multitenancy" }
+tars-rate-limit = { path = "crates/tars-rate-limit" }
+tars-idempotency = { path = "crates/tars-idempotency" }
 tars-caching = { path = "crates/tars-caching" }
 tars-caching-redis = { path = "crates/tars-caching-redis" }
 

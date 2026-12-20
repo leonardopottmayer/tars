@@ -1576,6 +1576,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "tars-idempotency"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "base64 0.22.1",
+ "futures",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tars-caching",
+ "tars-conformance",
+ "tars-core",
+ "tars-http",
+ "tars-multitenancy",
+ "tars-user-context",
+ "tokio",
+ "tower",
+]
+
+[[package]]
 name = "tars-identity"
 version = "0.1.0"
 dependencies = [
@@ -1594,6 +1614,38 @@ dependencies = [
  "tokio",
  "tower",
  "uuid",
+]
+
+[[package]]
+name = "tars-multitenancy"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "futures",
+ "serde_json",
+ "tars-conformance",
+ "tars-core",
+ "tars-http",
+ "tars-user-context",
+ "tokio",
+ "tower",
+]
+
+[[package]]
+name = "tars-rate-limit"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "futures",
+ "serde_json",
+ "tars-caching",
+ "tars-conformance",
+ "tars-core",
+ "tars-http",
+ "tars-multitenancy",
+ "tars-user-context",
+ "tokio",
+ "tower",
 ]
 
 [[package]]

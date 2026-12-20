@@ -22,6 +22,9 @@ Started as roadmap stage 6. The choices behind it are in [DECISIONS.md](DECISION
 | `tars-authorization` | permission keys, grant patterns, roles with allow and deny, an `Authorizer` over your grant store | [security](docs/security.md) |
 | `tars-data-protection` | AES-256-GCM protected data with versioned keys and a context | [security](docs/security.md) |
 | `tars-totp` | TOTP codes, enrollment, no replay, recovery codes | [security](docs/security.md) |
+| `tars-multitenancy` | the current tenant from the token, `X-Tenant-Key` or the subdomain, refused when sources disagree | [requests](docs/requests.md) |
+| `tars-rate-limit` | named fixed-window policies per caller over tars-caching, RateLimit fields, 429 with `Retry-After` | [requests](docs/requests.md) |
+| `tars-idempotency` | `Idempotency-Key`: a retried POST or PATCH gets the first answer again | [requests](docs/requests.md) |
 | `tars-health` | `/health/live` and `/health/ready` in health+json, checks in parallel with a timeout | [health](docs/health.md) |
 
 `tars-conformance` is test support only: it reads the vector files.
@@ -37,6 +40,7 @@ Started as roadmap stage 6. The choices behind it are in [DECISIONS.md](DECISION
 | Permissions | v1 | vectors pass |
 | Protected data | v1 | vectors pass |
 | TOTP | v1 | vectors pass |
+| Headers | v1 | correlation, tenant, idempotency and rate limit vectors pass |
 
 ## Building
 

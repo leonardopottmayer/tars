@@ -1,0 +1,27 @@
+[package]
+name = "tars-idempotency"
+description = "Idempotency-Key (IETF draft) for axum: a retried POST or PATCH gets the first answer again instead of running twice, over tars-caching."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+axum.workspace = true
+base64.workspace = true
+futures.workspace = true
+serde.workspace = true
+sha2.workspace = true
+tars-caching.workspace = true
+tars-core.workspace = true
+tars-http.workspace = true
+tars-multitenancy.workspace = true
+tars-user-context.workspace = true
+tower.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+tars-conformance.workspace = true
+tokio.workspace = true

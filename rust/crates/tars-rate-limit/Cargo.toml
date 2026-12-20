@@ -1,0 +1,24 @@
+[package]
+name = "tars-rate-limit"
+description = "Tars rate limits (IETF RateLimit fields, revision -12): named fixed-window policies per caller over tars-caching, 429 with Retry-After, for axum."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+axum.workspace = true
+futures.workspace = true
+tars-core.workspace = true
+tars-http.workspace = true
+tars-user-context.workspace = true
+tokio.workspace = true
+tower.workspace = true
+tars-caching.workspace = true
+tars-multitenancy.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+tars-conformance.workspace = true
