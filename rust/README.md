@@ -16,6 +16,8 @@ Started as roadmap stage 6. The choices behind it are in [DECISIONS.md](DECISION
 | `tars-config` | typed configuration from `TARS__SECTION__KEY` environment variables, the names .NET and Node read | [core](docs/core.md) |
 | `tars-caching` | a cache contract with JSON values, atomic `set_if_absent` and `increment`, an in-memory backend | [caching](docs/caching.md) |
 | `tars-caching-redis` | the Redis backend, sharing keys and values with .NET and Node | [caching](docs/caching.md) |
+| `tars-http` | axum: errors as Problem Details, the request context layer, a JSON extractor with field pointers, pagination headers, the optional envelope | [http](docs/http.md) |
+| `tars-health` | `/health/live` and `/health/ready` in health+json, checks in parallel with a timeout | [health](docs/health.md) |
 
 `tars-conformance` is test support only: it reads the vector files.
 
@@ -24,7 +26,8 @@ Started as roadmap stage 6. The choices behind it are in [DECISIONS.md](DECISION
 | Contract | Version | Status in Rust |
 |---|---|---|
 | JSON | v1 | decimal strings (vectors pass) |
-| HTTP responses | v1 | error types, codes, Problem Details (vectors pass) |
+| HTTP responses | v1 | error types, codes, Problem Details, pagination (vectors pass) |
+| Health checks | v1 | vectors pass |
 
 ## Building
 

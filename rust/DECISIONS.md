@@ -159,3 +159,28 @@ trade-off, the one chosen (⭐) and why. Newest at the bottom; an entry that a l
     the backend, which spreads type parameters through applications.
   - C. Hand-written `Pin<Box<dyn Future>>` return types. Same cost as A without the macro, much noisier.
 - **Chosen**: ⭐ **A**. Simple signatures for applications; revisit when `dyn` async traits are stable in Rust.
+
+## 13. OpenAPI helpers
+
+- **Date**: 2026-12-19
+- **Problem**: .NET and Node add the `HttpProblem` schema and the error responses to the OpenAPI document of any
+  generator. Rust's generators (`utoipa`, `aide`) each have their own document model.
+- **Options**:
+  - A. Defer: no OpenAPI helper until a Rust service publishes a document. Nothing to maintain now.
+  - B. A `utoipa` integration (`ProblemDetails: ToSchema`, a modifier that adds the responses). The most used
+    generator; ties the crate to it.
+  - C. A post-processor over the document as `serde_json::Value`, generator-neutral like Node's `withTarsErrors`.
+- **Chosen**: ⭐ **A**, with **C** as the plan when a service needs it: it is the Node design and works with any generator.
+
+## 14. How framework errors become Problem Details in axum
+
+- **Date**: 2026-12-19
+- **Problem**: axum answers a missing route, a wrong method and extractor rejections itself, with empty or plain-text
+  bodies, and a panic drops the connection. Every error must be Problem Details (spec/http-responses.md).
+- **Options**:
+  - A. One outermost tower layer that rewrites error responses with no body or a `text/plain` body, catches panics, and
+    fills `instance`/`traceId` of the Problem Details the handlers return. A handler's own JSON error body stays.
+  - B. A `fallback` handler for 404 plus a custom rejection for every extractor. Precise; 405 and third-party
+    extractors still slip through.
+  - C. `tower-http`'s `CatchPanicLayer` plus B. More dependencies for the same result.
+- **Chosen**: ⭐ **A**, plus a Tars `Json` extractor so body errors carry field pointers instead of a generic 400.
