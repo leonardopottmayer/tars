@@ -1,0 +1,148 @@
+# Tars for Rust: decision log
+
+Every real choice made while building `rust/`, for review. Each entry: the problem, the options with their
+trade-off, the one chosen (⭐) and why. Newest at the bottom; an entry that a later one replaces says so.
+
+## 1. Where the code is built and tested locally
+
+- **Date**: 2026-12-19
+- **Problem**: the development machine has no Rust toolchain (no `rustup`, `cargo`, MSVC Build Tools), and installing
+  `rustup` from the session was blocked by the permission system. Code that is never compiled is worse than no code.
+- **Options**:
+  - A. Install `rustup` on the host (GNU or MSVC host). Fastest builds; needs the user's approval and, for MSVC, a
+    multi-GB Build Tools install.
+  - B. Build and test inside a throwaway `rust:1` Docker container that mounts the worktree, with the target folder and
+    registry in named volumes. Nothing installed on the host; Linux, like CI; a little slower.
+  - C. Write without compiling and let GitHub Actions find the errors. No local feedback loop.
+- **Chosen**: ⭐ **B**. Same OS as CI, nothing on the host, and every crate with a C dependency builds. Nothing in the
+  repository depends on it: CI and any developer with `rustup` run plain `cargo`.
+
+## 2. Workspace layout and crate granularity
+
+- **Date**: 2026-12-19
+- **Problem**: .NET ships one NuGet package per family and adapter, Node one npm package each. Rust can split the same
+  way or put adapters behind Cargo features.
+- **Options**:
+  - A. One crate per package, like .NET and Node: `tars-caching`, `tars-caching-redis`... Names line up across
+    languages; each adapter's heavy client (redis, lapin, sqlx) is a separate dependency.
+  - B. One crate per family, adapters as Cargo features (`tars-caching = { features = ["redis"] }`). Fewer crates; a
+    feature matrix to test.
+  - C. One `tars` crate with features for everything. Simplest to depend on; slow builds, everything versioned as one.
+- **Chosen**: ⭐ **A**, with one relaxation: a framework adapter that is a few lines (an axum layer) lives in the
+  family's crate behind no feature, since axum is the only web framework (see 4). Crates live in `rust/crates/`, examples
+  in `rust/examples/`, one Cargo workspace in `rust/Cargo.toml`.
+
+## 3. Async runtime
+
+- **Date**: 2026-12-19
+- **Problem**: async code has to run on some executor, and the request context (see 7) is tied to it.
+- **Options**:
+  - A. tokio. The de-facto runtime: axum, tonic, sqlx, redis, lapin all run on it.
+  - B. smol / async-std. Smaller; async-std is discontinued and most clients need tokio anyway.
+  - C. Runtime-agnostic crates. Most flexible; every clock, spawn and task-local needs an abstraction.
+- **Chosen**: ⭐ **A**. Every client library the families need is tokio-first.
+
+## 4. Web framework
+
+- **Date**: 2026-12-19
+- **Problem**: the HTTP families (Problem Details, context, user context, health, rate limit, idempotency, webhooks)
+  need a server integration. Node supports four frameworks; .NET has one.
+- **Options**:
+  - A. axum, with the cross-cutting pieces as tower layers. The roadmap's choice; tower layers also work in tonic and
+    any hyper/tower server.
+  - B. actix-web. Mature and fast; its own actor runtime and middleware model, not tower.
+  - C. Framework-neutral functions plus adapters for both. Like Node; twice the adapter code for a learning project.
+- **Chosen**: ⭐ **A**. Framework-neutral logic (the spec rules) stays in plain functions, so another adapter can be
+  added later without touching them.
+
+## 5. Error model
+
+- **Date**: 2026-12-19
+- **Problem**: .NET throws `TarsException`s and Node throws `TarsError`; Rust has no exceptions.
+- **Options**:
+  - A. One `TarsError` struct (type, code, detail, field errors) returned in `Result`, converted to Problem Details by
+    the HTTP crate (`IntoResponse`) and to `google.rpc.Status` by the gRPC crate. Crates with their own failure modes
+    (protocol parsing, I/O) use a `thiserror` enum that converts into `TarsError` where it reaches a client.
+  - B. `anyhow::Error` everywhere, downcasting at the edge. Less typing; the type of a failure is lost in signatures.
+  - C. One big enum of every error of every family. Exhaustive matching; every family edits one shared type.
+- **Chosen**: ⭐ **A**. It is the spec's model (the type decides the status) in Rust's idiom.
+
+## 6. Composition (the DI question)
+
+- **Date**: 2026-12-19
+- **Problem**: .NET has one `AddTars*` method per registered item on `IServiceCollection`; Node has descriptors that work
+  with or without Awilix. Rust has no standard container.
+- **Options**:
+  - A. No container: each family exposes plain constructors and traits; the application wires them with `Arc<dyn Trait>`
+    and puts what handlers need in axum's `State`. What .NET registers, Rust passes.
+  - B. A DI crate (`shaku`, `inject`). Closer to .NET; uncommon in Rust, more macros, little gain.
+  - C. A `tars-di` crate of our own with a type map. Mirrors Node's descriptors; nobody in Rust would expect it.
+- **Chosen**: ⭐ **A**. There is no `tars-di` crate. Each crate's docs have a **Composition** section in place of .NET's
+  **Registration** section: what to construct and what it needs.
+
+## 7. Request context propagation
+
+- **Date**: 2026-12-19
+- **Problem**: correlation id, user, tenant and the unit of work travel with a request through every `.await`
+  (AsyncLocalStorage in Node, `AsyncLocal` in .NET).
+- **Options**:
+  - A. `tokio::task_local!`, one per crate (context, user, tenant, unit of work), set by a tower layer.
+    Matches the other languages; a spawned task does not inherit it (it must be passed or re-scoped).
+  - B. Pass a context argument everywhere. Explicit; every signature grows.
+  - C. Store it on `tracing` spans. Already propagated for logs; reading values back from spans is awkward and slow.
+- **Chosen**: ⭐ **A**.
+
+## 8. Configuration
+
+- **Date**: 2026-12-19
+- **Problem**: the other implementations read `TARS__SECTION__KEY` environment variables into typed settings and fail at
+  startup when one is wrong.
+- **Options**:
+  - A. A small `tars-config` crate: environment variables into a JSON tree with the Node naming rules, then serde into
+    the application's type, strings parsed as numbers and booleans when the type asks.
+  - B. The `config` crate. Files, layering, many sources; its env naming differs from .NET/Node and needs setup.
+  - C. `figment`. Similar to B; same naming mismatch.
+- **Chosen**: ⭐ **A**. About 150 lines and the same names the .NET and Node services read, so one `.env` configures
+  all three.
+
+## 9. Releases and packaging
+
+- **Date**: 2026-12-19
+- **Problem**: .NET and Node release with semantic-release per language (`dotnet-v*`, `node-v*` tags) and publish to
+  GitHub Packages. GitHub Packages has no Cargo registry.
+- **Options**:
+  - A. Release to crates.io with `rust-v*` tags now. Public, versioned; needs a crates.io token and the `tars-*` names,
+    several of which are taken by unrelated crates, so a rename (`pottmayer-tars-*`) first.
+  - B. No registry: consumers use git dependencies pinned to a `rust-v*` tag. No token; Cargo resolves a whole
+    workspace from git fine.
+  - C. Defer releases: CI only, every crate `publish = false`, version `0.1.0`, until the slice proves worth it
+    (roadmap stage 6).
+- **Chosen**: ⭐ **C**. The roadmap calls Rust a learning project with parity "only if the slice proves worth it";
+  choosing a registry and crate names is the user's call. When it is made, B needs only a tag step in a
+  `release-rust.yml` like the Node one, and A additionally the rename.
+
+## 10. Lockfile, edition and minimum Rust version
+
+- **Date**: 2026-12-19
+- **Problem**: whether to commit `Cargo.lock`, and which edition and MSRV to target.
+- **Options**:
+  - A. Commit `Cargo.lock`, edition 2024, `rust-version = 1.85` (the first with edition 2024). Reproducible CI
+    (`--locked`), Dependabot updates it like `pnpm-lock.yaml`.
+  - B. No lockfile (the old advice for libraries). Catches breakage from new dependency versions; CI not reproducible.
+  - C. Edition 2021 for a lower MSRV. Wider reach; nobody consumes these crates yet.
+- **Chosen**: ⭐ **A**.
+
+## 11. Cryptography library
+
+- **Date**: 2026-12-19
+- **Problem**: tokens (ES256, HS256), protected data (AES-256-GCM), webhooks (HMAC, Ed25519, ECDSA P-256, RSA-PSS),
+  TOTP (HMAC-SHA1) and passkeys need primitives.
+- **Options**:
+  - A. RustCrypto (`p256`, `ed25519-dalek`, `rsa`, `hmac`, `sha1`, `sha2`, `aes-gcm`). Pure Rust, every algorithm of
+    the spec, builds anywhere; `rsa` had a timing advisory (RUSTSEC-2023-0071) that matters only for private-key
+    operations on attacker-timed paths.
+  - B. `ring` / `aws-lc-rs`. Fast, audited; no RSA-PSS signing with SHA-512 and arbitrary keys in ring's API, C/asm
+    build.
+  - C. OpenSSL bindings. Everything; a system dependency and its versions.
+- **Chosen**: ⭐ **A**. One family of crates for every algorithm the spec names. JWS (compact serialization) is a few
+  lines over it, so tokens don't need a JWT crate (see the tokens decision).

@@ -74,6 +74,7 @@ versioned and released on its own (tags `dotnet-v*`, `node-v*`).
 - `dotnet/`: the `Pottmayer.Tars.*` NuGet packages (solution, sources, tests, docs, release config).
 - `spec/`: contracts that cross process boundaries, plus conformance vectors every implementation tests against. Read [spec/README.md](spec/README.md) before changing anything that another service or a frontend reads (HTTP responses, events, tokens, permissions, headers).
 - `node/` (planned): the `@leonardopottmayer/tars-*` npm packages.
+- `rust/`: the `tars-*` crates (Cargo workspace, crates, examples, docs, [rust/DECISIONS.md](rust/DECISIONS.md)); tags `rust-v*` once released.
 
 Commit scopes name the folder first: `feat(dotnet/messaging): ...`, `feat(node/caching): ...`, `feat(spec): ...`.
 

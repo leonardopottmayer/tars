@@ -1,0 +1,13 @@
+[package]
+name = "tars-context"
+description = "The Tars request context on a tokio task-local: correlation id (X-Correlation-ID) and trace id (traceparent)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+tokio.workspace = true
+uuid.workspace = true

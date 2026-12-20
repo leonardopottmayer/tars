@@ -1,0 +1,25 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+repository = "https://github.com/leonardopottmayer/tars"
+publish = false
+
+[workspace.dependencies]
+# Tars crates
+tars-core = { path = "crates/tars-core" }
+tars-conformance = { path = "crates/tars-conformance" }
+tars-context = { path = "crates/tars-context" }
+tars-config = { path = "crates/tars-config" }
+
+# Third party
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync", "time"] }
+uuid = { version = "1", features = ["v4", "v7"] }

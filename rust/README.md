@@ -1,0 +1,43 @@
+# Tars for Rust
+
+The `tars-*` crates: the Rust side of the Tars ecosystem, following the same [spec](../spec/README.md) as the .NET
+packages in [`dotnet/`](../dotnet/README.md) and the npm packages in [`node/`](../node/README.md), so a Rust service
+reads the errors, events, tokens and headers of the others, and they read its own. Every crate's tests run the
+conformance vectors of [`spec/conformance/`](../spec/conformance).
+
+Started as roadmap stage 6. The choices behind it are in [DECISIONS.md](DECISIONS.md).
+
+## Crates
+
+| Crate | What it gives | Docs |
+|---|---|---|
+| `tars-core` | error types and their status codes, error codes (`Area.PascalCase`), Problem Details (RFC 9457), decimal strings | [core](docs/core.md) |
+| `tars-context` | the request context on a tokio task-local: correlation id (`X-Correlation-ID`) and trace id (`traceparent`) | [core](docs/core.md) |
+| `tars-config` | typed configuration from `TARS__SECTION__KEY` environment variables, the names .NET and Node read | [core](docs/core.md) |
+
+`tars-conformance` is test support only: it reads the vector files.
+
+## Spec contracts
+
+| Contract | Version | Status in Rust |
+|---|---|---|
+| JSON | v1 | decimal strings (vectors pass) |
+| HTTP responses | v1 | error types, codes, Problem Details (vectors pass) |
+
+## Building
+
+```sh
+cd rust
+cargo fmt --all --check
+cargo clippy --workspace --all-targets
+cargo test --workspace
+```
+
+Tests that need a server (Redis, RabbitMQ, PostgreSQL) skip without its URL: `REDIS_URL`, `RABBITMQ_URL`,
+`POSTGRES_URL`, as in `.github/workflows/ci-rust.yml`.
+
+## Composition
+
+There is no container (decision 6): each crate gives constructors and traits, the application builds what it needs
+once at startup and hands it to axum as `State`. Each crate's doc has a **Composition** section saying what to build
+and what it needs.
