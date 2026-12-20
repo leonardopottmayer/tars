@@ -1,0 +1,21 @@
+[package]
+name = "tars-observability"
+description = "Tars observability over tracing: a span per HTTP request with tars.correlation_id, and JSON logs that carry it."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+axum.workspace = true
+futures.workspace = true
+tars-context.workspace = true
+tower.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+tars-http.workspace = true
+tokio.workspace = true

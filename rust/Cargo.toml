@@ -30,6 +30,7 @@ tars-messaging = { path = "crates/tars-messaging" }
 tars-messaging-rabbitmq = { path = "crates/tars-messaging-rabbitmq" }
 tars-data = { path = "crates/tars-data" }
 tars-webhooks = { path = "crates/tars-webhooks" }
+tars-observability = { path = "crates/tars-observability" }
 tars-caching = { path = "crates/tars-caching" }
 tars-caching-redis = { path = "crates/tars-caching-redis" }
 
@@ -55,6 +56,8 @@ http = "1"
 http-body-util = "0.1"
 tokio-executor-trait = "2"
 tokio-reactor-trait = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 tower = { version = "0.5", features = ["util"] }
 redis = { version = "0.32", default-features = false, features = ["tokio-comp", "connection-manager", "script"] }
 serde = { version = "1", features = ["derive"] }

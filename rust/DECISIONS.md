@@ -277,3 +277,47 @@ trade-off, the one chosen (⭐) and why. Newest at the bottom; an entry that a l
   - C. Verification only. A Rust service could receive but never send.
 - **Chosen**: ⭐ **A**. RFC 9421 waits for a receiver that asks for it. The endpoint store and the attempt loop over
   the outbox are left to the application: `deliver` returns the outcome and the delay before the next attempt.
+
+## 22. Observability over tracing
+
+- **Date**: 2026-12-19
+- **Problem**: .NET and Node start OpenTelemetry (traces, metrics, logs, OTLP) and put `tars.correlation_id` on the
+  request span and log lines. Rust's OpenTelemetry crates (`opentelemetry`, `-otlp`, `-sdk`, `tracing-opentelemetry`)
+  release in lockstep and break often between minor versions.
+- **Options**:
+  - A. `tracing` only: a span per request with the method, path, status and `tars.correlation_id`, and JSON logs that
+    carry the span's fields. Export is the app's: adding `tracing-opentelemetry` to its subscriber exports the same
+    spans. No pinned OTel versions in Tars.
+  - B. A or plus an `init` that wires OTLP from the `OTEL_*` variables. Parity with Node's `startObservability`; Tars
+    pins four fast-moving crates and every app inherits their versions.
+  - C. Nothing: apps use `tower-http`'s `TraceLayer`. No correlation id on spans.
+- **Chosen**: ⭐ **A**. The trace id still reaches Problem Details through `tars_context::set_trace_id_source` once an
+  app installs OpenTelemetry.
+
+## 23. Families not ported in this pass
+
+- **Date**: 2026-12-19
+- **Problem**: the Node stage also covers gRPC, realtime, passkeys, the identity provider (OAuth/OIDC server, SCIM,
+  SAML), feature flags, communication (email, Telegram) and AI (Gemini, MCP). Each is a large surface; porting them
+  all at once would leave each one shallow.
+- **Options**:
+  - A. Port the contracts every service touches (errors, context, config, cache, HTTP, health, tokens, user context,
+    permissions, protected data, TOTP, tenants, rate limits, idempotency, events and RabbitMQ, outbox/inbox, webhooks,
+    observability) and defer the rest, each with what it needs.
+  - B. Thin crates for everything: the pure rules each spec's vectors check, without servers or adapters. Every
+    vector file green; much of it unusable without the server half.
+  - C. Stop and ask which families matter. Blocks the work.
+- **Chosen**: ⭐ **A**. Deferred, and what each needs:
+  - **gRPC** (spec/grpc.md, grpc.json): tonic, the status mapping and `grpc-status-details-bin` (`google.rpc.Status`
+    with `ErrorInfo`/`BadRequest`, via `prost`/`tonic-types`), interceptors for context, tenant and token, and the
+    Node interop test (`TARS_DOTNET_GRPC_EXAMPLE` has a Rust twin to add).
+  - **Realtime** (realtime.json): SSE with replay over axum, the Redis backplane.
+  - **Passkeys** (passkeys.json): WebAuthn ceremonies; `webauthn-rs` behind the Tars store and options, checked
+    against the vectors.
+  - **Identity provider, SCIM, SAML**: the OAuth/OIDC server (PKCE, DPoP, device flow, client ID metadata), SCIM
+    filters and patches, SAML requests and signatures (XML-DSig); together the largest family.
+  - **Feature flags**: an OpenFeature provider (`open-feature` crate) answering `Tars.FeatureDisabled`.
+  - **Communication**: email over SMTP (`lettre`), Telegram over reqwest.
+  - **AI**: Gemini over reqwest, MCP over `rmcp`.
+  - Also deferred within ported families: Kafka (19), SQLite/MySQL/MongoDB (20), RFC 9421 (21), OTLP setup (22), the
+    identity sign-in flow (16), OpenAPI helpers (13), releases (9).
