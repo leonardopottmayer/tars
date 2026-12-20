@@ -42,6 +42,8 @@ go get github.com/leonardopottmayer/tars/go@latest
 | `scim` | SCIM filters, matching and PatchOp (the endpoints are deferred) |
 | `passkeys` | WebAuthn registration and sign-in with discoverable passkeys (go-webauthn), single-use ceremonies, clone detection |
 | `totp` | two-factor sign-in with an authenticator app (RFC 6238): enrollment URI, drift, no replay, recovery codes |
+| `email` | e-mail through SMTP (`net/smtp`, STARTTLS or implicit TLS) or a logging sender |
+| `telegram` | the Telegram Bot API for named bots: messages with inline buttons, voice notes, polling, webhooks with the secret token, downloads, errors that say whether to retry |
 | `caching`, `caching/redis` | a cache with atomic `SetIfAbsent` and `Increment`, in memory or Redis (go-redis), keys shared with .NET and Node |
 
 ## Contracts supported
