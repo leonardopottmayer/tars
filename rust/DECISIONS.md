@@ -247,3 +247,18 @@ trade-off, the one chosen (⭐) and why. Newest at the bottom; an entry that a l
     CI for a transport no Rust service needs yet.
 - **Chosen**: ⭐ **A**. The `Transport` trait's `keyed_routing() == false` path is already there for a Kafka transport.
   Reconnecting is left to the process (lapin doesn't reconnect); the readiness check reports a dropped connection.
+
+## 20. Unit of work and databases
+
+- **Date**: 2026-12-19
+- **Problem**: .NET and Node hide the transaction behind an ambient unit of work and support many databases and ORMs
+  (EF Core; pg, mysql, sqlite, mssql, oracle, Prisma, Drizzle...) plus MongoDB.
+- **Options**:
+  - A. sqlx on PostgreSQL, the transaction passed explicitly (`&mut PgConnection`), no unit-of-work type. Idiomatic
+    Rust (the borrow checker already guarantees one transaction per call); one database, the one the services use.
+  - B. A task-local unit of work like Node's. Mirrors the API; hides which connection a query runs on, and sqlx
+    transactions can't be shared across a task-local without a mutex.
+  - C. Every sqlx backend (Postgres, MySQL, SQLite) behind a dialect layer. Parity; three times the SQL and tests for
+    databases no Rust service uses.
+- **Chosen**: ⭐ **A**. SQLite, MySQL and MongoDB are deferred; the tables are spec/sql's, so a relay in any language can
+  drain an outbox another wrote. The inbox claims with `ON CONFLICT DO NOTHING`, so concurrent deliveries need no retry.

@@ -27,6 +27,7 @@ Started as roadmap stage 6. The choices behind it are in [DECISIONS.md](DECISION
 | `tars-idempotency` | `Idempotency-Key`: a retried POST or PATCH gets the first answer again | [requests](docs/requests.md) |
 | `tars-messaging` | event names, routing keys, Tars envelope and CloudEvents, a bus with retries and dead letters | [messaging](docs/messaging.md) |
 | `tars-messaging-rabbitmq` | the RabbitMQ transport (lapin), with the .NET and Node topology | [messaging](docs/messaging.md) |
+| `tars-data` | the transactional outbox, its relay and the inbox on PostgreSQL (sqlx) | [data](docs/data.md) |
 | `tars-health` | `/health/live` and `/health/ready` in health+json, checks in parallel with a timeout | [health](docs/health.md) |
 
 `tars-conformance` is test support only: it reads the vector files.
@@ -43,6 +44,7 @@ Started as roadmap stage 6. The choices behind it are in [DECISIONS.md](DECISION
 | Protected data | v1 | vectors pass |
 | TOTP | v1 | vectors pass |
 | Events | v1 | event names, routing keys and envelope vectors pass |
+| SQL tables | v1 | the outbox and inbox DDL is what the PostgreSQL test runs |
 | Headers | v1 | correlation, tenant, idempotency and rate limit vectors pass |
 
 ## Building

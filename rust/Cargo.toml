@@ -28,6 +28,7 @@ tars-rate-limit = { path = "crates/tars-rate-limit" }
 tars-idempotency = { path = "crates/tars-idempotency" }
 tars-messaging = { path = "crates/tars-messaging" }
 tars-messaging-rabbitmq = { path = "crates/tars-messaging-rabbitmq" }
+tars-data = { path = "crates/tars-data" }
 tars-caching = { path = "crates/tars-caching" }
 tars-caching-redis = { path = "crates/tars-caching-redis" }
 
@@ -56,6 +57,7 @@ tower = { version = "0.5", features = ["util"] }
 redis = { version = "0.32", default-features = false, features = ["tokio-comp", "connection-manager", "script"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "uuid", "chrono"] }
 thiserror = "2"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync", "time"] }
 uuid = { version = "1", features = ["v4", "v7"] }
