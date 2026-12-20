@@ -274,3 +274,15 @@ refuses (it reads RSA keys only under `rsaEncryption`).
 - **C. Vectors only**: misses transport details (headers, URLs, encodings) the vectors don't pin.
 
 **Chosen: A ⭐.** Every Go example also has a Go-to-Go test that runs without .NET.
+
+## 23. TOTP engine
+
+**Problem.** Node and .NET put RFC 6238 behind an engine port with a library adapter (otpauth, Otp.NET).
+
+- **A. RFC 6238 in the package with the standard library** (HMAC-SHA1, dynamic truncation: 15 lines), no port.
+- **B. `pquerna/otp`**: the common Go library, but a dependency (and its own validation and drift rules to bypass)
+  for 15 lines the vectors pin.
+- **C. A port with an adapter, as in Node**: an interface with one implementation.
+
+**Chosen: A ⭐.** The credential store stays a port (`totp.Store`): its conditional updates are what stop a replay,
+and they belong to the application's database.
