@@ -8,14 +8,14 @@ import (
 	"strings"
 )
 
-//go:generate go run ../../internal/copysql ../../../spec/sql sql outbox inbox
+//go:generate go run ../../internal/copysql ../../../spec/sql sql outbox inbox webhooks
 
 //go:embed sql/*.sql
 var files embed.FS
 
 var comment = regexp.MustCompile(`(?m)--.*$`)
 
-// Schema is the DDL of a shared table (outbox, inbox) for a dialect, with {schema} replaced: the copy of
+// Schema is the DDL of a shared table (outbox, inbox, webhooks) for a dialect, with {schema} replaced: the copy of
 // spec/sql/{table}.{dialect}.sql this package ships.
 func Schema(table string, d Dialect, schema string) (string, error) {
 	b, err := files.ReadFile("sql/" + table + "." + d.Name + ".sql")

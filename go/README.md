@@ -31,13 +31,16 @@ go get github.com/leonardopottmayer/tars/go@latest
 | `data/mongodb` | the unit of work on MongoDB sessions, the outbox and inbox in collections |
 | `authorization` | permissions declared in code, roles with allow and deny (spec/permissions.md), a cached check, a feature flag per permission, API keys bounded by what they list, middleware |
 | `dataprotection` | secrets at rest with AES-256-GCM bound to a context, versioned keys: the format of .NET and Node |
+| `signatures` | the signature algorithms of spec/webhooks.md (hmac-sha256, ecdsa-p256-sha256, rsa-pss-sha512, ed25519) and trusted keys by id |
+| `httpsignatures` | HTTP Message Signatures (RFC 9421) and Content-Digest (RFC 9530): the signature base, a signer, a verifier |
+| `webhooks`, `webhooks/sqlwebhooks` | Standard Webhooks (v1, v2a) and the RFC 9421 webhook profile, a dispatcher with the spec's retry schedule, a receiver that drops duplicates, the endpoint and message tables shared with .NET and Node |
 | `caching`, `caching/redis` | a cache with atomic `SetIfAbsent` and `Increment`, in memory or Redis (go-redis), keys shared with .NET and Node |
 
 ## Contracts supported
 
 | Contract | Version |
 |---|---|
-| JSON, HTTP responses, tokens (verifying), events (Tars envelope, CloudEvents), protected data, permissions | v1 |
+| JSON, HTTP responses, tokens (verifying), events (Tars envelope, CloudEvents), protected data, permissions, webhooks | v1 |
 
 ## Tests
 

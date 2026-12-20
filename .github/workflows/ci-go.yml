@@ -100,10 +100,20 @@ jobs:
           until docker exec mongo mongosh --quiet --eval "db.adminCommand('ping').ok" >/dev/null 2>&1; do sleep 1; done
           docker exec mongo mongosh --quiet --eval "rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'localhost:27017'}]})"
 
+      # The .NET examples, for the tests that have the two implementations talk to each other.
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6.1.0
+        with:
+          global-json-file: dotnet/global.json
+
+      - name: Build the .NET webhooks example
+        run: dotnet build ../dotnet/examples/Pottmayer.Tars.Examples.Webhooks --configuration Release --output ${{ runner.temp }}/webhooks-example
+
       # The conformance tests read ../spec/conformance, the same vectors .NET and Node run.
       - name: Test
         run: go test -race ./...
         env:
+          TARS_DOTNET_WEBHOOKS_EXAMPLE: ${{ runner.temp }}/webhooks-example/Pottmayer.Tars.Examples.Webhooks.dll
           REDIS_URL: redis://localhost:6379
           RABBITMQ_URL: amqp://guest:guest@localhost:5672
           KAFKA_BROKERS: localhost:9092

@@ -226,3 +226,51 @@ folder (`go/`).
 - **B. Community drivers** (qmgo, mgm): wrappers over A.
 
 **Chosen: A ⭐.**
+
+## 19. HTTP Message Signatures (RFC 9421)
+
+**Problem.** The webhook profile needs RFC 9421 signing and verifying, plus Content-Digest (RFC 9530) and the
+structured-field dictionaries the headers use.
+
+- **A. Write it** (`httpsignatures`, ~500 lines with the structured-field subset), as Node did: exactly the
+  components, errors and verification order of spec/webhooks.md, tested on the RFC's own examples.
+- **B. A library** (`yaronf/httpsign`, `remitly-oss/httpsig-go`): less code, but their component support, `@query-param`
+  encoding and error cases differ from the vectors, and the profile checks (required components, tolerance, tag)
+  would still be ours.
+- **C. Wrap a library and patch around it**: the worst of both.
+
+**Chosen: A ⭐.** The vectors pin the behavior byte for byte; owning the code is the shortest way to match them.
+
+## 20. RSA-PSS keys
+
+**Problem.** RFC 9421's `test-key-rsa-pss` is a PKCS#8/SPKI key under the `id-RSASSA-PSS` OID, which Go's `crypto/x509`
+refuses (it reads RSA keys only under `rsaEncryption`).
+
+- **A. Unwrap the PKCS#1 key from the PKCS#8/SPKI envelope by hand** (`encoding/asn1`, 40 lines), then use `crypto/rsa`.
+- **B. Accept only `rsaEncryption` keys**: fails the RFC vectors and keys other stacks export.
+- **C. A third-party PKCS#8 parser**: a dependency for 40 lines.
+
+**Chosen: A ⭐.** The PSS parameters in the envelope are ignored: the algorithm (SHA-512, salt 64) comes from
+`rsa-pss-sha512`, as in .NET and Node.
+
+## 21. Webhook dispatcher concurrency
+
+**Problem.** A batch of leased deliveries goes to many endpoints; how much runs at once?
+
+- **A. The whole batch in goroutines**, bounded by `BatchSize` (50), as Node does with `Promise.all`.
+- **B. A worker pool with a per-endpoint limit**: fair to slow receivers, more code and options.
+- **C. One at a time**: one slow endpoint stalls everything.
+
+**Chosen: A ⭐**, marked with a `ponytail:` comment; B when one receiver can't take a batch.
+
+## 22. Interop tests
+
+**Problem.** The brief asks Go to join the cross-language tests. Node already tests against the .NET examples.
+
+- **A. Go against the .NET examples** (`TARS_DOTNET_*_EXAMPLE`, built in `ci-go.yml`), both directions; Go ↔ Node
+  follows, since both pass against .NET and the same vectors.
+- **B. Go against both .NET and Node**: also builds the Node workspace in the Go job (pnpm, a second toolchain) for
+  little extra coverage.
+- **C. Vectors only**: misses transport details (headers, URLs, encodings) the vectors don't pin.
+
+**Chosen: A ⭐.** Every Go example also has a Go-to-Go test that runs without .NET.

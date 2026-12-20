@@ -118,7 +118,7 @@ func scanLeased[R rows](r R, err error) ([]data.LeasedMessage, error) {
 		if err := json.Unmarshal([]byte(headers), &h); err != nil {
 			return nil, fmt.Errorf("sqldb: outbox row %s: headers: %w", l.ID, err)
 		}
-		t, err := scanTime(occurred)
+		t, err := ScanTime(occurred)
 		if err != nil {
 			return nil, err
 		}
@@ -130,7 +130,8 @@ func scanLeased[R rows](r R, err error) ([]data.LeasedMessage, error) {
 	return out, r.Err()
 }
 
-func scanTime(v any) (time.Time, error) {
+// ScanTime reads a time column: a time.Time, or the text SQLite and MySQL answer.
+func ScanTime(v any) (time.Time, error) {
 	switch t := v.(type) {
 	case time.Time:
 		return t.UTC(), nil
