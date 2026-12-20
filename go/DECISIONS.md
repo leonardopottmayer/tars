@@ -144,3 +144,16 @@ several logging libraries.
 - **C. No logging integration**: leaves the correlation id out of logs, against spec/headers.md.
 
 **Chosen: A ⭐.** Tars packages log through `slog` so any handler (zap, zerolog have slog handlers) receives them.
+
+## 12. JOSE / JWT library
+
+**Problem.** Verifying (and later issuing) ES256 access tokens, JWKS and DPoP proofs needs JWS and JWK support. Node
+uses `jose`, .NET `Microsoft.IdentityModel`.
+
+- **A. `github.com/go-jose/go-jose/v4`**: JWS, JWK/JWKS, JWT claims validation with leeway; small, maintained (used by
+  Dex, Kubernetes ecosystem). JWKS discovery and caching are ~100 lines of ours.
+- **B. `lestrrat-go/jwx/v3`**: everything including a refreshing JWKS cache, but a much larger API and dependency tree.
+- **C. `golang-jwt/jwt/v5` + `MicahParks/keyfunc`**: popular, but two libraries and no JWK generation/thumbprints for the
+  identity provider.
+
+**Chosen: A ⭐.**

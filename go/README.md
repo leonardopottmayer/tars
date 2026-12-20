@@ -22,13 +22,14 @@ go get github.com/leonardopottmayer/tars/go@latest
 | `config` | typed configuration from environment variables (`TARS__SECTION__KEY`), validated at startup |
 | `observability` | OpenTelemetry traces, metrics and logs from the `OTEL_*` variables, the correlation id on the server span and on every `slog` line as `tars.correlation_id` |
 | `web`, `web/openapi` | errors as Problem Details (RFC 9457), the mux's 404/405 as problems, panics as 500, JSON body decoding with field pointers, pagination headers, the optional envelope, the errors in an OpenAPI document |
+| `usercontext` | the current user from a verified access token (RFC 9068, ES256, JWKS through OpenID Connect Discovery), middleware answering 401 `invalid_token` |
 | `caching`, `caching/redis` | a cache with atomic `SetIfAbsent` and `Increment`, in memory or Redis (go-redis), keys shared with .NET and Node |
 
 ## Contracts supported
 
 | Contract | Version |
 |---|---|
-| JSON, HTTP responses | v1 |
+| JSON, HTTP responses, tokens (verifying) | v1 |
 
 ## Tests
 
