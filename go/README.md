@@ -1,0 +1,43 @@
+# Tars for Go
+
+The Go side of the Tars ecosystem: one module, `github.com/leonardopottmayer/tars/go`, with one package per family. It
+follows the same [spec](../spec/README.md) as [`dotnet/`](../dotnet/README.md) and [`node/`](../node/README.md), and
+its tests run the same conformance vectors in [`spec/conformance/`](../spec/conformance), so a Go service reads the
+errors, events, tokens and headers of a .NET or Node service, and the other way round.
+
+Everything is plain `net/http` (`http.Handler` middleware), so it works with the standard mux, chi, gorilla and any
+router built on `net/http`. There is no container: every family has constructors that take an `Options` struct, and
+the application wires them in `main`. Why these choices, and every other one: [DECISIONS.md](DECISIONS.md).
+
+```sh
+go get github.com/leonardopottmayer/tars/go@latest
+```
+
+## Packages
+
+| Package | What it gives |
+|---|---|
+| `core` | error types and codes (`Area.PascalCase`), the status of each type, Problem Details (RFC 9457), decimal strings |
+| `requestcontext` | the correlation id (`X-Correlation-ID`) and trace id (`traceparent`) on `context.Context`; middleware and an outgoing `http.RoundTripper` |
+| `config` | typed configuration from environment variables (`TARS__SECTION__KEY`), validated at startup |
+
+## Contracts supported
+
+| Contract | Version |
+|---|---|
+| JSON, HTTP responses | v1 |
+
+## Tests
+
+```sh
+cd go
+go test ./...
+```
+
+Tests that need a broker or a database read its URL from the same variables as Node (`REDIS_URL`, `RABBITMQ_URL`,
+`POSTGRES_URL`, ...) and skip without it.
+
+## Releases
+
+A Go module in a subfolder is versioned by tags named after the folder: `go/v0.1.0`. See decision 2 in
+[DECISIONS.md](DECISIONS.md).

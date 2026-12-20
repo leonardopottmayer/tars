@@ -1,0 +1,119 @@
+# Decisions (Go)
+
+Every choice made while writing the Go implementation, for review. Each entry: the problem, the options with their
+trade-offs, the one chosen (⭐) and why. All dated 2026-12-19 unless marked otherwise.
+
+## 1. Module layout
+
+**Problem.** Go versions and downloads by module. The families have very different dependencies (Redis, RabbitMQ,
+Kafka, MongoDB, gRPC, OpenTelemetry), and the layout decides how many modules a consumer resolves and how many tags a
+release creates.
+
+- **A. One module** (`go/go.mod`), one package per family. One version, one tag per release, one `go.sum`. A consumer's
+  `go.mod` lists every dependency of the module, but Go only downloads and builds those of the packages it imports
+  (module graph pruning, Go ≥ 1.17).
+- **B. A module per family** with a `go.work`, like the npm packages. Each family versioned on its own, minimal
+  `go.mod` for consumers; but dozens of tags per release, inter-module `replace`/version bumps, and much more release
+  tooling.
+- **C. A module for the core plus one per heavy adapter** (redis, rabbitmq, kafka, mongodb, grpc). Fewer modules than
+  B, but still multi-tag releases and cross-module version pinning.
+
+**Chosen: A ⭐.** Same "one implementation, one version" model as `dotnet-v*` and `node-v*`, the least release
+machinery, and pruning keeps unused adapters out of a consumer's build. Revisit with C if a consumer complains about
+the size of `go.mod`.
+
+## 2. Module path, tags and releases
+
+**Problem.** The other implementations release with `dotnet-v*` and `node-v*` tags through semantic-release. The Go
+toolchain only resolves a module in a subfolder from tags prefixed with that folder.
+
+- **A. Path `github.com/leonardopottmayer/tars/go`, tags `go/vX.Y.Z`**: what `go get` needs; breaks the `<lang>-v*`
+  naming pattern of the repository.
+- **B. Tags `go-vX.Y.Z`** like the others: consistent, but `go get` can't resolve them; consumers would need
+  pseudo-versions.
+- **C. A vanity path** (`tars.pottmayer.dev/go`) with a redirect: nicer import path, but a server to maintain.
+
+**Chosen: A ⭐.** The only option that works with the Go proxy without infrastructure. The release workflow (a
+semantic-release for `go/`, writing `go/CHANGELOG.md` and tagging `go/vX.Y.Z`, like `release-node.yml`) is **deferred**:
+it pushes to `main` with the release bot, so it should be added in its own reviewed change; Go needs no package upload,
+a tag is a release.
+
+## 3. Go version
+
+**Problem.** The minimum Go version in `go.mod` limits who can use the module and which standard library features the
+code can use.
+
+- **A. 1.25**: the oldest supported release at the time of writing; has `http.ServeMux` patterns (1.22), `log/slog`,
+  `crypto/ecdh`, `iter`, `testing/synctest`.
+- **B. 1.26** (the installed toolchain): newest features, but drops consumers still on 1.25.
+- **C. 1.22**: the oldest with mux patterns; out of support.
+
+**Chosen: A ⭐.** Both supported Go releases can build it.
+
+## 4. Error model
+
+**Problem.** .NET and Node throw a `TarsError` whose type decides the status. Go returns errors.
+
+- **A. One `*core.Error` struct** (type, code, detail, field errors, cause) found with `errors.As`; anything else is
+  unexpected. Mirrors the other implementations one-to-one and wraps with `%w`.
+- **B. Sentinel errors per code** (`var ErrNotFound = ...`) with `errors.Is`: idiomatic for fixed errors, but the code and
+  detail of an application error are data, not identity.
+- **C. A `Result[T]` type**: foreign to Go.
+
+**Chosen: A ⭐.**
+
+## 5. Request context
+
+**Problem.** Node keeps the correlation id, the user and the tenant on `AsyncLocalStorage`, .NET on scoped services. Go
+has no ambient storage.
+
+- **A. `context.Context` values**, set by `net/http` middleware and gRPC interceptors, read with `requestcontext.From(ctx)`,
+  `usercontext.From(ctx)`, ... The Go way; every function that needs them takes a `ctx`.
+- **B. Goroutine-local storage** (via runtime hacks): no.
+
+**Chosen: A ⭐.** The package is named `requestcontext` (not `context`) to avoid shadowing the standard library.
+
+## 6. Configuration
+
+**Problem.** .NET binds `IConfiguration`, Node validates environment variables with Zod. Go needs typed configuration
+from the same `TARS__SECTION__KEY` variables.
+
+- **A. `github.com/caarlos0/env`** behind a two-function `config.Load[T]`: struct tags, nested prefixes, required values,
+  defaults, durations; plus an optional `Validate() error`. Small, maintained, no transitive dependencies.
+- **B. Viper**: files, flags and env, but heavy and with many transitive dependencies.
+- **C. Our own reflection walker**: no dependency, ~150 lines to maintain.
+
+**Chosen: A ⭐.**
+
+## 7. Dependency injection
+
+**Problem.** .NET has `AddTars*` per registration; Node has `tars-di` descriptors with Awilix and NestJS adapters. Go
+programs wire dependencies by hand.
+
+- **A. No container**: every family has `New...(Options)` constructors; the application wires them in `main`.
+- **B. Adapters for `uber-go/fx` or `google/wire`**: matches "works with a container" in Node, but few Go services use
+  one, and each adapter is code to keep in step.
+
+**Chosen: A ⭐.** There is no `di` package. The one-registration-per-item rule becomes one constructor per item.
+
+## 8. HTTP integration
+
+**Problem.** Node ships adapters for Express, Fastify, NestJS and Next.js. Go has the standard library and routers on
+top of it (chi, gorilla), plus frameworks with their own context (gin, echo, fiber).
+
+- **A. `net/http` only**: middleware `func(http.Handler) http.Handler` and helpers on `http.ResponseWriter`; chi and
+  gorilla use them as they are, gin and echo through their `net/http` wrappers.
+- **B. A sub-package per framework** (gin, echo, fiber): more surface, more dependencies.
+
+**Chosen: A ⭐.** Framework adapters can come when an application needs one.
+
+## 9. CI
+
+**Problem.** The Go job must fail on unformatted code, suspicious constructs and failing tests, in the style of
+`ci-dotnet.yml` and `ci-node.yml`.
+
+- **A. `gofmt -l`, `go vet`, `go build`, `go test -race`**, with the same service containers as Node for the
+  integration tests.
+- **B. A plus golangci-lint**: more checks, but another pinned tool and its configuration to agree on.
+
+**Chosen: A ⭐.** golangci-lint can be added later without code changes.
