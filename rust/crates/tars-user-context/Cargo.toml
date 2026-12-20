@@ -1,0 +1,21 @@
+[package]
+name = "tars-user-context"
+description = "The current Tars user from a verified access token (RFC 9068, keys from OpenID Connect Discovery), on a tokio task-local, for axum."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+axum.workspace = true
+futures.workspace = true
+tars-core.workspace = true
+tars-http.workspace = true
+tars-identity.workspace = true
+tokio.workspace = true
+tower.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

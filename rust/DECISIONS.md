@@ -184,3 +184,39 @@ trade-off, the one chosen (⭐) and why. Newest at the bottom; an entry that a l
     extractors still slip through.
   - C. `tower-http`'s `CatchPanicLayer` plus B. More dependencies for the same result.
 - **Chosen**: ⭐ **A**, plus a Tars `Json` extractor so body errors carry field pointers instead of a generic 400.
+
+## 15. JWT implementation
+
+- **Date**: 2026-12-19
+- **Problem**: tokens need ES256 and HS256 JWS, JWK parsing and the exact checks of spec/tokens.md (`typ: at+jwt`,
+  algorithm allow-list, skew, required claims).
+- **Options**:
+  - A. `jsonwebtoken`. The most used crate; its crypto backend is `ring` or `aws-lc-rs`, `typ` checking is manual, JWK
+    support partial.
+  - B. `josekit`. Complete JOSE; OpenSSL underneath.
+  - C. JWS compact over RustCrypto (`p256`, `hmac`) in tars-identity: about 150 lines, every check visible, the same
+    crypto as the rest (decision 11).
+- **Chosen**: ⭐ **C**. The token vectors pass, including `alg: none`, HS256 against an ES256 verifier and unknown `kid`.
+
+## 16. Scope of tars-identity in Rust
+
+- **Date**: 2026-12-19
+- **Problem**: .NET's and Node's identity packages also hold refresh tokens with rotation and reuse detection,
+  revocation, magic links and the sign-in endpoints, all over the application's user store.
+- **Options**:
+  - A. The token contract only: issuing, JWKS, discovery and verification. What crosses process boundaries; a Rust
+    service can verify tokens from the .NET or Node issuer and issue its own.
+  - B. Port the whole sign-in flow. Parity; a lot of endpoint code a learning slice doesn't need.
+  - C. Verification only. The smallest; a Rust service could never issue.
+- **Chosen**: ⭐ **A**. The sign-in flow is deferred until a Rust service owns sign-in.
+
+## 17. TOTP engine
+
+- **Date**: 2026-12-19
+- **Problem**: .NET and Node put TOTP behind a swappable engine (Otp.NET, otpauth) with an adapter package.
+- **Options**:
+  - A. A `totp-rs` adapter crate, like the other languages. Mirrors the layout; another dependency for ~30 lines.
+  - B. RFC 6238 in tars-totp itself (HMAC-SHA1, dynamic truncation), the service over a `TotpStore` trait. One crate,
+    the vectors check it.
+  - C. Both: own code plus an optional engine seam. Flexibility nobody asked for.
+- **Chosen**: ⭐ **B**.
