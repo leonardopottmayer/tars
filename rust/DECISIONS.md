@@ -146,3 +146,16 @@ trade-off, the one chosen (⭐) and why. Newest at the bottom; an entry that a l
   - C. OpenSSL bindings. Everything; a system dependency and its versions.
 - **Chosen**: ⭐ **A**. One family of crates for every algorithm the spec names. JWS (compact serialization) is a few
   lines over it, so tokens don't need a JWT crate (see the tokens decision).
+
+## 12. Async methods on trait objects
+
+- **Date**: 2026-12-19
+- **Problem**: ports such as `CacheBackend`, `MessageTransport` or `OutboxStore` are used as `Arc<dyn Trait>` (decision 6),
+  and native `async fn` in traits (Rust 1.75) is not object-safe.
+- **Options**:
+  - A. The `async-trait` crate: boxes each future; one attribute per trait and impl. Universal, a heap allocation per
+    call (negligible next to I/O).
+  - B. Native `async fn` in traits with generics instead of `dyn`. No allocation; every consumer becomes generic over
+    the backend, which spreads type parameters through applications.
+  - C. Hand-written `Pin<Box<dyn Future>>` return types. Same cost as A without the macro, much noisier.
+- **Chosen**: ⭐ **A**. Simple signatures for applications; revisit when `dyn` async traits are stable in Rust.

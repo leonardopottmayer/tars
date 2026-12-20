@@ -14,6 +14,8 @@ Started as roadmap stage 6. The choices behind it are in [DECISIONS.md](DECISION
 | `tars-core` | error types and their status codes, error codes (`Area.PascalCase`), Problem Details (RFC 9457), decimal strings | [core](docs/core.md) |
 | `tars-context` | the request context on a tokio task-local: correlation id (`X-Correlation-ID`) and trace id (`traceparent`) | [core](docs/core.md) |
 | `tars-config` | typed configuration from `TARS__SECTION__KEY` environment variables, the names .NET and Node read | [core](docs/core.md) |
+| `tars-caching` | a cache contract with JSON values, atomic `set_if_absent` and `increment`, an in-memory backend | [caching](docs/caching.md) |
+| `tars-caching-redis` | the Redis backend, sharing keys and values with .NET and Node | [caching](docs/caching.md) |
 
 `tars-conformance` is test support only: it reads the vector files.
 
