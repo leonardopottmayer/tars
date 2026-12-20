@@ -31,6 +31,7 @@ go get github.com/leonardopottmayer/tars/go@latest
 | `data/sqldb` | the unit of work over `database/sql`, the outbox and inbox in the tables shared with .NET and Node (spec/sql) for PostgreSQL, MySQL, SQL Server, SQLite and Oracle, with any driver |
 | `data/mongodb` | the unit of work on MongoDB sessions, the outbox and inbox in collections |
 | `authorization` | permissions declared in code, roles with allow and deny (spec/permissions.md), a cached check, a feature flag per permission, API keys bounded by what they list, middleware |
+| `featureflags` | global switches declared in code with parents, stored overrides behind a cache, an OpenFeature provider, 404 `Tars.FeatureDisabled` middleware |
 | `dataprotection` | secrets at rest with AES-256-GCM bound to a context, versioned keys: the format of .NET and Node |
 | `signatures` | the signature algorithms of spec/webhooks.md (hmac-sha256, ecdsa-p256-sha256, rsa-pss-sha512, ed25519) and trusted keys by id |
 | `httpsignatures` | HTTP Message Signatures (RFC 9421) and Content-Digest (RFC 9530): the signature base, a signer, a verifier |
