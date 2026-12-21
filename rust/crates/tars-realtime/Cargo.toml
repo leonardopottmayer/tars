@@ -1,0 +1,31 @@
+[package]
+name = "tars-realtime"
+description = "Tars realtime: messages pushed over Server-Sent Events and WebSocket (axum), targets, replay on reconnect, client requests with tars.ack / tars.error, and the Backplane and ReplayStore ports."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+async-trait.workspace = true
+axum = { workspace = true, features = ["ws"] }
+chrono.workspace = true
+futures.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tars-context.workspace = true
+tars-core.workspace = true
+tars-http.workspace = true
+tars-messaging.workspace = true
+tars-multitenancy.workspace = true
+tars-user-context.workspace = true
+tokio.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tars-conformance.workspace = true
+reqwest = { workspace = true, features = ["stream"] }
+tokio-tungstenite = "0.28"
+tower.workspace = true

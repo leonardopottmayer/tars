@@ -349,3 +349,19 @@ trade-off, the one chosen (⭐) and why. Newest at the bottom; an entry that a l
   - C. One crate with SMTP inside. Every app that only logs e-mails builds lettre.
 - **Chosen**: ⭐ **A**. Same split and same behavior as Node; another e-mail provider is one `impl EmailSender`, and a
   fake bot is one `impl TelegramClient`.
+
+## 26. Realtime on axum, backplane and replay as ports
+
+- **Date**: 2026-12-20
+- **Problem**: realtime needs SSE and WebSocket endpoints, a hub that matches targets, replay on reconnect and a
+  backplane between instances (Redis pub/sub in .NET and Node). Frames must match the vectors byte for byte, payload
+  key order included, and `serde_json` sorts object keys by default.
+- **Options**:
+  - A. `tars-realtime` with the hub, the `Backplane` and `ReplayStore` traits (in-memory defaults) and both endpoints
+    on axum, writing the SSE frames itself; `tars-realtime-redis` as the Redis adapter. Turn on `serde_json`'s
+    `preserve_order` for the workspace.
+  - B. As A, but SSE through `axum::response::Sse`. Its event fields and keep-alive come in its own format, not the
+    spec's exact frames.
+  - C. Hub only, endpoints left to apps. Each app would re-implement admission, replay and close codes.
+- **Chosen**: ⭐ **A**. `preserve_order` changes no other crate's output (the workspace tests pass with it) and keeps an
+  app's payload as it wrote it. Backpressure counts queued messages rather than bytes (Node counts 1 MiB).

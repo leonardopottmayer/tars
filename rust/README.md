@@ -35,6 +35,8 @@ Started as roadmap stage 6. The choices behind it are in [DECISIONS.md](DECISION
 | `tars-email` | the e-mail message, the `EmailSender` trait and a logging sender | [communication](docs/communication.md) |
 | `tars-email-smtp` | the SMTP sender (lettre) | [communication](docs/communication.md) |
 | `tars-telegram` | a Bot API client behind a trait: messages, keyboards, voice, polling, webhooks, files; text helpers | [communication](docs/communication.md) |
+| `tars-realtime` | messages over Server-Sent Events and WebSocket (axum): targets, replay on reconnect, client requests, backplane and replay ports | [realtime](docs/realtime.md) |
+| `tars-realtime-redis` | the Redis pub/sub backplane | [realtime](docs/realtime.md) |
 | `tars-health` | `/health/live` and `/health/ready` in health+json, checks in parallel with a timeout | [health](docs/health.md) |
 
 `tars-conformance` is test support only: it reads the vector files.
@@ -53,8 +55,9 @@ Started as roadmap stage 6. The choices behind it are in [DECISIONS.md](DECISION
 | Events | v1 | event names, routing keys and envelope vectors pass |
 | SQL tables | v1 | the outbox and inbox DDL is what the PostgreSQL test runs |
 | Webhooks | v1 | Standard Webhooks, content digest and delivery vectors pass; RFC 9421 deferred |
+| Realtime | v1 | sse, targets, replay, client messages and backplane vectors pass |
 | Headers | v1 | correlation, tenant, idempotency and rate limit vectors pass |
-| gRPC, realtime, passkeys, identity provider, SCIM, SAML | v1 | not ported yet ([DECISIONS 23](DECISIONS.md)) |
+| gRPC, passkeys, identity provider, SCIM, SAML | v1 | not ported yet ([DECISIONS 23](DECISIONS.md)) |
 
 ## Building
 
