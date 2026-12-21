@@ -411,3 +411,18 @@ trade-off, the one chosen (⭐) and why. Newest at the bottom; an entry that a l
   - C. No engine port: one crate. Replacing the cryptography would mean replacing the rules too.
 - **Chosen**: ⭐ **A**. With attestation `none` the engine reads but does not check the attestation statement. A
   webauthn-rs engine can still be added behind the same trait.
+
+## 30. Identity provider: the spec's rules and the resource server, not the authorization server
+
+- **Date**: 2026-12-20
+- **Problem**: spec/identity-provider.md is a full OAuth 2.1 and OpenID Connect provider (authorization code, PAR,
+  device flow, token exchange, DPoP, mutual TLS, dynamic registration, metadata documents, consent, interactions).
+  .NET builds it on OpenIddict and Node on oidc-provider. Rust has no comparable server library.
+- **Options**:
+  - A. Port the checkable rules (every vector) and the resource server side (RFC 9728 metadata, the challenge, DPoP
+    proofs), and leave the authorization server out until a library exists or there is a reason to own one.
+  - B. Write the authorization server from scratch: thousands of lines of security-critical protocol code with no
+    library under it, for a service the .NET or Node one already provides on the same tokens.
+  - C. Nothing until B is affordable.
+- **Chosen**: ⭐ **A**. A Rust service can be a resource server of a .NET or Node provider today (same tokens, same
+  JWK Set), which is what an MCP server written in Rust needs. A server adapter can come later behind these rules.

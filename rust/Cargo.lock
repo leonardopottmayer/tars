@@ -4444,6 +4444,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "tars-identity-provider"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "base64 0.22.1",
+ "p256",
+ "rand 0.8.8",
+ "serde_json",
+ "sha2",
+ "subtle",
+ "tars-conformance",
+ "tars-identity",
+ "url",
+ "x509-parser",
+]
+
+[[package]]
 name = "tars-messaging"
 version = "0.1.0"
 dependencies = [
