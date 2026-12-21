@@ -4,12 +4,20 @@
 //! - [`TokenIssuer`] signs tokens; [`discovery_router`] serves `/.well-known/openid-configuration` and the JWKS.
 //! - [`TokenVerifier`] checks a token the way every Tars service does, with keys from a [`KeySource`].
 //!
+//! - [`RefreshTokens`], [`MagicLinks`] and [`RevocationStore`] are what a sign-in leaves behind.
+//!
 //! JWS is implemented here over RustCrypto (decision 15), so the checks are exactly the spec's.
 
 mod jose;
+mod session;
 mod verifier;
 
 pub use jose::{Algorithm, Jwk, Jwks, SigningKey};
+pub use session::{
+    IssuedSecret, MagicLinkStore, MagicLinks, MemoryMagicLinkStore, MemoryRefreshTokenStore,
+    MemoryRevocationStore, RefreshTokenPayload, RefreshTokenStore, RefreshTokens, RevocationStore,
+    StoreError, hash_secret,
+};
 pub use verifier::{Claims, KeySource, TokenError, TokenVerifier, VerifierOptions};
 
 use serde_json::{Map, Value, json};
@@ -59,6 +67,11 @@ impl TokenIssuer {
     pub fn lifetime(mut self, lifetime: Duration) -> Self {
         self.lifetime = lifetime;
         self
+    }
+
+    /// How long a token lives.
+    pub fn access_token_lifetime(&self) -> Duration {
+        self.lifetime
     }
 
     pub fn issuer(&self) -> &str {

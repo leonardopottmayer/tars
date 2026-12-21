@@ -9,6 +9,7 @@
 
 mod context;
 mod error;
+pub mod openapi;
 
 pub use context::{TarsHttpLayer, TarsHttpOptions};
 pub use error::{HttpError, Json, problem_response};

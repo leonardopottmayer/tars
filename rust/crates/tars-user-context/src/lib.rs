@@ -10,10 +10,11 @@ use axum::http::{HeaderMap, HeaderValue, Request, header};
 use axum::response::{IntoResponse, Response};
 use futures::future::BoxFuture;
 use std::convert::Infallible;
+use std::sync::Arc;
 use std::task::{Context, Poll};
 use tars_core::{ProblemDetails, TarsError};
 use tars_http::{HttpError, problem_response};
-use tars_identity::{Claims, TokenError, TokenVerifier};
+use tars_identity::{Claims, RevocationStore, TokenError, TokenVerifier};
 use tower::{Layer, Service};
 
 /// The user of a request.
@@ -95,6 +96,7 @@ pub fn bearer_token(
 pub struct UserContextLayer {
     verifier: TokenVerifier,
     cookie: Option<String>,
+    revocation: Option<Arc<dyn RevocationStore>>,
 }
 
 impl UserContextLayer {
@@ -102,7 +104,15 @@ impl UserContextLayer {
         Self {
             verifier,
             cookie: None,
+            revocation: None,
         }
+    }
+
+    /// Also refuses a revoked `jti` and an `sv` older than the subject's session version: for the service that
+    /// issues the tokens (sign-out revokes there). Other services rely on the access token's short lifetime.
+    pub fn revocation(mut self, store: Arc<dyn RevocationStore>) -> Self {
+        self.revocation = Some(store);
+        self
     }
 
     /// Also reads the token from this cookie when there is no `Authorization` header (tars-identity writes `tars.at`).
@@ -164,6 +174,13 @@ where
             };
             match layer.verifier.verify(&token).await {
                 Ok(claims) => {
+                    if let Some(store) = &layer.revocation {
+                        match revoked(store.as_ref(), &claims).await {
+                            Ok(false) => {}
+                            Ok(true) => return Ok(invalid_token()),
+                            Err(error) => return Ok(HttpError::internal(error).into_response()),
+                        }
+                    }
                     let user = User::from_claims(claims);
                     request.extensions_mut().insert(user.clone());
                     scope(user, inner.call(request)).await
@@ -174,6 +191,21 @@ where
                 Err(_) => Ok(invalid_token()),
             }
         })
+    }
+}
+
+async fn revoked(
+    store: &dyn RevocationStore,
+    claims: &Claims,
+) -> Result<bool, tars_identity::StoreError> {
+    if let Some(jti) = claims.get("jti").and_then(|v| v.as_str()) {
+        if store.is_jti_revoked(jti).await? {
+            return Ok(true);
+        }
+    }
+    match claims.get("sv").and_then(|v| v.as_i64()) {
+        Some(sv) => Ok(sv < store.session_version(claims.subject()).await?),
+        None => Ok(false),
     }
 }
 

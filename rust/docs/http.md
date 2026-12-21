@@ -32,7 +32,17 @@ let app = Router::new()
 A body the application writes itself with a JSON content type on a 4xx is left alone; only empty and `text/plain`
 error bodies are replaced.
 
-Not here yet: the OpenAPI helpers of .NET and Node (decision 13).
+## OpenAPI
+
+`tars_http::openapi` works on the document as a `serde_json::Value`, whatever generated it:
+
+```rust
+let mut doc = serde_json::to_value(ApiDoc::openapi())?;   // utoipa, aide, or a file
+tars_http::openapi::with_tars_errors(&mut doc, &[]);      // HttpProblem + 400/401/403/404/409/422/500 on every operation
+```
+
+`problem_schema()`, `decimal_schema()`, `int64_schema()` and `envelope_schema(data)` are the schemas for properties
+the generator can't describe. A status an operation already declares is kept.
 
 ## Composition
 

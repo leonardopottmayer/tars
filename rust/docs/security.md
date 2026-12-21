@@ -22,8 +22,34 @@ let claims = verifier.verify(&token).await?;
   `exp`/`nbf` with 60 s skew, and `sub`, `client_id`, `jti`, `iat`, `exp`.
 - `KeySource::Discovery` reads the issuer's discovery document and JWKS, caches them, and refetches once (at most every
   30 s) for an unknown `kid`. `KeySource::Static(jwks)` and `KeySource::Secret` (HS256, single service) also exist.
-- Not here (decision 16): refresh tokens, sign-in endpoints, magic links and revocation of .NET's and Node's
-  tars-identity.
+
+## Sign-in (`tars-identity`, `tars-identity-endpoints`)
+
+```rust
+let revocations: Arc<dyn RevocationStore> = Arc::new(MyRevocationStore::new(pool.clone()));
+let mut identity = IdentityEndpoints::new(issuer.clone(), vec!["orders-api".into()], "web");
+identity.refresh = Some(RefreshTokens::new(MyRefreshTokenStore::new(pool.clone())));
+identity.password = Some(Arc::new(move |(username, password)| Box::pin(check_password(username, password))));
+identity.revocation = Some(revocations.clone());
+identity.delivery.mode = DeliveryMode::Hybrid;
+
+let app = Router::new()
+    .nest("/identity", identity.router())          // sign-in/password, refresh, sign-out...
+    .merge(discovery_router(&issuer))
+    .layer(UserContextLayer::new(verifier).cookie("tars.at").revocation(revocations));
+```
+
+- The paths and bodies of .NET's `MapTarsIdentityEndpoints`: `sign-in/password` (`{ username, password }`),
+  `sign-in/api-key` (`X-Api-Key`), `sign-in/magic-link/request` (`{ target, returnUrl? }`) and `.../consume`
+  (`{ token }`), `refresh` and `sign-out`; each flow only when configured. A flow answers `None` to refuse (401
+  "Authentication failed.").
+- Tokens go out in headers (`Authorization`, `X-Refresh-Token`), HttpOnly cookies (`tars.at`, `tars.rt`), the body
+  (`access_token`, `refresh_token`, `expires_at`), or `Hybrid`: cookies for `X-Client-Type: web`, headers otherwise.
+- `RefreshTokens` rotates on every use and, when a spent token comes back, revokes all of its owner's tokens.
+  `MagicLinks` are single use; both keep only hashes. Implement `RefreshTokenStore`, `MagicLinkStore` and
+  `RevocationStore` over your database; the `Memory*` ones are for one instance.
+- Sign-out revokes the refresh token and the access token's `jti`; with `end_all_sessions`, it raises the session
+  version so every older `sv` stops working. Rate-limit these paths (`tars-rate-limiting`).
 
 ## User context (`tars-user-context`)
 
@@ -74,6 +100,8 @@ totp.verify(&user_id, &code_or_recovery_code).await?;                // 401 Tars
 
 | Build | Needs |
 |---|---|
+| `IdentityEndpoints::new(issuer, audience, client_id)`, then `.router()` | its flows' closures and stores; `UserContextLayer` in front |
+| `UserContextLayer::revocation(store)` | a `RevocationStore`, the one sign-out writes |
 | `TokenIssuer::new(issuer_url, SigningKey)` | the issuer URL, a P-256 PKCS#8 key (or an HS256 secret) |
 | `TokenVerifier::discovery(VerifierOptions)` / `::new(options, KeySource)` | issuer URL and audience |
 | `UserContextLayer::new(verifier)` | a `TokenVerifier`; inside `TarsHttpLayer` |

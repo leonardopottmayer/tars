@@ -16,12 +16,13 @@ Started as roadmap stage 6. The choices behind it are in [DECISIONS.md](DECISION
 | `tars-config` | typed configuration from `TARS__SECTION__KEY` environment variables, the names .NET and Node read | [core](docs/core.md) |
 | `tars-caching` | a cache contract with JSON values, atomic `set_if_absent` and `increment`, an in-memory backend | [caching](docs/caching.md) |
 | `tars-caching-redis` | the Redis backend, sharing keys and values with .NET and Node | [caching](docs/caching.md) |
-| `tars-http` | axum: errors as Problem Details, the request context layer, a JSON extractor with field pointers, pagination headers, the optional envelope | [http](docs/http.md) |
-| `tars-identity` | access tokens (ES256/HS256, RFC 9068 profile): issuing, JWKS, OpenID Connect Discovery, verifying | [security](docs/security.md) |
+| `tars-http` | axum: errors as Problem Details, the request context layer, a JSON extractor with field pointers, pagination headers, the optional envelope, OpenAPI helpers | [http](docs/http.md) |
+| `tars-identity` | access tokens (ES256/HS256, RFC 9068 profile): issuing, JWKS, OpenID Connect Discovery, verifying; refresh tokens, magic links, revocation | [security](docs/security.md) |
 | `tars-user-context` | the current user from a verified bearer token (or cookie), an axum layer and extractor | [security](docs/security.md) |
 | `tars-authorization` | permission keys, grant patterns, roles with allow and deny, an `Authorizer` over your grant store | [security](docs/security.md) |
 | `tars-data-protection` | AES-256-GCM protected data with versioned keys and a context | [security](docs/security.md) |
 | `tars-totp` | TOTP codes, enrollment, no replay, recovery codes | [security](docs/security.md) |
+| `tars-identity-endpoints` | the sign-in endpoints: password, API key, magic link, refresh, sign-out, tokens in headers, cookies or the body | [security](docs/security.md) |
 | `tars-identity-provider` | the rules of spec/identity-provider.md (PKCE, redirect URIs, DPoP, mTLS, device codes) and RFC 9728 resource metadata | [identity provider](docs/identity-provider.md) |
 | `tars-scim` | the SCIM 2.0 service provider: filters, PATCH, users and groups over your stores, the endpoints | [scim](docs/scim.md) |
 | `tars-passkeys` | the passkey ceremonies and the rules of spec/passkeys.md, over an engine and your credential store | [passkeys](docs/passkeys.md) |

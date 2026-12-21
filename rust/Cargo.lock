@@ -4426,6 +4426,7 @@ dependencies = [
 name = "tars-identity"
 version = "0.1.0"
 dependencies = [
+ "async-trait",
  "axum",
  "base64 0.22.1",
  "hmac",
@@ -4441,6 +4442,24 @@ dependencies = [
  "tokio",
  "tower",
  "uuid",
+]
+
+[[package]]
+name = "tars-identity-endpoints"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "chrono",
+ "futures",
+ "http-body-util",
+ "serde_json",
+ "tars-core",
+ "tars-http",
+ "tars-identity",
+ "tars-user-context",
+ "tokio",
+ "tower",
+ "url",
 ]
 
 [[package]]

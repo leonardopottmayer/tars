@@ -171,6 +171,7 @@ trade-off, the one chosen (⭐) and why. Newest at the bottom; an entry that a l
     generator; ties the crate to it.
   - C. A post-processor over the document as `serde_json::Value`, generator-neutral like Node's `withTarsErrors`.
 - **Chosen**: ⭐ **A**, with **C** as the plan when a service needs it: it is the Node design and works with any generator.
+  C is now done (decision 32).
 
 ## 14. How framework errors become Problem Details in axum
 
@@ -208,7 +209,7 @@ trade-off, the one chosen (⭐) and why. Newest at the bottom; an entry that a l
     service can verify tokens from the .NET or Node issuer and issue its own.
   - B. Port the whole sign-in flow. Parity; a lot of endpoint code a learning slice doesn't need.
   - C. Verification only. The smallest; a Rust service could never issue.
-- **Chosen**: ⭐ **A**. The sign-in flow is deferred until a Rust service owns sign-in.
+- **Chosen**: ⭐ **A**. The sign-in flow is deferred until a Rust service owns sign-in. Ported since (decision 32).
 
 ## 17. TOTP engine
 
@@ -440,3 +441,18 @@ trade-off, the one chosen (⭐) and why. Newest at the bottom; an entry that a l
   - C. A typed PATCH per attribute. Much more code for the same vectors.
 - **Chosen**: ⭐ **A**. The endpoints are one axum router nested under the base path, reading the `User` that
   `UserContextLayer` sets and checking the `scim` scope itself, so its 401 and 403 are SCIM error bodies.
+
+## 32. The sign-in flow and the OpenAPI helpers
+
+- **Date**: 2026-12-20
+- **Problem**: decisions 13 and 16 deferred the sign-in flow (refresh tokens, magic links, revocation, the endpoints)
+  and the OpenAPI helpers. Both are now wanted, as building blocks that bind to no particular user store or generator.
+- **Options**:
+  - A. As Node: stores as traits with memory ones in tars-identity, the endpoints in their own crate over flows the
+    application supplies as async closures, and `with_tars_errors` over the document as `serde_json::Value`.
+  - B. Everything in tars-identity. One crate fewer, but tars-identity would depend on tars-user-context, which
+    depends on it.
+  - C. A `utoipa` modifier for OpenAPI. Shorter for utoipa users; excludes aide and hand-written documents.
+- **Chosen**: ⭐ **A**. `tars-identity-endpoints` keeps the paths, bodies, limits and delivery modes of .NET and
+  Node; refresh tokens keep their `{id}:{secret}` format and uppercase SHA-256 hashes. `UserContextLayer::revocation`
+  is the Rust `revocationCheck`.
