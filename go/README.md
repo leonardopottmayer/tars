@@ -38,7 +38,7 @@ go get github.com/leonardopottmayer/tars/go@latest
 | `webhooks`, `webhooks/sqlwebhooks` | Standard Webhooks (v1, v2a) and the RFC 9421 webhook profile, a dispatcher with the spec's retry schedule, a receiver that drops duplicates, the endpoint and message tables shared with .NET and Node |
 | `identity` | access token issuing (ES256 with JWKS and discovery, or HS256), refresh tokens with rotation and reuse detection, magic links, revocation, the sign-in endpoints |
 | `identityprovider` | the OAuth 2.1 / OpenID Connect provider (code + PKCE, PAR, refresh, client credentials, device flow, token exchange, introspection, revocation, registration, Client ID Metadata Documents, DPoP, mTLS, interactions) over a store port, and its rules |
-| `saml` | SAML AuthnRequests: inflation, fields, redirect binding signatures |
+| `saml` | the SAML 2.0 identity provider over the OpenID Connect provider, and AuthnRequest reading; `saml/xmldsig` is the XML signature adapter (goxmldsig) |
 | `scim` | SCIM 2.0: filters, matching, PatchOp and the `/scim/v2` endpoints over the application's stores |
 | `passkeys` | WebAuthn registration and sign-in with discoverable passkeys (go-webauthn), single-use ceremonies, clone detection |
 | `totp` | two-factor sign-in with an authenticator app (RFC 6238): enrollment URI, drift, no replay, recovery codes |

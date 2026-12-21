@@ -1,6 +1,6 @@
-// Package saml reads the SAML 2.0 AuthnRequests an identity provider receives (spec/saml.md): the HTTP-Redirect
-// inflation, the request's fields, and the redirect binding's signature. Issuing assertions belongs to the identity
-// provider engine, deferred (decision 25).
+// Package saml is the SAML 2.0 identity provider of spec/saml.md (IdentityProvider), on top of the OpenID Connect
+// provider, and the reading of the AuthnRequests it receives: the HTTP-Redirect inflation, the request's fields, and
+// the redirect binding's signature. XML signatures go through the XMLSigner port (saml/xmldsig is the adapter).
 package saml
 
 import (

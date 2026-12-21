@@ -59,6 +59,30 @@ SAML: `saml.Inflate` reads an HTTP-Redirect `SAMLRequest`, `saml.ParseAuthnReque
 `saml.VerifyRedirectSignature(rawQuery, spCertificatePEM)` checks the signature over the query as sent (rsa-sha256 or
 ecdsa-sha256; rsa-sha1 is refused).
 
+## SAML identity provider
+
+`saml.IdentityProvider` serves `/saml/metadata`, `/saml/sso` (HTTP-Redirect and HTTP-POST, and IdP-initiated with
+`?sp=`) and `/saml/callback`. The sign-in runs through the OpenID Connect provider's authorization flow, so the login
+page, the session and the interactions are the provider's; the code is read in place (`Provider.TakeCode`), never
+exchanged. The assertion is always signed; the Response too with `SignResponse`.
+
+```go
+sps := []saml.ServiceProvider{{EntityID: "https://sp.example/saml", ACS: []saml.ACS{{URL: "https://sp.example/acs"}},
+    Attributes: map[string]string{"email": "mail"}}}
+// The SPs sign in as first-party clients of the provider:
+providerOptions.Clients = append(providerOptions.Clients, saml.Clients(issuer, sps)...)
+
+signer, _ := xmldsig.New(certificatePEM, keyPEM) // the XMLSigner adapter, over goxmldsig
+idp, _ := saml.NewIdentityProvider(saml.IdentityProviderOptions{
+    Provider: provider, Issuer: issuer, Store: cache, FindAccount: accounts.Claims,
+    SigningCertificatePEM: certificatePEM, Signer: signer, ServiceProviders: sps,
+})
+mux.Handle("/saml/", idp)
+```
+
+XML signatures go through the `saml.XMLSigner` port (sign an element, verify a document); `saml/xmldsig` is the
+adapter over `github.com/russellhaering/goxmldsig`, and another library or an HSM fits behind the same two methods.
+
 ## SCIM
 
 `scim.ParseFilter`, `scim.CheckFilter`, `scim.Matches` and `scim.ApplyPatch` (all or nothing, 400 with a `scimType`)
