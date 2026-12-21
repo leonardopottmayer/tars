@@ -366,3 +366,8 @@ contract: there is no spec file and no vector.
   against but a live API key.
 
 **Chosen: A ⭐.** The port and the Gemini adapter come together, when a Go service needs them.
+
+**Update (2026-12-20).** Done as Node does it: `ai` holds the ports (streams are `iter.Seq2`), `ai/gemini` the
+adapter on the REST API with `net/http` rather than `google.golang.org/genai` (the same wire mapping as Node and .NET,
+which own their HTTP too, and no SDK types in the port), and `ai/mcp` a receiving middleware and a handler wrapper on
+the official MCP Go SDK, which has the per-request hook Node had to reach into private fields for.
