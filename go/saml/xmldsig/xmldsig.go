@@ -61,6 +61,11 @@ func (s *Signer) Sign(element string) (string, error) {
 
 // Verify checks the document's enveloped signature on its root element against the certificate.
 func (s *Signer) Verify(document, certificatePEM string) bool {
+	return Verify(document, certificatePEM)
+}
+
+// Verify checks the document's enveloped signature on its root element against the certificate (PEM).
+func Verify(document, certificatePEM string) bool {
 	block, _ := pem.Decode([]byte(certificatePEM))
 	if block == nil {
 		return false

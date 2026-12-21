@@ -35,6 +35,10 @@ The login page calls `POST /connect/interactions/{id}/login` with the applicatio
 `GET /connect/interactions/{id}` describes the request for the consent page; `.../consent` and `.../abort` answer it.
 Each answers `{"redirectTo": ...}`. Interactions are bound to the browser by a cookie.
 
+The example ([examples/identity-provider](../examples/identity-provider)) runs both providers and the interop test
+against the .NET example (`TARS_DOTNET_IDENTITY_PROVIDER_EXAMPLE`, the path to its .dll): a token of each provider
+verified by the other side, and a SAML response of each read by an SP of the other language (ITfoxtec on .NET).
+
 ## Rules
 
 The checkable rules of spec/identity-provider.md and spec/saml.md, which a resource server needs too:

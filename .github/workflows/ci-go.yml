@@ -112,12 +112,16 @@ jobs:
       - name: Build the .NET gRPC example
         run: dotnet build ../dotnet/examples/Pottmayer.Tars.Examples.Grpc --configuration Release --output ${{ runner.temp }}/grpc-example
 
+      - name: Build the .NET identity provider example
+        run: dotnet build ../dotnet/examples/Pottmayer.Tars.Examples.IdentityProvider --configuration Release --output ${{ runner.temp }}/identity-provider-example
+
       # The conformance tests read ../spec/conformance, the same vectors .NET and Node run.
       - name: Test
         run: go test -race ./...
         env:
           TARS_DOTNET_WEBHOOKS_EXAMPLE: ${{ runner.temp }}/webhooks-example/Pottmayer.Tars.Examples.Webhooks.dll
           TARS_DOTNET_GRPC_EXAMPLE: ${{ runner.temp }}/grpc-example/Pottmayer.Tars.Examples.Grpc.dll
+          TARS_DOTNET_IDENTITY_PROVIDER_EXAMPLE: ${{ runner.temp }}/identity-provider-example/Pottmayer.Tars.Examples.IdentityProvider.dll
           REDIS_URL: redis://localhost:6379
           RABBITMQ_URL: amqp://guest:guest@localhost:5672
           KAFKA_BROKERS: localhost:9092
