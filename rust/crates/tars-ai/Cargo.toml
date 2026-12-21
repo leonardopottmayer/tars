@@ -1,0 +1,14 @@
+[package]
+name = "tars-ai"
+description = "Tars AI: the provider-neutral chat (with tool calling) and speech clients, their errors, and a registry of providers by name."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+async-trait.workspace = true
+futures.workspace = true
+serde_json.workspace = true

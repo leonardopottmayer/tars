@@ -19,6 +19,9 @@ Started as roadmap stage 6. The choices behind it are in [DECISIONS.md](DECISION
 | `tars-http` | axum: errors as Problem Details, the request context layer, a JSON extractor with field pointers, pagination headers, the optional envelope, OpenAPI helpers | [http](docs/http.md) |
 | `tars-identity` | access tokens (ES256/HS256, RFC 9068 profile): issuing, JWKS, OpenID Connect Discovery, verifying; refresh tokens, magic links, revocation | [security](docs/security.md) |
 | `tars-user-context` | the current user from a verified bearer token (or cookie), an axum layer and extractor | [security](docs/security.md) |
+| `tars-ai` | provider-neutral chat (tool calling) and speech clients, `AiError`, providers by name | [ai](docs/ai.md) |
+| `tars-ai-gemini` | Gemini chat and speech over reqwest, with retries | [ai](docs/ai.md) |
+| `tars-ai-mcp` | MCP (rmcp): tools filtered by permission, `TarsError` as tool errors | [ai](docs/ai.md) |
 | `tars-authorization` | permission keys, grant patterns, roles with allow and deny, an `Authorizer` over your grant store | [security](docs/security.md) |
 | `tars-data-protection` | AES-256-GCM protected data with versioned keys and a context | [security](docs/security.md) |
 | `tars-totp` | TOTP codes, enrollment, no replay, recovery codes | [security](docs/security.md) |

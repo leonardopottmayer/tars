@@ -18,6 +18,9 @@ tars-context = { path = "crates/tars-context" }
 tars-config = { path = "crates/tars-config" }
 tars-http = { path = "crates/tars-http" }
 tars-health = { path = "crates/tars-health" }
+tars-ai = { path = "crates/tars-ai" }
+tars-ai-gemini = { path = "crates/tars-ai-gemini" }
+tars-ai-mcp = { path = "crates/tars-ai-mcp" }
 tars-authorization = { path = "crates/tars-authorization" }
 tars-data-protection = { path = "crates/tars-data-protection" }
 tars-identity = { path = "crates/tars-identity" }
@@ -70,6 +73,7 @@ open-feature = "0.3"
 p256 = { version = "0.13", features = ["ecdsa", "pem", "jwk"] }
 rsa = { version = "0.9", features = ["sha2"] }
 rand_core = { version = "0.6", features = ["getrandom"] }
+rmcp = { version = "3", default-features = false, features = ["server"] }
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 sha1 = "0.10"
 sha2 = "0.10"

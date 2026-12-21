@@ -263,6 +263,7 @@ trade-off, the one chosen (⭐) and why. Newest at the bottom; an entry that a l
     databases no Rust service uses.
 - **Chosen**: ⭐ **A**. SQLite, MySQL and MongoDB are deferred; the tables are spec/sql's, so a relay in any language can
   drain an outbox another wrote. The inbox claims with `ON CONFLICT DO NOTHING`, so concurrent deliveries need no retry.
+  SQLite, MySQL and MongoDB are ported since (decision 28).
 
 ## 21. Webhooks scope
 
@@ -322,6 +323,9 @@ trade-off, the one chosen (⭐) and why. Newest at the bottom; an entry that a l
   - **AI**: Gemini over reqwest, MCP over `rmcp`.
   - Also deferred within ported families: Kafka (19), SQLite/MySQL/MongoDB (20), RFC 9421 (21), OTLP setup (22), the
     identity sign-in flow (16), OpenAPI helpers (13), releases (9).
+  - **Since then** (2026-12-20): feature flags (24), communication (25), realtime (26), gRPC (27), SQLite, MySQL and
+    MongoDB (28), passkeys (29), the identity provider's rules (30), SCIM (31), the sign-in flow and OpenAPI (32) and
+    AI (33) are ported. Still deferred: SAML, the authorization server (30), Kafka, RFC 9421, OTLP and releases.
 
 ## 24. Feature flags: a client trait, OpenFeature as an adapter
 
@@ -456,3 +460,18 @@ trade-off, the one chosen (⭐) and why. Newest at the bottom; an entry that a l
 - **Chosen**: ⭐ **A**. `tars-identity-endpoints` keeps the paths, bodies, limits and delivery modes of .NET and
   Node; refresh tokens keep their `{id}:{secret}` format and uppercase SHA-256 hashes. `UserContextLayer::revocation`
   is the Rust `revocationCheck`.
+
+## 33. AI: neutral clients, Gemini over reqwest, MCP permissions as calls
+
+- **Date**: 2026-12-20
+- **Problem**: Node's `tars-ai` has neutral chat and speech clients with a Gemini adapter, and `tars-ai-mcp` filters
+  an MCP server's tools by permission. Rust has no official Gemini SDK, and rmcp's servers are a `ServerHandler` trait.
+- **Options**:
+  - A. `tars-ai` traits; Gemini over reqwest, the wire mapped by hand as Node does; for MCP, `McpPermissions` whose
+    `filter` and `check` the application's handler calls, and `tool_result` for errors.
+  - B. A multi-provider crate (`genai`, `rig`) under the traits. Many providers at once, but their request model
+    hides Gemini's thought signatures and speech.
+  - C. Wrap any `ServerHandler` in an MCP middleware. Transparent, but it must forward every method of a trait that
+    grows with the protocol.
+- **Chosen**: ⭐ **A**. The same requests and classification as Node, checked against a fake server; MCP stays two
+  explicit calls instead of Node's patch of the SDK's private handlers.
