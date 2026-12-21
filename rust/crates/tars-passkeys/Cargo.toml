@@ -1,0 +1,21 @@
+[package]
+name = "tars-passkeys"
+description = "Tars passkeys (spec/passkeys.md): the WebAuthn ceremonies and their rules over an engine, a credential store and a ceremony store, which adapters provide."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+async-trait.workspace = true
+base64.workspace = true
+chrono.workspace = true
+rand.workspace = true
+serde_json.workspace = true
+tars-core.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true

@@ -22,6 +22,8 @@ Started as roadmap stage 6. The choices behind it are in [DECISIONS.md](DECISION
 | `tars-authorization` | permission keys, grant patterns, roles with allow and deny, an `Authorizer` over your grant store | [security](docs/security.md) |
 | `tars-data-protection` | AES-256-GCM protected data with versioned keys and a context | [security](docs/security.md) |
 | `tars-totp` | TOTP codes, enrollment, no replay, recovery codes | [security](docs/security.md) |
+| `tars-passkeys` | the passkey ceremonies and the rules of spec/passkeys.md, over an engine and your credential store | [passkeys](docs/passkeys.md) |
+| `tars-passkeys-rustcrypto` | a `PasskeyEngine` on RustCrypto: ES256, EdDSA, RS256 | [passkeys](docs/passkeys.md) |
 | `tars-multitenancy` | the current tenant from the token, `X-Tenant-Key` or the subdomain, refused when sources disagree | [requests](docs/requests.md) |
 | `tars-rate-limit` | named fixed-window policies per caller over tars-caching, RateLimit fields, 429 with `Retry-After` | [requests](docs/requests.md) |
 | `tars-idempotency` | `Idempotency-Key`: a retried POST or PATCH gets the first answer again | [requests](docs/requests.md) |
@@ -62,7 +64,8 @@ Started as roadmap stage 6. The choices behind it are in [DECISIONS.md](DECISION
 | Realtime | v1 | sse, targets, replay, client messages and backplane vectors pass |
 | gRPC | v1 | toStatus and fromStatus vectors pass; Node interop test |
 | Headers | v1 | correlation, tenant, idempotency and rate limit vectors pass |
-| passkeys, identity provider, SCIM, SAML | v1 | not ported yet ([DECISIONS 23](DECISIONS.md)) |
+| Passkeys | v1 | vectors pass |
+| identity provider, SCIM, SAML | v1 | not ported yet ([DECISIONS 23](DECISIONS.md)) |
 
 ## Building
 

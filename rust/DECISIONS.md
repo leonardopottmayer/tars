@@ -396,3 +396,18 @@ trade-off, the one chosen (⭐) and why. Newest at the bottom; an entry that a l
 - **Chosen**: ⭐ **A**, as Node's `tars-data` / `tars-data-sql` / `tars-data-mongodb`. The transaction stays explicit
   (decision 20). MySQL's inbox catches the duplicate key instead of counting rows, since sqlx connects with
   `CLIENT_FOUND_ROWS`.
+
+## 29. Passkeys: the rules in the core, the WebAuthn checks in an engine on RustCrypto
+
+- **Date**: 2026-12-20
+- **Problem**: passkeys need WebAuthn parsing and signature checks. The main Rust library, webauthn-rs, links
+  OpenSSL and keeps its own credential and state types, while spec/passkeys.md stores the raw COSE key and the WebAuthn
+  JSON options, as .NET and Node do.
+- **Options**:
+  - A. `tars-passkeys` holds the service, the ports and the spec's rules (as Node's `tars-passkeys`), and
+    `tars-passkeys-rustcrypto` is a `PasskeyEngine` written on p256, ed25519-dalek, rsa and ciborium.
+  - B. An engine over webauthn-rs: OpenSSL on every build (Windows included), and its types converted to and from
+    the stored COSE key.
+  - C. No engine port: one crate. Replacing the cryptography would mean replacing the rules too.
+- **Chosen**: ⭐ **A**. With attestation `none` the engine reads but does not check the attestation statement. A
+  webauthn-rs engine can still be added behind the same trait.
