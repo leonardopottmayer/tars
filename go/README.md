@@ -39,7 +39,7 @@ go get github.com/leonardopottmayer/tars/go@latest
 | `identity` | access token issuing (ES256 with JWKS and discovery, or HS256), refresh tokens with rotation and reuse detection, magic links, revocation, the sign-in endpoints |
 | `identityprovider` | the identity provider rules: PKCE, redirect URIs, client ID metadata URLs, device codes, DPoP, certificate binding, metadata URLs (the server is deferred) |
 | `saml` | SAML AuthnRequests: inflation, fields, redirect binding signatures |
-| `scim` | SCIM filters, matching and PatchOp (the endpoints are deferred) |
+| `scim` | SCIM 2.0: filters, matching, PatchOp and the `/scim/v2` endpoints over the application's stores |
 | `passkeys` | WebAuthn registration and sign-in with discoverable passkeys (go-webauthn), single-use ceremonies, clone detection |
 | `totp` | two-factor sign-in with an authenticator app (RFC 6238): enrollment URI, drift, no replay, recovery codes |
 | `email` | e-mail through SMTP (`net/smtp`, STARTTLS or implicit TLS) or a logging sender |

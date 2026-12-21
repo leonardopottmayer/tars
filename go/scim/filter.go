@@ -1,6 +1,5 @@
 // Package scim holds the SCIM 2.0 rules of spec/scim.md: the filter grammar (RFC 7644, section 3.4.2.2), matching
-// resources against it, and PatchOp. Resources are the JSON objects of the protocol. The /scim/v2 endpoints are
-// deferred (decision 26).
+// resources against it, PatchOp, and the /scim/v2 endpoints (Handler) over the application's stores (Store).
 package scim
 
 import (

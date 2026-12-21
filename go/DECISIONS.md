@@ -334,6 +334,10 @@ built on, and what a Go resource server needs (DPoP, `cnf`, metadata URLs) alrea
 
 **Chosen: A ⭐.** The endpoints come with the identity provider engine (decision 25), which is what provisions to.
 
+**Update (2026-12-20).** The endpoints are done: `scim.Service` over a `scim.Store[T]` port (memory stores included,
+a database store is the application's), and `scim.Handler` on `net/http`, as Node's `scimHandler` and .NET's
+`MapTarsScim` do.
+
 ## 27. The gRPC example without protoc
 
 **Problem.** The Orders example shares `orders.proto` with .NET and Node. Go normally generates code with `protoc` and
