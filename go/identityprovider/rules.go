@@ -1,6 +1,6 @@
-// Package identityprovider holds the checkable rules of spec/identity-provider.md: PKCE, redirect URI matching,
-// Client ID Metadata Document URLs, device flow user codes, DPoP proofs, certificate-bound tokens and the metadata
-// URLs. The authorization server itself is deferred (decision 25).
+// Package identityprovider is the OAuth 2.1 authorization server and OpenID Connect provider of
+// spec/identity-provider.md (Provider), and its checkable rules: PKCE, redirect URI matching, Client ID Metadata
+// Document URLs, device flow user codes, DPoP proofs, certificate-bound tokens and the metadata URLs.
 package identityprovider
 
 import (

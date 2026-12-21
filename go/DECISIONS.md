@@ -322,6 +322,24 @@ or Client ID Metadata Documents; `crewjam/saml` is lightly maintained).
 trusts a .NET or Node identity provider through `usercontext`'s discovery; the rules are what a Go engine would be
 built on, and what a Go resource server needs (DPoP, `cnf`, metadata URLs) already works.
 
+**Update (2026-12-20): the engine.** Asked to build it, the choice was again between wrapping a library and writing
+it:
+
+- **A. Wrap `zitadel/oidc` (`op`)**: the most complete Go OP (code + PKCE, refresh, client credentials, device flow,
+  token exchange, introspection, revocation), but no DPoP, PAR, dynamic registration, Client ID Metadata Documents,
+  resource indicators or mTLS, an access token `typ` of `JWT` (spec/tokens.md needs `at+jwt`), and its own login
+  callback in place of the interactions API: the adapter would replace half of it.
+- **B. Wrap `ory/fosite`**: composable handlers with PAR, but no DPoP, token exchange or metadata documents, and
+  five storage interfaces to implement for its model, not the spec's.
+- **C. Write the engine in Go on the Tars building blocks**: `identity.Issuer` signs (the same key and JWK Set),
+  the rules of this package check (PKCE, redirect URIs, DPoP, certificates, metadata URLs), and a four-method
+  `Store` port keeps state, which `*caching.Cache` already implements (memory, Redis).
+
+**Chosen: C ⭐.** Neither library speaks the profile the interop test checks, and the parts they would save (JWT
+signing, PKCE) are the parts Tars already had. The libraries' value is the security review they got: the tests cover
+the spec's failure cases (code and refresh token reuse, PAR and assertion replay, browser-bound interactions, DPoP on
+UserInfo, an unregistered redirect URI never redirected to), and the interop test runs the code flow against .NET.
+
 ## 26. SCIM endpoints
 
 **Problem.** spec/scim.md is a filter grammar, PatchOp, and the `/scim/v2` Users and Groups endpoints over a store.

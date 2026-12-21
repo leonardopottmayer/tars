@@ -66,6 +66,7 @@ type IssuerOptions struct {
 type Issuer struct {
 	o      IssuerOptions
 	signer jose.Signer
+	key    jose.SigningKey
 	jwks   jose.JSONWebKeySet
 }
 
@@ -88,7 +89,8 @@ func NewIssuer(o IssuerOptions) (*Issuer, error) {
 		if len(o.Secret) < 32 {
 			return nil, errors.New("identity: the HS256 secret must be at least 32 bytes")
 		}
-		s, err := jose.NewSigner(jose.SigningKey{Algorithm: jose.HS256, Key: []byte(o.Secret)}, (&jose.SignerOptions{}).WithType("at+jwt"))
+		i.key = jose.SigningKey{Algorithm: jose.HS256, Key: []byte(o.Secret)}
+		s, err := jose.NewSigner(i.key, (&jose.SignerOptions{}).WithType("at+jwt"))
 		i.signer = s
 		return i, err
 	}
@@ -115,7 +117,8 @@ func NewIssuer(o IssuerOptions) (*Issuer, error) {
 			if i.signer != nil {
 				return nil, errors.New("identity: only one key may have a private key: the key that signs")
 			}
-			s, err := jose.NewSigner(jose.SigningKey{Algorithm: jose.ES256, Key: jose.JSONWebKey{Key: priv, KeyID: k.KID}}, (&jose.SignerOptions{}).WithType("at+jwt"))
+			i.key = jose.SigningKey{Algorithm: jose.ES256, Key: jose.JSONWebKey{Key: priv, KeyID: k.KID}}
+			s, err := jose.NewSigner(i.key, (&jose.SignerOptions{}).WithType("at+jwt"))
 			if err != nil {
 				return nil, err
 			}
@@ -175,6 +178,19 @@ func (i *Issuer) Issue(r AuthenticationResult) (IssuedToken, error) {
 	token, err := jwt.Signed(i.signer).Claims(claims).Serialize()
 	return IssuedToken{token, jti, claims["exp"].(int64)}, err
 }
+
+// Sign signs claims as they are, with the signing key and the given typ (at+jwt, JWT): for an issuer that builds its
+// own claims, such as the identity provider.
+func (i *Issuer) Sign(claims map[string]any, typ string) (string, error) {
+	signer, err := jose.NewSigner(i.key, (&jose.SignerOptions{}).WithType(jose.ContentType(typ)))
+	if err != nil {
+		return "", err
+	}
+	return jwt.Signed(signer).Claims(claims).Serialize()
+}
+
+// Options are the options the issuer was built with, defaults applied.
+func (i *Issuer) Options() IssuerOptions { return i.o }
 
 // JWKS is the published key set (ES256 only).
 func (i *Issuer) JWKS() jose.JSONWebKeySet { return i.jwks }

@@ -1,7 +1,43 @@
-# Identity provider rules and SAML
+# Identity provider
 
-The authorization server itself is deferred ([decision 25](../DECISIONS.md)); these are the rules of
-spec/identity-provider.md and spec/saml.md, which a resource server needs too.
+`identityprovider.Provider` is the OAuth 2.1 authorization server and OpenID Connect provider of
+spec/identity-provider.md: discovery (both well-known paths), the JWK Set, authorization code with PKCE (S256 only),
+pushed authorization requests, refresh tokens rotated with reuse detection, client credentials, the device flow,
+token exchange, introspection, revocation, UserInfo, dynamic registration, Client ID Metadata Documents, DPoP and
+mutual TLS (client authentication and certificate-bound tokens), and the interactions API the application's login and
+consent pages use. It has no screens of its own.
+
+```go
+tokens, _ := identity.NewIssuer(identity.IssuerOptions{Issuer: "https://id.example", Audience: []string{"tars"}, Keys: keys})
+idp, err := identityprovider.NewProvider(identityprovider.Options{
+    Issuer:       "https://id.example",          // no path
+    Tokens:       tokens,                        // the ES256 key of spec/tokens.md: tokens and JWK Set
+    Store:        cache,                         // *caching.Cache (memory, Redis) or a database adapter
+    LoginURL:     "https://app.example/login",   // ?interaction={id}
+    ConsentURL:   "https://app.example/consent",
+    DeviceURL:    "https://app.example/device",
+    Authenticate: verifier.Bearer(""),           // who is signed in to the application, at .../login
+    FindAccount:  accounts.Claims,               // name, email, ... for UserInfo
+    Clients:      []identityprovider.Client{{ID: "web", RedirectURIs: []string{"https://app.example/cb"}, FirstParty: true}},
+    Scopes:       []identityprovider.Scope{{Name: "notes:read", Description: "Read your notes"}},
+    Resources:    []identityprovider.Resource{{URI: "https://api.example/mcp", Scopes: []string{"mcp"}}},
+})
+mux.Handle("/", idp) // /.well-known/..., /connect/...
+```
+
+The `Store` is a port of four methods (`Get`, `Set`, `SetIfAbsent`, `Delete`, JSON values); `*caching.Cache`
+implements it, so the memory and Redis backends work as they are. `SetIfAbsent` must be atomic: it makes codes,
+refresh tokens, PAR references, client assertions and DPoP proofs work once. Registered clients are stored without a
+TTL. `Revocations` (an `identity.RevocationStore`) receives the `jti` of revoked access tokens; `RevokeConsent` forgets
+a user's consent to a client and stops its refresh tokens and UserInfo.
+
+The login page calls `POST /connect/interactions/{id}/login` with the application's own access token;
+`GET /connect/interactions/{id}` describes the request for the consent page; `.../consent` and `.../abort` answer it.
+Each answers `{"redirectTo": ...}`. Interactions are bound to the browser by a cookie.
+
+## Rules
+
+The checkable rules of spec/identity-provider.md and spec/saml.md, which a resource server needs too:
 
 ```go
 identityprovider.VerifyPKCE(verifier, challenge)
