@@ -27,7 +27,9 @@ Started as roadmap stage 6. The choices behind it are in [DECISIONS.md](DECISION
 | `tars-idempotency` | `Idempotency-Key`: a retried POST or PATCH gets the first answer again | [requests](docs/requests.md) |
 | `tars-messaging` | event names, routing keys, Tars envelope and CloudEvents, a bus with retries and dead letters | [messaging](docs/messaging.md) |
 | `tars-messaging-rabbitmq` | the RabbitMQ transport (lapin), with the .NET and Node topology | [messaging](docs/messaging.md) |
-| `tars-data` | the transactional outbox, its relay and the inbox on PostgreSQL (sqlx) | [data](docs/data.md) |
+| `tars-data` | the transactional outbox and inbox, database-free: the `OutboxStore` port and the relay | [data](docs/data.md) |
+| `tars-data-postgres`, `-mysql`, `-sqlite` | the outbox and inbox on PostgreSQL, MySQL/MariaDB and SQLite (sqlx) | [data](docs/data.md) |
+| `tars-data-mongodb` | the outbox and inbox on MongoDB | [data](docs/data.md) |
 | `tars-webhooks` | Standard Webhooks v1/v2a signing and verification, content digests, delivery rules | [webhooks](docs/webhooks.md) |
 | `tars-observability` | a span per request with `tars.correlation_id`, JSON logs | [observability](docs/observability.md) |
 | `tars-feature-flags` | declared global switches with parents and stored overrides, a guard answering 404 `Tars.FeatureDisabled` | [feature flags](docs/feature-flags.md) |
@@ -55,7 +57,7 @@ Started as roadmap stage 6. The choices behind it are in [DECISIONS.md](DECISION
 | Protected data | v1 | vectors pass |
 | TOTP | v1 | vectors pass |
 | Events | v1 | event names, routing keys and envelope vectors pass |
-| SQL tables | v1 | the outbox and inbox DDL is what the PostgreSQL test runs |
+| SQL tables | v1 | the outbox and inbox DDL of PostgreSQL, MySQL and SQLite is what the tests run |
 | Webhooks | v1 | Standard Webhooks, content digest and delivery vectors pass; RFC 9421 deferred |
 | Realtime | v1 | sse, targets, replay, client messages and backplane vectors pass |
 | gRPC | v1 | toStatus and fromStatus vectors pass; Node interop test |
@@ -71,8 +73,8 @@ cargo clippy --workspace --all-targets
 cargo test --workspace
 ```
 
-Tests that need a server (Redis, RabbitMQ, PostgreSQL, Mailpit) skip without its URL: `REDIS_URL`, `RABBITMQ_URL`,
-`POSTGRES_URL`, `MAILPIT_URL` (with `SMTP_HOST` / `SMTP_PORT`), as in `.github/workflows/ci-rust.yml`.
+Tests that need a server (Redis, RabbitMQ, PostgreSQL, MySQL, MongoDB, Mailpit) skip without its URL: `REDIS_URL`,
+`RABBITMQ_URL`, `POSTGRES_URL`, `MYSQL_URL`, `MONGODB_URL` (a replica set), `MAILPIT_URL` (with `SMTP_HOST` / `SMTP_PORT`), as in `.github/workflows/ci-rust.yml`.
 
 ## Examples
 

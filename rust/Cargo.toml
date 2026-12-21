@@ -29,6 +29,10 @@ tars-idempotency = { path = "crates/tars-idempotency" }
 tars-messaging = { path = "crates/tars-messaging" }
 tars-messaging-rabbitmq = { path = "crates/tars-messaging-rabbitmq" }
 tars-data = { path = "crates/tars-data" }
+tars-data-mongodb = { path = "crates/tars-data-mongodb" }
+tars-data-mysql = { path = "crates/tars-data-mysql" }
+tars-data-postgres = { path = "crates/tars-data-postgres" }
+tars-data-sqlite = { path = "crates/tars-data-sqlite" }
 tars-webhooks = { path = "crates/tars-webhooks" }
 tars-observability = { path = "crates/tars-observability" }
 tars-caching = { path = "crates/tars-caching" }
@@ -54,6 +58,7 @@ rand = "0.8"
 ed25519-dalek = { version = "2", features = ["rand_core"] }
 hmac = "0.12"
 lapin = "2"
+mongodb = "3"
 lettre = { version = "0.11", default-features = false, features = ["builder", "smtp-transport", "pool", "hostname", "tokio1", "tokio1-rustls-tls"] }
 open-feature = "0.3"
 p256 = { version = "0.13", features = ["ecdsa", "pem", "jwk"] }

@@ -1,6 +1,6 @@
 [package]
 name = "tars-data"
-description = "The Tars transactional outbox, its relay and the inbox on PostgreSQL (sqlx), over the spec/sql tables shared with .NET and Node."
+description = "Tars data: the transactional outbox and inbox of spec/sql, database-free. The OutboxStore port, the relay that delivers the outbox to the broker, and the row helpers the database adapters (tars-data-postgres, -sqlite, -mysql, -mongodb) share."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -9,13 +9,12 @@ repository.workspace = true
 publish.workspace = true
 
 [dependencies]
+async-trait.workspace = true
 chrono.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-sqlx.workspace = true
 tars-messaging.workspace = true
 tokio.workspace = true
-uuid.workspace = true
 
 [dev-dependencies]
-async-trait.workspace = true
+tokio.workspace = true

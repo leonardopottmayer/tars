@@ -22,7 +22,7 @@ jobs:
       run:
         working-directory: rust
 
-    # Real servers for the tests that skip without them (REDIS_URL, RABBITMQ_URL, POSTGRES_URL, MAILPIT_URL). The passwords only
+    # Real servers for the tests that skip without them (REDIS_URL, RABBITMQ_URL, POSTGRES_URL, MYSQL_URL, MONGODB_URL, MAILPIT_URL). The passwords only
     # open these containers.
     services:
       redis:
@@ -39,6 +39,13 @@ jobs:
           POSTGRES_PASSWORD: tars
         ports: ["5432:5432"]
         options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 2s --health-retries 30
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: tars
+          MYSQL_DATABASE: tars
+        ports: ["3306:3306"]
+        options: --health-cmd "mysqladmin ping -h localhost -ptars" --health-interval 5s --health-timeout 5s --health-retries 30
       mailpit:
         image: axllent/mailpit:v1.35.1
         ports: ["1025:1025", "8025:8025"]
@@ -58,6 +65,13 @@ jobs:
       - name: Setup Rust
         run: rustup toolchain install stable --profile minimal --component rustfmt,clippy && rustup default stable
 
+      # A service can't take arguments: MongoDB needs --replSet for transactions, so it starts here.
+      - name: Start MongoDB
+        run: |
+          docker run -d --name mongo -p 27017:27017 mongo:7 --replSet rs0
+          until docker exec mongo mongosh --quiet --eval "db.adminCommand('ping').ok" >/dev/null 2>&1; do sleep 1; done
+          docker exec mongo mongosh --quiet --eval "rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'localhost:27017'}]})"
+
       - name: Format
         run: cargo fmt --all --check
 
@@ -71,6 +85,8 @@ jobs:
           REDIS_URL: redis://localhost:6379
           RABBITMQ_URL: amqp://guest:guest@localhost:5672
           POSTGRES_URL: postgres://postgres:tars@localhost:5432/postgres
+          MYSQL_URL: mysql://root:tars@localhost:3306/tars
+          MONGODB_URL: mongodb://localhost:27017/?replicaSet=rs0&directConnection=true
           MAILPIT_URL: http://localhost:8025
           SMTP_HOST: localhost
           SMTP_PORT: "1025"

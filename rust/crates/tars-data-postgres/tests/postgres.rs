@@ -4,6 +4,7 @@ use async_trait::async_trait;
 use sqlx::PgPool;
 use std::sync::{Arc, Mutex};
 use tars_data::*;
+use tars_data_postgres::{PgInbox, PgOutbox};
 use tars_messaging::{
     Binding, Bus, BusOptions, Deliver, EventDefinition, MemoryTransport, OutgoingMessage,
     PublishOptions, Result, Transport,
@@ -62,7 +63,7 @@ async fn outbox_relay_and_inbox() {
     };
     let pool = PgPool::connect(&url).await.unwrap();
     let schema = schema(&pool).await;
-    let outbox = PgOutbox::new(format!("{schema}.tars_outbox_message"));
+    let outbox = PgOutbox::new(pool.clone()).table(format!("{schema}.tars_outbox_message"));
     let bus = Bus::new(
         Arc::new(MemoryTransport::default()),
         BusOptions::new("tars/tests"),
@@ -97,8 +98,7 @@ async fn outbox_relay_and_inbox() {
 
     let transport = Arc::new(Flaky::default());
     let relay = OutboxRelay {
-        pool: pool.clone(),
-        outbox: outbox.clone(),
+        store: Arc::new(outbox.clone()),
         transport: transport.clone(),
         options: RelayOptions::default(),
     };
@@ -161,11 +161,4 @@ async fn outbox_relay_and_inbox() {
         .execute(&pool)
         .await
         .unwrap();
-}
-
-#[test]
-fn backoff_caps_at_five_minutes() {
-    assert_eq!(backoff(1).num_seconds(), 2);
-    assert_eq!(backoff(8).num_seconds(), 256);
-    assert_eq!(backoff(9).num_seconds(), 300);
 }

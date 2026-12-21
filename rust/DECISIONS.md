@@ -380,3 +380,19 @@ trade-off, the one chosen (⭐) and why. Newest at the bottom; an entry that a l
     tonic.
   - C. As A, but code generation with `protoc`. Every machine and CI job needs the binary.
 - **Chosen**: ⭐ **A**. The vectors check the bytes; `protox` keeps the build pure Rust.
+
+## 28. Data adapters: the outbox core without a database, one crate per database
+
+- **Date**: 2026-12-20
+- **Problem**: decision 20 put the outbox on PostgreSQL only, in `tars-data` itself. SQLite, MySQL and MongoDB were
+  deferred, and the relay was tied to `PgPool`.
+- **Options**:
+  - A. `tars-data` keeps the relay, its options and the row helpers over an `OutboxStore` trait; `tars-data-postgres`,
+    `-sqlite`, `-mysql` and `-mongodb` each write rows on their own transaction type and implement the trait. An app
+    builds only the driver it uses.
+  - B. One crate with cargo features per database. Fewer crates, but the API changes with features and the docs show
+    types that may not be compiled in.
+  - C. `sqlx::Any` over every SQL database. Loses the per-database lease (`SKIP LOCKED`, `RETURNING`) and MongoDB.
+- **Chosen**: ⭐ **A**, as Node's `tars-data` / `tars-data-sql` / `tars-data-mongodb`. The transaction stays explicit
+  (decision 20). MySQL's inbox catches the duplicate key instead of counting rows, since sqlx connects with
+  `CLIENT_FOUND_ROWS`.
