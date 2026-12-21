@@ -47,6 +47,7 @@ tars-telegram = { path = "crates/tars-telegram" }
 tars-feature-flags = { path = "crates/tars-feature-flags" }
 tars-feature-flags-openfeature = { path = "crates/tars-feature-flags-openfeature" }
 tars-identity-provider = { path = "crates/tars-identity-provider" }
+tars-scim = { path = "crates/tars-scim" }
 tars-passkeys = { path = "crates/tars-passkeys" }
 tars-passkeys-rustcrypto = { path = "crates/tars-passkeys-rustcrypto" }
 

@@ -23,6 +23,7 @@ Started as roadmap stage 6. The choices behind it are in [DECISIONS.md](DECISION
 | `tars-data-protection` | AES-256-GCM protected data with versioned keys and a context | [security](docs/security.md) |
 | `tars-totp` | TOTP codes, enrollment, no replay, recovery codes | [security](docs/security.md) |
 | `tars-identity-provider` | the rules of spec/identity-provider.md (PKCE, redirect URIs, DPoP, mTLS, device codes) and RFC 9728 resource metadata | [identity provider](docs/identity-provider.md) |
+| `tars-scim` | the SCIM 2.0 service provider: filters, PATCH, users and groups over your stores, the endpoints | [scim](docs/scim.md) |
 | `tars-passkeys` | the passkey ceremonies and the rules of spec/passkeys.md, over an engine and your credential store | [passkeys](docs/passkeys.md) |
 | `tars-passkeys-rustcrypto` | a `PasskeyEngine` on RustCrypto: ES256, EdDSA, RS256 | [passkeys](docs/passkeys.md) |
 | `tars-multitenancy` | the current tenant from the token, `X-Tenant-Key` or the subdomain, refused when sources disagree | [requests](docs/requests.md) |
@@ -67,7 +68,8 @@ Started as roadmap stage 6. The choices behind it are in [DECISIONS.md](DECISION
 | Headers | v1 | correlation, tenant, idempotency and rate limit vectors pass |
 | Passkeys | v1 | vectors pass |
 | Identity provider | v1 | vectors pass; the authorization server is not ported ([DECISIONS 30](DECISIONS.md)) |
-| SCIM, SAML | v1 | not ported yet ([DECISIONS 23](DECISIONS.md)) |
+| SCIM | v1 | vectors pass |
+| SAML | v1 | not ported yet ([DECISIONS 23](DECISIONS.md)) |
 
 ## Building
 

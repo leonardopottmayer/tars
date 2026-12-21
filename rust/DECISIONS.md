@@ -426,3 +426,17 @@ trade-off, the one chosen (⭐) and why. Newest at the bottom; an entry that a l
   - C. Nothing until B is affordable.
 - **Chosen**: ⭐ **A**. A Rust service can be a resource server of a .NET or Node provider today (same tokens, same
   JWK Set), which is what an MCP server written in Rust needs. A server adapter can come later behind these rules.
+
+## 31. SCIM: typed resources, PATCH on their JSON, one router behind the user context
+
+- **Date**: 2026-12-20
+- **Problem**: SCIM PATCH is defined on the resource's JSON (paths, value filters, case-insensitive names), while
+  stores want typed users and groups.
+- **Options**:
+  - A. As Node: `ScimUser` and `ScimGroup` for stores; PATCH turns the resource into its SCIM JSON, applies the
+    operations there and reads the result back, so the attributes the service provider doesn't keep are dropped the
+    same way on every write.
+  - B. Stores keep SCIM JSON. Simpler here, but every application then parses SCIM itself.
+  - C. A typed PATCH per attribute. Much more code for the same vectors.
+- **Chosen**: ⭐ **A**. The endpoints are one axum router nested under the base path, reading the `User` that
+  `UserContextLayer` sets and checking the `scim` scope itself, so its 401 and 403 are SCIM error bodies.
