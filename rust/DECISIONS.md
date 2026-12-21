@@ -321,3 +321,16 @@ trade-off, the one chosen (⭐) and why. Newest at the bottom; an entry that a l
   - **AI**: Gemini over reqwest, MCP over `rmcp`.
   - Also deferred within ported families: Kafka (19), SQLite/MySQL/MongoDB (20), RFC 9421 (21), OTLP setup (22), the
     identity sign-in flow (16), OpenAPI helpers (13), releases (9).
+
+## 24. Feature flags: a client trait, OpenFeature as an adapter
+
+- **Date**: 2026-12-20
+- **Problem**: .NET and Node read flags through OpenFeature (`Microsoft.FeatureManagement` / `@openfeature/server-sdk`)
+  over the Tars catalog. Rust's `open-feature` crate is at 0.3, with a global singleton API.
+- **Options**:
+  - A. `tars-feature-flags` holds the catalog, store, resolution and guards over its own `FeatureClient` trait, which
+    `FeatureFlags` implements; `tars-feature-flags-openfeature` adds the provider and an `OpenFeatureClient`. Apps
+    without OpenFeature don't pull it in; apps with it can swap the provider.
+  - B. One crate built on `open-feature`. Simpler, but every app takes a 0.x dependency and its singleton.
+  - C. No OpenFeature. Loses parity with .NET and Node.
+- **Chosen**: ⭐ **A**, the building-block shape the other families have (core + adapter crate).

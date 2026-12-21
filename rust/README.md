@@ -30,6 +30,8 @@ Started as roadmap stage 6. The choices behind it are in [DECISIONS.md](DECISION
 | `tars-data` | the transactional outbox, its relay and the inbox on PostgreSQL (sqlx) | [data](docs/data.md) |
 | `tars-webhooks` | Standard Webhooks v1/v2a signing and verification, content digests, delivery rules | [webhooks](docs/webhooks.md) |
 | `tars-observability` | a span per request with `tars.correlation_id`, JSON logs | [observability](docs/observability.md) |
+| `tars-feature-flags` | declared global switches with parents and stored overrides, a guard answering 404 `Tars.FeatureDisabled` | [feature flags](docs/feature-flags.md) |
+| `tars-feature-flags-openfeature` | the OpenFeature provider over the Tars flags, and the OpenFeature client as the guards' client | [feature flags](docs/feature-flags.md) |
 | `tars-health` | `/health/live` and `/health/ready` in health+json, checks in parallel with a timeout | [health](docs/health.md) |
 
 `tars-conformance` is test support only: it reads the vector files.
