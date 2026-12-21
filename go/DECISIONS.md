@@ -338,7 +338,10 @@ it:
 **Chosen: C ⭐.** Neither library speaks the profile the interop test checks, and the parts they would save (JWT
 signing, PKCE) are the parts Tars already had. The libraries' value is the security review they got: the tests cover
 the spec's failure cases (code and refresh token reuse, PAR and assertion replay, browser-bound interactions, DPoP on
-UserInfo, an unregistered redirect URI never redirected to), and the interop test runs the code flow against .NET.
+UserInfo, an unregistered redirect URI never redirected to), and the interop test runs the code flow against .NET. The
+SAML identity provider is written the same way on top of it; only XML signatures come from a library
+(`russellhaering/goxmldsig`), behind the two-method `saml.XMLSigner` port, because exclusive canonicalization is not
+something to write again.
 
 ## 26. SCIM endpoints
 
