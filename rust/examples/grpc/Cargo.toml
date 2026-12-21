@@ -1,0 +1,24 @@
+[package]
+name = "tars-example-grpc"
+description = "The Orders gRPC service of the .NET and Node examples on tonic, for the interop tests."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+prost.workspace = true
+tars-context.workspace = true
+tars-core.workspace = true
+tars-grpc-tonic.workspace = true
+tars-multitenancy.workspace = true
+tokio.workspace = true
+tonic.workspace = true
+tonic-prost.workspace = true
+
+[build-dependencies]
+protox.workspace = true
+tonic-prost-build.workspace = true
+

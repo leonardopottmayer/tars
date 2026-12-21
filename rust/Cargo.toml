@@ -37,6 +37,8 @@ tars-email = { path = "crates/tars-email" }
 tars-email-smtp = { path = "crates/tars-email-smtp" }
 tars-realtime = { path = "crates/tars-realtime" }
 tars-realtime-redis = { path = "crates/tars-realtime-redis" }
+tars-grpc = { path = "crates/tars-grpc" }
+tars-grpc-tonic = { path = "crates/tars-grpc-tonic" }
 tars-telegram = { path = "crates/tars-telegram" }
 tars-feature-flags = { path = "crates/tars-feature-flags" }
 tars-feature-flags-openfeature = { path = "crates/tars-feature-flags-openfeature" }
@@ -45,6 +47,7 @@ tars-feature-flags-openfeature = { path = "crates/tars-feature-flags-openfeature
 aes-gcm = "0.10"
 async-trait = "0.1"
 base64 = "0.22"
+bytes = "1"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std", "serde"] }
 data-encoding = "2"
 rand = "0.8"
@@ -73,5 +76,10 @@ serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "uuid", "chrono"] }
 thiserror = "2"
+tonic = "0.14"
+tonic-prost = "0.14"
+tonic-prost-build = "0.14"
+prost = "0.14"
+protox = "0.10"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync", "time"] }
 uuid = { version = "1", features = ["v4", "v7"] }

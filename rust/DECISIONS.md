@@ -365,3 +365,18 @@ trade-off, the one chosen (⭐) and why. Newest at the bottom; an entry that a l
   - C. Hub only, endpoints left to apps. Each app would re-implement admission, replay and close codes.
 - **Chosen**: ⭐ **A**. `preserve_order` changes no other crate's output (the workspace tests pass with it) and keeps an
   app's payload as it wrote it. Backpressure counts queued messages rather than bytes (Node counts 1 MiB).
+
+## 27. gRPC: a framework-free contract crate and a tonic adapter
+
+- **Date**: 2026-12-20
+- **Problem**: the status mapping and `grpc-status-details-bin` must produce the exact bytes .NET and Node write. tonic
+  is Rust's gRPC framework; `tonic-types` encodes the rich error model, and code generation needs `protoc` unless a
+  Rust compiler of `.proto` files is used.
+- **Options**:
+  - A. `tars-grpc` writes and reads the few protobuf fields by hand (as Node does), no dependency;
+    `tars-grpc-tonic` adds `Status` conversions, a server layer for context/user/tenant and a client interceptor. The
+    example compiles the .NET `orders.proto` with `protox` + `tonic-prost-build`.
+  - B. One crate on tonic and `tonic-types`. Every gRPC-free use of the mapping (another framework, a gateway) pulls in
+    tonic.
+  - C. As A, but code generation with `protoc`. Every machine and CI job needs the binary.
+- **Chosen**: ⭐ **A**. The vectors check the bytes; `protox` keeps the build pure Rust.

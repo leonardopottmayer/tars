@@ -37,6 +37,8 @@ Started as roadmap stage 6. The choices behind it are in [DECISIONS.md](DECISION
 | `tars-telegram` | a Bot API client behind a trait: messages, keyboards, voice, polling, webhooks, files; text helpers | [communication](docs/communication.md) |
 | `tars-realtime` | messages over Server-Sent Events and WebSocket (axum): targets, replay on reconnect, client requests, backplane and replay ports | [realtime](docs/realtime.md) |
 | `tars-realtime-redis` | the Redis pub/sub backplane | [realtime](docs/realtime.md) |
+| `tars-grpc` | gRPC status codes and `grpc-status-details-bin` for Tars errors, both ways, framework-free | [grpc](docs/grpc.md) |
+| `tars-grpc-tonic` | tonic: `Status` conversions, a server layer for context, user and tenant, a client interceptor | [grpc](docs/grpc.md) |
 | `tars-health` | `/health/live` and `/health/ready` in health+json, checks in parallel with a timeout | [health](docs/health.md) |
 
 `tars-conformance` is test support only: it reads the vector files.
@@ -56,8 +58,9 @@ Started as roadmap stage 6. The choices behind it are in [DECISIONS.md](DECISION
 | SQL tables | v1 | the outbox and inbox DDL is what the PostgreSQL test runs |
 | Webhooks | v1 | Standard Webhooks, content digest and delivery vectors pass; RFC 9421 deferred |
 | Realtime | v1 | sse, targets, replay, client messages and backplane vectors pass |
+| gRPC | v1 | toStatus and fromStatus vectors pass; Node interop test |
 | Headers | v1 | correlation, tenant, idempotency and rate limit vectors pass |
-| gRPC, passkeys, identity provider, SCIM, SAML | v1 | not ported yet ([DECISIONS 23](DECISIONS.md)) |
+| passkeys, identity provider, SCIM, SAML | v1 | not ported yet ([DECISIONS 23](DECISIONS.md)) |
 
 ## Building
 
@@ -75,6 +78,7 @@ Tests that need a server (Redis, RabbitMQ, PostgreSQL, Mailpit) skip without its
 
 | Example | What it shows |
 |---|---|
+| [`examples/grpc`](examples/grpc) | the Orders service of the .NET and Node gRPC examples on tonic; `node/examples/grpc/test/interop-rust.test.ts` has Node and Rust call each other (`TARS_RUST_GRPC_EXAMPLE`) |
 | [`examples/webhooks`](examples/webhooks) | sends and receives Standard Webhooks with the API of the .NET and Node examples; `node/examples/webhooks/test/interop-rust.test.ts` has Node and Rust send to each other (`TARS_RUST_WEBHOOKS_EXAMPLE`) |
 
 ## Composition
