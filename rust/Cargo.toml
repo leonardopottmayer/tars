@@ -33,6 +33,9 @@ tars-webhooks = { path = "crates/tars-webhooks" }
 tars-observability = { path = "crates/tars-observability" }
 tars-caching = { path = "crates/tars-caching" }
 tars-caching-redis = { path = "crates/tars-caching-redis" }
+tars-email = { path = "crates/tars-email" }
+tars-email-smtp = { path = "crates/tars-email-smtp" }
+tars-telegram = { path = "crates/tars-telegram" }
 tars-feature-flags = { path = "crates/tars-feature-flags" }
 tars-feature-flags-openfeature = { path = "crates/tars-feature-flags-openfeature" }
 
@@ -46,6 +49,7 @@ rand = "0.8"
 ed25519-dalek = { version = "2", features = ["rand_core"] }
 hmac = "0.12"
 lapin = "2"
+lettre = { version = "0.11", default-features = false, features = ["builder", "smtp-transport", "pool", "hostname", "tokio1", "tokio1-rustls-tls"] }
 open-feature = "0.3"
 p256 = { version = "0.13", features = ["ecdsa", "pem", "jwk"] }
 rand_core = { version = "0.6", features = ["getrandom"] }

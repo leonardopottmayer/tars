@@ -334,3 +334,18 @@ trade-off, the one chosen (⭐) and why. Newest at the bottom; an entry that a l
   - B. One crate built on `open-feature`. Simpler, but every app takes a 0.x dependency and its singleton.
   - C. No OpenFeature. Loses parity with .NET and Node.
 - **Chosen**: ⭐ **A**, the building-block shape the other families have (core + adapter crate).
+
+## 25. Communication: e-mail as contract plus adapters, Telegram over reqwest
+
+- **Date**: 2026-12-20
+- **Problem**: Node has `tars-email` (contract + logging sender), `tars-email-smtp` (nodemailer) and `tars-telegram` (a
+  Bot API client over `fetch`). Rust has lettre for SMTP and several Telegram frameworks (`teloxide`, `frankenstein`).
+- **Options**:
+  - A. `tars-email` with the `EmailSender` trait and the logging sender, `tars-email-smtp` over lettre; `tars-telegram`
+    a small Bot API client over reqwest behind a `TelegramClient` trait, with the Node package's error
+    classification and helpers.
+  - B. As A, but Telegram over `teloxide`. A whole bot framework (dispatcher, handlers) for the handful of calls Tars
+    exposes, and its own error model instead of permanent/transient.
+  - C. One crate with SMTP inside. Every app that only logs e-mails builds lettre.
+- **Chosen**: ⭐ **A**. Same split and same behavior as Node; another e-mail provider is one `impl EmailSender`, and a
+  fake bot is one `impl TelegramClient`.

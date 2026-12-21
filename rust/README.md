@@ -32,6 +32,9 @@ Started as roadmap stage 6. The choices behind it are in [DECISIONS.md](DECISION
 | `tars-observability` | a span per request with `tars.correlation_id`, JSON logs | [observability](docs/observability.md) |
 | `tars-feature-flags` | declared global switches with parents and stored overrides, a guard answering 404 `Tars.FeatureDisabled` | [feature flags](docs/feature-flags.md) |
 | `tars-feature-flags-openfeature` | the OpenFeature provider over the Tars flags, and the OpenFeature client as the guards' client | [feature flags](docs/feature-flags.md) |
+| `tars-email` | the e-mail message, the `EmailSender` trait and a logging sender | [communication](docs/communication.md) |
+| `tars-email-smtp` | the SMTP sender (lettre) | [communication](docs/communication.md) |
+| `tars-telegram` | a Bot API client behind a trait: messages, keyboards, voice, polling, webhooks, files; text helpers | [communication](docs/communication.md) |
 | `tars-health` | `/health/live` and `/health/ready` in health+json, checks in parallel with a timeout | [health](docs/health.md) |
 
 `tars-conformance` is test support only: it reads the vector files.
@@ -62,8 +65,8 @@ cargo clippy --workspace --all-targets
 cargo test --workspace
 ```
 
-Tests that need a server (Redis, RabbitMQ, PostgreSQL) skip without its URL: `REDIS_URL`, `RABBITMQ_URL`,
-`POSTGRES_URL`, as in `.github/workflows/ci-rust.yml`.
+Tests that need a server (Redis, RabbitMQ, PostgreSQL, Mailpit) skip without its URL: `REDIS_URL`, `RABBITMQ_URL`,
+`POSTGRES_URL`, `MAILPIT_URL` (with `SMTP_HOST` / `SMTP_PORT`), as in `.github/workflows/ci-rust.yml`.
 
 ## Examples
 

@@ -22,7 +22,7 @@ jobs:
       run:
         working-directory: rust
 
-    # Real servers for the tests that skip without them (REDIS_URL, RABBITMQ_URL, POSTGRES_URL). The passwords only
+    # Real servers for the tests that skip without them (REDIS_URL, RABBITMQ_URL, POSTGRES_URL, MAILPIT_URL). The passwords only
     # open these containers.
     services:
       redis:
@@ -39,6 +39,10 @@ jobs:
           POSTGRES_PASSWORD: tars
         ports: ["5432:5432"]
         options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 2s --health-retries 30
+      mailpit:
+        image: axllent/mailpit:v1.35.1
+        ports: ["1025:1025", "8025:8025"]
+        options: --health-cmd "/mailpit readyz" --health-interval 2s --health-timeout 2s --health-retries 15
 
     env:
       CARGO_TERM_COLOR: always
@@ -67,3 +71,6 @@ jobs:
           REDIS_URL: redis://localhost:6379
           RABBITMQ_URL: amqp://guest:guest@localhost:5672
           POSTGRES_URL: postgres://postgres:tars@localhost:5432/postgres
+          MAILPIT_URL: http://localhost:8025
+          SMTP_HOST: localhost
+          SMTP_PORT: "1025"
