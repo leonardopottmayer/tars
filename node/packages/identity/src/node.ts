@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { Readable } from 'node:stream'
-import type { IdentityEndpoints } from './endpoints.js'
+import type { IdentityEndpoints } from './endpoints/options.js'
 
 /** A Fetch API request from a Node one; a body a parser already read (`express.json()`) is sent again as JSON. */
 export function toRequest(req: IncomingMessage & { originalUrl?: string; body?: unknown }): Request {

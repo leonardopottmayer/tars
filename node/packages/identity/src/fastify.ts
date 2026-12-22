@@ -1,5 +1,5 @@
 import type { IncomingHttpHeaders } from 'node:http'
-import type { IdentityEndpoints } from './endpoints.js'
+import type { IdentityEndpoints } from './endpoints/options.js'
 
 // Structural types, so the package needs no dependency on fastify.
 interface FastifyLike {

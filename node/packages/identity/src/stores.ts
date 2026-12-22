@@ -1,4 +1,6 @@
-import type { MagicLinkStore, RefreshTokenPayload, RefreshTokenStore, RevocationStore } from './index.js'
+import type { MagicLinkStore } from './magic-links.js'
+import type { RefreshTokenPayload, RefreshTokenStore } from './refresh-tokens.js'
+import type { RevocationStore } from './revocation.js'
 
 // In-process stores, for one instance, tests and development: tokens are lost on restart.
 // ponytail: expired entries are dropped when read, never swept; a long-running process with many abandoned tokens
