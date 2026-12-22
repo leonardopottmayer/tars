@@ -69,9 +69,11 @@ export interface TarsErrorsOptions {
 export function withTarsErrors<T extends object>(input: T, options: TarsErrorsOptions = {}): T {
   const document = input as OpenApiDocument
   const statuses = [...new Set(options.statuses ?? ERROR_TYPES.map(statusFor))].sort((a, b) => a - b)
+
   document.components ??= {}
   document.components.schemas ??= {}
   document.components.schemas.HttpProblem ??= PROBLEM_SCHEMA
+
   const content = { [PROBLEM_CONTENT_TYPE]: { schema: { $ref: '#/components/schemas/HttpProblem' } } }
   for (const item of Object.values(document.paths ?? {}))
     for (const method of METHODS) {
@@ -81,5 +83,6 @@ export function withTarsErrors<T extends object>(input: T, options: TarsErrorsOp
       for (const status of statuses)
         operation.responses[status] ??= { description: problem({ status, code: '' }).title, content }
     }
+
   return input
 }

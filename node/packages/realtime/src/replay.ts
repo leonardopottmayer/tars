@@ -15,6 +15,7 @@ export function memoryReplayStore(options: { capacity?: number; windowMs?: numbe
     const oldest = now() - windowMs
     while (kept.length > 0 && (kept.length > capacity || kept[0]!.at < oldest)) kept.shift()
   }
+
   return {
     add(envelope) {
       kept.push({ envelope, at: now() })

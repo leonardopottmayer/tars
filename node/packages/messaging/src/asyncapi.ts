@@ -1,6 +1,8 @@
 import type { StandardJSONSchemaV1 } from '@standard-schema/spec'
 import type { EventDefinition } from './events.js'
-import { cloudEventsFormat, type EventFormat, tarsFormat } from './formats.js'
+import { cloudEventsFormat } from './formats/cloud-events.js'
+import type { EventFormat } from './envelope.js'
+import { tarsFormat } from './formats/tars.js'
 
 type Schema = Record<string, unknown>
 
@@ -37,7 +39,9 @@ function envelope(format: EventFormat, event: EventDefinition, data: Schema): Sc
         data,
       },
     }
+
   if (format.contentType !== tarsFormat.contentType) return data
+
   return {
     type: 'object',
     required: ['id', 'name', 'version', 'occurredAt', 'data'],
@@ -73,6 +77,7 @@ export function asyncApi(options: AsyncApiOptions): Schema {
     for (const event of events ?? []) {
       const id = event.name
       const format = event.format ?? options.format ?? tarsFormat
+
       channels[id] ??= {
         address: event.keyed ? `${event.name}.{suffix}` : event.name,
         ...(event.keyed ? { parameters: { suffix: { description: 'Who the event is for: the routing key suffix.' } } } : {}),
@@ -80,10 +85,13 @@ export function asyncApi(options: AsyncApiOptions): Schema {
           [id]: { name: event.name, title: `${event.name} v${event.version}`, contentType: format.contentType, payload: envelope(format, event, payload(event)) },
         },
       }
+
       operations[`${action}.${id}`] = { action, channel: { $ref: `#/channels/${id}` } }
     }
   }
+
   add(options.publishes, 'send')
   add(options.consumes, 'receive')
+
   return { asyncapi: '3.0.0', info: options.info, defaultContentType: 'application/json', channels, operations }
 }

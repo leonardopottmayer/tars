@@ -62,6 +62,7 @@ export function health({
   async function run(name: string, check: HealthCheck): Promise<HealthResult> {
     const started = performance.now()
     let timer: NodeJS.Timeout | undefined
+
     try {
       const timeout = new Promise<never>((_, reject) => {
         timer = setTimeout(() => reject(new Error(`timed out after ${timeoutMs} ms`)), timeoutMs)

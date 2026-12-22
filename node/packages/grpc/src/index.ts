@@ -29,9 +29,12 @@ export function toGrpcStatus(problem: HttpProblem): GrpcStatus {
   const code = grpcCodeFor(problem.status)
   const message = problem.detail ?? problem.title
   const details = [any(ERROR_INFO, [...field(1, problem.code), ...field(2, DOMAIN)])]
+
   if (problem.errors?.length)
     details.push(any(BAD_REQUEST, problem.errors.flatMap((e) => field(1, Uint8Array.from([...field(1, e.pointer), ...field(2, e.detail), ...field(3, e.code ?? '')])))))
+
   const bytes = [...varintField(1, code), ...field(2, message), ...details.flatMap((d) => field(3, Uint8Array.from(d)))]
+
   return { code, message, details: Uint8Array.from(bytes) }
 }
 
@@ -44,12 +47,15 @@ export function fromGrpcStatus(code: number, message: string, details?: Uint8Arr
   const type = errorTypeFor(code)
   let reason: string | undefined
   let errors: { pointer: string; detail: string; code?: string }[] | undefined
+
   // ponytail: details that aren't valid protobuf are ignored rather than failing the read; the code and message still hold.
   try {
     for (const [n, detail] of details ? fields(details) : []) {
       if (n !== 3 || !(detail instanceof Uint8Array)) continue
+
       const parts: Record<number, Uint8Array> = {}
       for (const [k, v] of fields(detail)) if (v instanceof Uint8Array) parts[k] = v
+
       const typeUrl = parts[1] ? decode(parts[1]) : ''
       if (typeUrl === ERROR_INFO && reason === undefined) {
         const info = strings(parts[2] ?? new Uint8Array())
@@ -63,5 +69,6 @@ export function fromGrpcStatus(code: number, message: string, details?: Uint8Arr
           })
     }
   } catch {}
+
   return new TarsError(type, { code: reason ?? problemFor(new TarsError(type)).code, detail: message, ...(errors ? { errors } : {}) })
 }

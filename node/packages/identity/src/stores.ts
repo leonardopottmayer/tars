@@ -1,4 +1,6 @@
-import type { MagicLinkStore, RefreshTokenPayload, RefreshTokenStore, RevocationStore } from './index.js'
+import type { MagicLinkStore } from './magic-links.js'
+import type { RefreshTokenPayload, RefreshTokenStore } from './refresh-tokens.js'
+import type { RevocationStore } from './revocation.js'
 
 // In-process stores, for one instance, tests and development: tokens are lost on restart.
 // ponytail: expired entries are dropped when read, never swept; a long-running process with many abandoned tokens
@@ -13,6 +15,7 @@ export function memoryRefreshTokenStore(now: () => number = Date.now): RefreshTo
     if (entry.expiresAt <= now()) return void live.delete(id)
     return entry
   }
+
   return {
     async store(id, hash, payload, expiresAt) {
       live.set(id, { hash, payload, expiresAt: expiresAt.getTime() })
@@ -38,6 +41,7 @@ export function memoryRefreshTokenStore(now: () => number = Date.now): RefreshTo
 export function memoryRevocationStore(now: () => number = Date.now): RevocationStore {
   const revoked = new Map<string, number>()
   const versions = new Map<string, number>()
+
   return {
     async revokeJti(jti, expiresAt) {
       revoked.set(jti, expiresAt.getTime())

@@ -16,7 +16,9 @@ export function withWebhook<A extends unknown[]>(
       headers: [...request.headers],
       body: new Uint8Array(await request.clone().arrayBuffer()),
     })
+
     if (decision.action === 'duplicate') return new Response(null, { status: 204 })
+
     let response: Response
     try {
       response = await handler(request, ...rest)
@@ -24,7 +26,9 @@ export function withWebhook<A extends unknown[]>(
       await decision.finish(false)
       throw error
     }
+
     await decision.finish(response.ok)
+
     return response
   }
 }

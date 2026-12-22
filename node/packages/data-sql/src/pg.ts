@@ -1,7 +1,7 @@
 import { unitOfWork } from '@leonardopottmayer/tars-data'
 import type { Pool, PoolClient } from 'pg'
 import { nativePlaceholders, postgres, type SqlDialect } from './dialects.js'
-import type { SqlDatabase } from './stores.js'
+import type { SqlDatabase } from './database.js'
 
 /** PostgreSQL through `pg` (node-postgres): each transaction takes a client from the pool. */
 export function pgDatabase(pool: Pool, dialect: SqlDialect = postgres): SqlDatabase<PoolClient> {
@@ -10,6 +10,7 @@ export function pgDatabase(pool: Pool, dialect: SqlDialect = postgres): SqlDatab
     unitOfWork: unitOfWork(async (work) => {
       const client = await pool.connect()
       let broken: Error | undefined
+
       try {
         await client.query('BEGIN')
         const result = await work(client)

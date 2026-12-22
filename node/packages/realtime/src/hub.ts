@@ -65,6 +65,7 @@ export function realtimeHub(options: RealtimeHubOptions = {}): RealtimeHub {
   for (const type of Object.keys(handlers))
     if (!isValidType(type) || isReserved(type))
       throw new Error(`'${type}' can't be handled: a message name is lowercase segments joined by dots, like 'chat.send-message', and the 'tars' area is reserved.`)
+
   const settings = {
     heartbeatMs: options.heartbeatMs ?? 15_000,
     retryMs: options.retryMs ?? 3000,
@@ -72,6 +73,7 @@ export function realtimeHub(options: RealtimeHubOptions = {}): RealtimeHub {
     maxBufferedBytes: options.maxBufferedBytes ?? 1024 * 1024,
     now: options.now ?? (() => new Date()),
   }
+
   const connections = new Map<string, LocalConnection & { send: (m: RealtimeMessage) => void }>()
 
   const hub: RealtimeHub = {
@@ -79,9 +81,11 @@ export function realtimeHub(options: RealtimeHubOptions = {}): RealtimeHub {
     async publish(target, type, data, { version = 1, id = randomUUID(), timestamp = settings.now() } = {}) {
       if (!isValidType(type)) throw new Error(`'${type}' is not a message name (spec/events.md): lowercase segments joined by dots, like 'orders.order-paid'.`)
       if (!Number.isInteger(version) || version < 1) throw new Error('A message version is an integer from 1.')
+
       await subscribed
       const message: RealtimeMessage = { id, type, version, timestamp: typeof timestamp === 'string' ? timestamp : timestampOf(timestamp), data: data ?? null }
       await backplane.publish({ target, message })
+
       return message
     },
     deliver(envelope) {
@@ -103,7 +107,9 @@ export function realtimeHub(options: RealtimeHubOptions = {}): RealtimeHub {
         close: () => void connections.delete(connection.id),
         send,
       }
+
       connections.set(connection.id, connection)
+
       return connection
     },
     replay(connection, lastEventId) {
@@ -114,9 +120,11 @@ export function realtimeHub(options: RealtimeHubOptions = {}): RealtimeHub {
     async handle(text, connection) {
       const request = parseRequest(text)
       if (request instanceof TarsError) return errorFrame(undefined, problemFor(request))
+
       const handler = isReserved(request.type) ? undefined : handlers[request.type]
       if (!handler)
         return errorFrame(request.id, problemFor(new TarsError('not-found', { code: RealtimeErrorCodes.UnknownMessage, detail: 'The message type is not handled.' })))
+
       try {
         const result = await handler(request, connection)
         return request.id !== undefined ? ackFrame(request.id, result) : undefined
@@ -126,6 +134,8 @@ export function realtimeHub(options: RealtimeHubOptions = {}): RealtimeHub {
       }
     },
   }
+
   const subscribed = backplane.subscribe(hub.deliver)
+
   return hub
 }

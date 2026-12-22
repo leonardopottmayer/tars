@@ -40,6 +40,7 @@ export function parseAuthnRequest(xml: string): SamlAuthnRequest {
   const root = new DOMParser().parseFromString(xml, 'text/xml').documentElement
   if (!root || root.namespaceURI !== PROTOCOL || root.localName !== 'AuthnRequest' || root.getAttribute('Version') !== '2.0')
     throw new Error('Not a SAML 2.0 AuthnRequest.')
+
   const child = (ns: string, name: string) => Array.from(root.childNodes).find((n) => n.namespaceURI === ns && (n as Element).localName === name) as Element | undefined
   const attribute = (name: string) => root.getAttribute(name) ?? undefined
   const flag = (name: string) => ['true', '1'].includes(attribute(name) ?? '')
@@ -47,10 +48,13 @@ export function parseAuthnRequest(xml: string): SamlAuthnRequest {
   const issuer = child(ASSERTION, 'Issuer')?.textContent?.trim()
   const instant = attribute('IssueInstant')
   if (!id || !issuer || !instant) throw new Error('The request needs an ID, an Issuer and an IssueInstant.')
+
   const index = attribute('AssertionConsumerServiceIndex')
   if (index !== undefined && !/^\d+$/.test(index)) throw new Error('AssertionConsumerServiceIndex is not a number.')
+
   const issueInstant = new Date(instant)
   if (Number.isNaN(issueInstant.getTime())) throw new Error('IssueInstant is not a time.')
+
   return {
     id,
     issuer,
@@ -75,14 +79,18 @@ export function verifyRedirectSignature(rawQuery: string, certificatePem: string
     const key = eq < 0 ? part : part.slice(0, eq)
     raw.set(key, raw.has(key) || eq < 0 ? undefined : part.slice(eq + 1))
   }
+
   const request = raw.get('SAMLRequest')
   const sigAlg = raw.get('SigAlg')
   const signature = raw.get('Signature')
   if (!request || !sigAlg || !signature) return false
+
   const algorithm = decodeURIComponent(sigAlg)
   if (algorithm !== SAML_ALGORITHMS.rsaSha256 && algorithm !== SAML_ALGORITHMS.ecdsaSha256) return false
+
   const relay = raw.get('RelayState')
   const signed = `SAMLRequest=${request}${relay === undefined ? '' : `&RelayState=${relay}`}&SigAlg=${sigAlg}`
+
   try {
     // ECDSA signatures here are DER, as .NET's Rfc3279DerSequence: node's default.
     return createVerify('sha256').update(signed).verify(new X509Certificate(certificatePem).publicKey, Buffer.from(decodeURIComponent(signature), 'base64'))

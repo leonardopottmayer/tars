@@ -30,6 +30,7 @@ export class TarsExceptionFilter implements ExceptionFilter {
       exception instanceof HttpException
         ? problemForPath(exception.getStatus(), path, this.options)
         : problemForError(exception, path, this.options)
+
     if (res.code) res.code(body.status).header!('content-type', PROBLEM_CONTENT_TYPE).send(JSON.stringify(body))
     else {
       res.status!(body.status).setHeader!('content-type', PROBLEM_CONTENT_TYPE)

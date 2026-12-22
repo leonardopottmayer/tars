@@ -1,7 +1,7 @@
 import { unitOfWork } from '@leonardopottmayer/tars-data'
 import { type Kysely, sql as tag, type Transaction } from 'kysely'
 import { type SqlDialect, templateStrings } from './dialects.js'
-import type { SqlDatabase } from './stores.js'
+import type { SqlDatabase } from './database.js'
 
 /** Any database through Kysely: repositories use the transaction from `unitOfWork.transaction()`. */
 export function kyselyDatabase<DB>(db: Kysely<DB>, dialect: SqlDialect): SqlDatabase<Transaction<DB>> {

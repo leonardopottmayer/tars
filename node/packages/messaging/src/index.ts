@@ -1,14 +1,9 @@
 export { defineEvent, type EventDefinition, isEventName, matchesTopic, routingKey } from './events.js'
-export { cloudEventsFormat, type EventEnvelope, type EventFormat, tarsFormat } from './formats.js'
+export type { EventEnvelope, EventFormat } from './envelope.js'
+export { tarsFormat } from './formats/tars.js'
+export { cloudEventsFormat } from './formats/cloud-events.js'
 export { asyncApi, type AsyncApiOptions } from './asyncapi.js'
-export {
-  type Binding,
-  type BusOptions,
-  createBus,
-  type EventBus,
-  type EventHandler,
-  memoryTransport,
-  type OutgoingMessage,
-  type PublishOptions,
-  type Transport,
-} from './bus.js'
+export type { Binding, OutgoingMessage, Transport } from './transport.js'
+export type { BusOptions, EventBus, EventHandler, PublishOptions } from './event-bus.js'
+export { createBus } from './bus.js'
+export { memoryTransport } from './memory-transport.js'

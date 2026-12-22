@@ -13,6 +13,7 @@ export function withTarsContext<A extends unknown[]>(
     // Some responses (Response.redirect, a fetch result) have immutable headers; copy them before writing.
     const out = new Response(response.body, response)
     out.headers.set(CORRELATION_HEADER, context.correlationId)
+
     return out
   }
 }

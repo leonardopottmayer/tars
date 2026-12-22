@@ -27,7 +27,9 @@ export function webhookHooks(receiver: WebhookReceiver, source: string) {
         headers: headerFields(request.raw.rawHeaders),
         body: (request as Tracked)[RAW] ?? new Uint8Array(),
       })
+
       if (decision.action === 'duplicate') return reply.code(204).send()
+
       ;(request as Tracked)[DECISION] = decision
     },
     async onResponse(request: FastifyRequest, reply: FastifyReply) {

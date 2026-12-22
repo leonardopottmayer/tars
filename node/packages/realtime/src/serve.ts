@@ -64,16 +64,22 @@ export async function admit<R>(options: RealtimeEndpointOptions<R>, request: End
     const value = request.header(name)
     return !value && queried && name.toLowerCase() === 'authorization' ? `Bearer ${queried}` : value
   }
+
   const context = contextFromHeaders(header)
   let connection: LocalConnection | undefined
+
   try {
     const user = await options.authenticate?.(header)
     if (!user && !options.allowAnonymous) throw unauthorized()
+
     const tenant = options.tenants ? await runWithUser(user, () => resolveTenant(options.tenants!, { header, host: request.host })) : undefined
     const within = <T>(fn: () => T): T => runWithContext(context, () => runWithUser(user, () => runWithTenant(tenant, fn)))
+
     connection = options.hub.connect({ tenant: tenant?.key, user: user?.id, send })
     const admitted: Admitted = { user, tenant, context, connection, within }
+
     await within(() => options.onConnect?.(connection!, raw))
+
     return admitted
   } catch (error) {
     connection?.close()
@@ -85,10 +91,13 @@ export async function admit<R>(options: RealtimeEndpointOptions<R>, request: End
 export function expiry(user: TarsUser | undefined, onExpiry: () => void): () => void {
   const exp = user?.claims.exp
   if (typeof exp !== 'number') return () => {}
+
   const delay = Math.max(0, exp * 1000 - Date.now())
   // ponytail: a token that lives longer than setTimeout's limit (~24 days) is never ended; tokens live minutes.
   if (delay > 2 ** 31 - 1) return () => {}
+
   const timer = setTimeout(onExpiry, delay)
+
   return () => clearTimeout(timer)
 }
 
@@ -112,6 +121,7 @@ export async function openEventStream<R>(
   let live: ((m: RealtimeMessage) => void) | undefined
   const admitted = await admit(options, request, raw, (m) => (live ? live(m) : pending.push(m)))
   if ('status' in admitted) return admitted
+
   return {
     start(out) {
       let stopped = false
@@ -122,30 +132,38 @@ export async function openEventStream<R>(
         cancelExpiry()
         admitted.connection.close()
       }
+
       const end = () => {
         stop()
         out.end()
       }
+
       const write = (text: string) => {
         if (stopped) return
         heartbeat.refresh()
         if (!out.write(text)) end()
       }
+
       const heartbeat = setTimeout(() => write(SSE_HEARTBEAT), hub.options.heartbeatMs)
       const cancelExpiry = expiry(admitted.user, end)
+
       write(sseOpen(hub.options.retryMs))
       const replayed = new Set<string>()
       const lastEventId = request.header('last-event-id')
+
       if (lastEventId) {
         const { messages, reset } = hub.replay(admitted.connection, lastEventId)
         if (reset) write(sseResetFrame(reset.newestId, hub.options.now()))
+
         for (const m of messages) {
           replayed.add(m.id)
           write(sseFrame(m))
         }
       }
+
       for (const m of pending) if (!replayed.has(m.id)) write(sseFrame(m))
       live = (m) => write(sseFrame(m))
+
       return stop
     },
   }

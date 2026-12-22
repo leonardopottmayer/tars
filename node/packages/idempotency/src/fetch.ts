@@ -18,7 +18,9 @@ export function withIdempotency<A extends unknown[]>(
       header: request.headers.get(IDEMPOTENCY_KEY_HEADER) ?? undefined,
       required,
     })
+
     if (decision.action === 'run-without') return handler(request, ...rest)
+
     if (decision.action === 'replay') {
       const { status, contentType, location, body } = decision.response
       const headers = new Headers({ [REPLAYED_HEADER]: 'true' })
@@ -34,12 +36,14 @@ export function withIdempotency<A extends unknown[]>(
       await decision.finish(undefined)
       throw error
     }
+
     await decision.finish({
       status: response.status,
       contentType: response.headers.get('content-type') ?? undefined,
       location: response.headers.get('location') ?? undefined,
       body: new Uint8Array(await response.clone().arrayBuffer()),
     })
+
     return response
   }
 }

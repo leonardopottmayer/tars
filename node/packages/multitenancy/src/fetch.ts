@@ -20,6 +20,7 @@ export function withTarsTenant<A extends unknown[]>(
       const body = problemFor(error, { instance: new URL(request.url).pathname })
       return new Response(JSON.stringify(body), { status: body.status, headers: { 'content-type': PROBLEM_CONTENT_TYPE } })
     }
+
     return runWithTenant(found, () => handler(request, ...rest))
   }
 }

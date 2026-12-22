@@ -41,6 +41,7 @@ export function loggingEmailSender(log: (line: string) => void = console.info): 
         `[FAKE EMAIL] From: ${message.from ?? '(default sender)'} | To: ${message.to.join(', ')} | ` +
           `Cc: ${message.cc?.length ? message.cc.join(', ') : '-'} | Subject: ${message.subject}\n${message.body}`,
       )
+
       return { provider: 'logging', providerMessageId: randomUUID().replaceAll('-', '') }
     },
   }

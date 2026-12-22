@@ -1,13 +1,9 @@
 import type { Cache } from '@leonardopottmayer/tars-caching'
 import type { SignatureKeyResolver } from '@leonardopottmayer/tars-signatures'
-import type { WebhookScheme } from './delivery.js'
-import {
-  type HeaderField,
-  type HttpSignatureWebhookVerifier,
-  type IncomingWebhook,
-  type StandardWebhookVerifier,
-  WebhookHeaders,
-} from './index.js'
+import type { WebhookScheme } from './delivery/events.js'
+import type { HttpSignatureWebhookVerifier } from './http-signature-webhooks/verifier.js'
+import { type HeaderField, type IncomingWebhook, WebhookHeaders } from './models.js'
+import type { StandardWebhookVerifier } from './standard-webhooks/verifier.js'
 
 /** A system that sends webhooks to this application: how its webhooks are signed and the keys trusted for it. */
 export interface WebhookSource {
@@ -75,6 +71,7 @@ export function webhookReceiver({ sources, duplicates, standardVerifier, httpSig
     async begin(name, webhook) {
       const source = sources[name]
       if (!source) throw new Error(`No webhook source '${name}' is configured.`)
+
       if ((source.scheme ?? 'standard-webhooks') === 'standard-webhooks')
         standardVerifier!.verify(webhook, { keys: source.keys!, ...(source.endpointId && { endpointId: source.endpointId }) })
       else await httpSignatureVerifier!.verify(webhook, source.httpSignatureKeys)
@@ -82,6 +79,7 @@ export function webhookReceiver({ sources, duplicates, standardVerifier, httpSig
       // Both schemes sign the webhook-id, so it is there once the signature verified.
       const id = webhook.headers.find(([k]) => k.toLowerCase() === WebhookHeaders.Id)![1]
       if (!(await duplicates.claim(name, id))) return { action: 'duplicate' }
+
       return { action: 'run', finish: (succeeded) => (succeeded ? Promise.resolve() : duplicates.release(name, id)) }
     },
   }

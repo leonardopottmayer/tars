@@ -16,9 +16,11 @@ export function tarsHttp(app: FastifyInstance, options: HttpOptions, done: () =>
       body.errors = error.validation.map((v) => ({ pointer: '#' + v.instancePath, detail: v.message ?? 'Invalid value.' }))
     void reply.code(body.status).type(PROBLEM_CONTENT_TYPE).send(JSON.stringify(body))
   })
+
   app.setNotFoundHandler((req, reply) => {
     void reply.code(404).type(PROBLEM_CONTENT_TYPE).send(JSON.stringify(problemForPath(404, path(req), options)))
   })
+
   done()
 }
 // Applies to the app that registers it, not only to a child scope.
@@ -34,8 +36,10 @@ export function tarsEnvelope(app: FastifyInstance, options: HttpOptions, done: (
       void reply.code(200).type('application/json')
       return stringify(envelope(null, options))
     }
+
     const json = String(reply.getHeader('content-type') ?? '').startsWith('application/json')
     if (reply.statusCode >= 300 || !json || typeof payload !== 'string') return payload
+
     return stringify(envelope(JSON.parse(payload), options))
   })
   done()

@@ -115,14 +115,18 @@ export function fromBackplane(text: string): RealtimeEnvelope {
 export function parseRequest(text: string): RealtimeRequest | TarsError {
   const invalid = new TarsError('validation', { code: RealtimeErrorCodes.InvalidMessage, detail: 'The message is not a valid realtime request.' })
   let value: unknown
+
   try {
     value = JSON.parse(text)
   } catch {
     return invalid
   }
+
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return invalid
+
   const { type, id, data } = value as Record<string, unknown>
   if (!isValidType(type) || (id !== undefined && typeof id !== 'string')) return invalid
+
   return { type, ...(id !== undefined ? { id } : {}), ...('data' in value ? { data } : {}) }
 }
 

@@ -1,7 +1,7 @@
 import { unitOfWork } from '@leonardopottmayer/tars-data'
 import oracledb from 'oracledb'
 import { nativePlaceholders, oracle, type SqlDialect } from './dialects.js'
-import type { SqlDatabase } from './stores.js'
+import type { SqlDatabase } from './database.js'
 
 /** Oracle through `oracledb`: each transaction takes a connection from the pool. Large text comes back as strings. */
 export function oracledbDatabase(pool: oracledb.Pool, dialect: SqlDialect = oracle): SqlDatabase<oracledb.Connection> {

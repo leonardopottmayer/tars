@@ -27,12 +27,14 @@ export const tarsEnvelope =
   (_req, res, next) => {
     const json = res.json.bind(res)
     res.json = (body) => (res.statusCode < 300 ? json(envelope(body, options)) : json(body))
+
     const end = res.end.bind(res) as (...args: unknown[]) => Response
     res.end = ((...args: unknown[]) => {
       if (res.statusCode !== 204) return end(...args)
       res.status(200).type('application/json')
       return end(JSON.stringify(envelope(null, options)))
     }) as Response['end']
+
     next()
   }
 

@@ -1,5 +1,5 @@
 import type { StandardSchemaV1 } from '@standard-schema/spec'
-import type { EventFormat } from './formats.js'
+import type { EventFormat } from './envelope.js'
 
 const SEGMENT = '[a-z0-9]+(?:-[a-z0-9]+)*'
 const NAME = new RegExp(`^${SEGMENT}(?:\\.${SEGMENT})+$`)

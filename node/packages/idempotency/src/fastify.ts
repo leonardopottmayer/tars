@@ -30,6 +30,7 @@ export function idempotencyHooks(engine: Idempotency, { required = true }: { req
         header: Array.isArray(header) ? header[0] : header,
         required,
       })
+
       if (decision.action === 'replay') {
         const { status, contentType, location, body } = decision.response
         reply.code(status).header(REPLAYED_HEADER, 'true')
@@ -37,15 +38,18 @@ export function idempotencyHooks(engine: Idempotency, { required = true }: { req
         if (location) reply.header('location', location)
         return reply.send(Buffer.from(body))
       }
+
       if (decision.action === 'run') (request as Tracked)[FINISH] = decision.finish
     },
     async onSend(request: FastifyRequest, reply: FastifyReply, payload: unknown) {
       const finish = (request as Tracked)[FINISH]
       if (!finish) return payload
+
       // ponytail: a streamed answer is not kept; the key is released and a retry runs again.
       const body = typeof payload === 'string' ? Buffer.from(payload) : Buffer.isBuffer(payload) ? payload : payload == null ? Buffer.alloc(0) : undefined
       const contentType = reply.getHeader('content-type')
       const location = reply.getHeader('location')
+
       await finish(
         body && {
           status: reply.statusCode,
@@ -54,6 +58,7 @@ export function idempotencyHooks(engine: Idempotency, { required = true }: { req
           body,
         },
       )
+
       return payload
     },
   }

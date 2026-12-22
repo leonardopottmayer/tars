@@ -15,8 +15,10 @@ export function withRateLimit<A extends unknown[]>(
     const headers = await engine.hit(policy, { address: address?.(request), partition: partition?.(request) })
     const response = await handler(request, ...rest)
     if (Object.keys(headers).length === 0) return response
+
     const answer = new Response(response.body, response)
     for (const [name, value] of Object.entries(headers)) answer.headers.set(name, value)
+
     return answer
   }
 }

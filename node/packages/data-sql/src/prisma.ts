@@ -1,6 +1,6 @@
 import { unitOfWork } from '@leonardopottmayer/tars-data'
 import { type SqlDialect, templateStrings } from './dialects.js'
-import type { SqlDatabase } from './stores.js'
+import type { SqlDatabase } from './database.js'
 
 /** What Tars uses of a Prisma transaction client, so any generated client fits. */
 export interface PrismaTransaction {

@@ -1,4 +1,10 @@
-import { find, get, isExtension, keyOf, matches, parsePath, SCHEMAS, ScimError, type ScimAttribute, type ScimFilter, type ScimResourceKind, under, checkFilter } from './filter.js'
+import { find, get, isExtension, keyOf, under } from './attributes.js'
+import { ScimError } from './errors.js'
+import { checkFilter } from './filter/check.js'
+import { matches } from './filter/match.js'
+import { parsePath } from './filter/path.js'
+import type { ScimFilter, ScimResourceKind } from './models.js'
+import { SCHEMAS, type ScimAttribute } from './schemas.js'
 
 type Json = Record<string, unknown>
 const syntax = (detail: string) => new ScimError(400, 'invalidSyntax', detail)
@@ -15,15 +21,19 @@ const valueOf = (node: unknown) => {
 export function applyPatch(resource: Json, request: unknown, kind: ScimResourceKind): Json {
   const operations = get(request, 'Operations')
   if (!Array.isArray(operations)) throw syntax('A PatchOp needs an Operations list.')
+
   const patched = structuredClone(resource)
   for (const operation of operations) {
     const op = get(operation, 'op')
     if (typeof op !== 'string') throw syntax('Every operation needs an op.')
+
     const name = op.toLowerCase()
     if (name !== 'add' && name !== 'replace' && name !== 'remove') throw syntax(`'${op}' is not add, replace or remove.`)
+
     const path = get(operation, 'path')
     apply(patched, name, typeof path === 'string' ? path : undefined, structuredClone(get(operation, 'value')), kind)
   }
+
   return patched
 }
 
@@ -31,17 +41,20 @@ function apply(resource: Json, op: string, path: string | undefined, value: unkn
   if (path === undefined) {
     if (op === 'remove') throw new ScimError(400, 'noTarget', 'remove needs a path.')
     if (!isObject(value)) throw syntax('Without a path, the value is an object of attributes.')
+
     for (const [name, attribute] of Object.entries(value)) {
       // An extension as a whole ({"urn:…:enterprise:2.0:User": {...}}) is each of its attributes.
       if (isExtension(name) && isObject(attribute)) for (const [k, v] of Object.entries(attribute)) apply(resource, op, `${name}:${k}`, v, kind)
       else apply(resource, op, name, attribute, kind)
     }
+
     return
   }
 
   const target = parsePath(path)
   const definition = find(under(kind, target.schema), target.attribute)
   if (!definition || definition.readOnly) return
+
   if (target.filter) {
     try {
       checkFilter(target.filter, kind, definition)
@@ -49,17 +62,21 @@ function apply(resource: Json, op: string, path: string | undefined, value: unkn
       throw new ScimError(400, 'invalidPath', (e as Error).message)
     }
   }
+
   const sub = target.sub === undefined ? undefined : find(definition.sub, target.sub)
   if (target.sub !== undefined && !sub) return
   if (op === 'remove' && definition.required && !target.filter && !target.sub) throw new ScimError(400, 'mutability', `${definition.name} is required.`)
 
   const extension = isExtension(target.schema)
   let container: Json | undefined = resource
+
   if (extension) {
     container = get(resource, SCHEMAS.enterpriseUser) as Json | undefined
     if (!container && op !== 'remove') resource[SCHEMAS.enterpriseUser] = container = {}
   }
+
   if (!container) return
+
   const key = keyOf(container, definition.name)
 
   if (target.filter) filtered(container, key, op, target.filter, sub?.name, value, kind, definition)
@@ -80,12 +97,14 @@ function whole(container: Json, key: string, op: string, value: unknown, attribu
     } else delete container[key]
     return
   }
+
   if (attribute.multiValued) {
     const values = Array.isArray(value) ? value : [value]
     if (op === 'replace' || !Array.isArray(existing)) container[key] = values
     else for (const v of values) if (v != null && !existing.some((i) => valueOf(i) !== undefined && valueOf(i) === valueOf(v))) existing.push(v)
     return
   }
+
   if (attribute.sub && isObject(existing) && isObject(value))
     for (const [name, change] of Object.entries(value)) existing[keyOf(existing, find(attribute.sub, name)?.name ?? name)] = change
   else container[key] = value
@@ -96,20 +115,24 @@ function subAttribute(container: Json, key: string, op: string, sub: string, val
   const targets = Array.isArray(existing)
     ? existing.filter(isObject)
     : isObject(existing) ? [existing] : op === 'remove' ? [] : [(container[key] = {}) as Json]
+
   for (const t of targets) {
     if (op === 'remove') delete t[keyOf(t, sub)]
     else t[keyOf(t, sub)] = structuredClone(value)
   }
+
   if (isObject(container[key]) && Object.keys(container[key] as Json).length === 0) delete container[key]
 }
 
 function filtered(container: Json, key: string, op: string, filter: ScimFilter, sub: string | undefined, value: unknown, kind: ScimResourceKind, attribute: ScimAttribute) {
   const items = Array.isArray(container[key]) ? (container[key] as unknown[]) : []
   const hits = items.filter((i): i is Json => isObject(i) && matches(filter, i, kind, attribute))
+
   if (hits.length === 0) {
     if (op === 'remove') return
     throw new ScimError(400, 'noTarget', 'The value filter matches no value.')
   }
+
   for (const hit of hits) {
     if (sub !== undefined) {
       if (op === 'remove') delete hit[keyOf(hit, sub)]
@@ -120,5 +143,6 @@ function filtered(container: Json, key: string, op: string, filter: ScimFilter, 
       for (const [name, change] of Object.entries(value)) hit[keyOf(hit, name)] = structuredClone(change)
     } else throw syntax('A value filter without a sub-attribute takes an object value.')
   }
+
   if (items.length === 0) delete container[key]
 }
