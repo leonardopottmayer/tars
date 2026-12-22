@@ -1,0 +1,18 @@
+[package]
+name = "tars-authorization"
+description = "Tars permissions: keys module.resource.action, grant patterns, roles with allow and deny (spec/permissions.md), a cached check and an axum guard."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+async-trait.workspace = true
+tars-core.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+tars-conformance.workspace = true
+tokio.workspace = true

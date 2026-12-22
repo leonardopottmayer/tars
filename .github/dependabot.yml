@@ -61,3 +61,15 @@ updates:
       npm:
         patterns: ["*"]
         update-types: ["minor", "patch"]
+
+  - package-ecosystem: cargo
+    directory: /rust
+    target-branch: dev
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: fix(rust)
+    groups:
+      cargo:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]

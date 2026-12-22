@@ -1,0 +1,22 @@
+[package]
+name = "tars-multitenancy"
+description = "The current Tars tenant, resolved from the token, X-Tenant-Key or the subdomain and refused when sources disagree (spec/headers.md), for axum."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+axum.workspace = true
+futures.workspace = true
+tars-core.workspace = true
+tars-http.workspace = true
+tars-user-context.workspace = true
+tokio.workspace = true
+tower.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+tars-conformance.workspace = true

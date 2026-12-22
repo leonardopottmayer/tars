@@ -1,0 +1,18 @@
+[package]
+name = "tars-data-protection"
+description = "Secrets encrypted at rest with AES-256-GCM, bound to a context, with versioned keys: the format of spec/protected-data.md."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+aes-gcm.workspace = true
+base64.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tars-conformance.workspace = true
+base64.workspace = true

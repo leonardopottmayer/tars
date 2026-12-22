@@ -1,0 +1,19 @@
+[package]
+name = "tars-realtime-redis"
+description = "Redis pub/sub backplane for tars-realtime: the channel and JSON .NET and Node instances share."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+async-trait.workspace = true
+futures.workspace = true
+redis.workspace = true
+tars-realtime.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

@@ -1,0 +1,20 @@
+[package]
+name = "tars-data"
+description = "Tars data: the transactional outbox and inbox of spec/sql, database-free. The OutboxStore port, the relay that delivers the outbox to the broker, and the row helpers the database adapters (tars-data-postgres, -sqlite, -mysql, -mongodb) share."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+async-trait.workspace = true
+chrono.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tars-messaging.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true

@@ -11,6 +11,7 @@ Tars is an ecosystem of building blocks for backend applications, with one imple
 | [`dotnet/`](dotnet/README.md) | `Pottmayer.Tars.*` NuGet packages for .NET | in use |
 | [`spec/`](spec/README.md) | Contracts that cross process boundaries (events, errors, tokens, permissions, headers) and conformance vectors every implementation tests against | draft |
 | [`node/`](node/README.md) | `@leonardopottmayer/tars-*` npm packages for Node.js and TypeScript | released |
+| [`rust/`](rust/README.md) | `tars-*` crates for Rust, not yet published | in progress |
 
 Each implementation is idiomatic in its own language; what travels between processes follows the shared spec, so a .NET service and a Node service can exchange events, accept the same tokens and return the same errors.
 

@@ -1,0 +1,20 @@
+[package]
+name = "tars-example-webhooks"
+description = "Sends and receives Standard Webhooks with the API of the .NET and Node webhooks examples, for the interop tests."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+axum.workspace = true
+chrono.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tars-core.workspace = true
+tars-http.workspace = true
+tars-webhooks.workspace = true
+tokio.workspace = true
+uuid.workspace = true

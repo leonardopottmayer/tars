@@ -1,0 +1,25 @@
+[package]
+name = "tars-ai-gemini"
+description = "Tars AI over Gemini: chat with tool calling and text to speech, over reqwest, with retries of transient failures."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+async-trait.workspace = true
+base64.workspace = true
+bytes.workspace = true
+chrono.workspace = true
+futures.workspace = true
+rand.workspace = true
+reqwest = { workspace = true, features = ["stream"] }
+serde_json.workspace = true
+tars-ai.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+axum.workspace = true
+base64.workspace = true

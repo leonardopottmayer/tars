@@ -1,0 +1,17 @@
+[package]
+name = "tars-feature-flags-openfeature"
+description = "OpenFeature adapter for tars-feature-flags: a provider over the Tars flags, and the OpenFeature client as the guards' FeatureClient."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+async-trait.workspace = true
+open-feature.workspace = true
+tars-feature-flags.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true

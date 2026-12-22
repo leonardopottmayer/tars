@@ -1,0 +1,22 @@
+[package]
+name = "tars-telegram"
+description = "Tars Telegram: a Bot API client behind a trait (messages, inline keyboards, voice notes, long polling, webhooks, file downloads), failures classified as permanent or transient, and the text helpers."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+async-trait.workspace = true
+chrono.workspace = true
+reqwest = { workspace = true, features = ["multipart"] }
+serde.workspace = true
+serde_json.workspace = true
+subtle.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+axum.workspace = true
+tokio.workspace = true
