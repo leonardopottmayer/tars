@@ -666,6 +666,12 @@ node/
   examples/identity-provider/  the OIDC provider and SAML IdP, each verified by the .NET example and the other way round
 ```
 
+Inside `src/`, one file per responsibility, named for what it holds (`options.ts`, `errors.ts`, `store.ts`,
+`memory-store.ts`, `service.ts`), and a subfolder when a part has several files (`filter/`, `delivery/`). Closely
+related helpers share a file: a file per function is too far, and 20 to 40 lines is fine. `index.ts` only re-exports, so
+the package's surface is what it lists; a subpath entry (`fastify.ts`, `sql.ts`) holds just its adapter. A package well under
+~80 lines with a single responsibility can stay one file. Where a .NET twin exists, mirror its names.
+
 ## Commands
 
 Run from `node/`:
