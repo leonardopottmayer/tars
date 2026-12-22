@@ -1,4 +1,10 @@
-import { find, get, isExtension, keyOf, matches, parsePath, SCHEMAS, ScimError, type ScimAttribute, type ScimFilter, type ScimResourceKind, under, checkFilter } from './filter.js'
+import { find, get, isExtension, keyOf, under } from './attributes.js'
+import { ScimError } from './errors.js'
+import { checkFilter } from './filter/check.js'
+import { matches } from './filter/match.js'
+import { parsePath } from './filter/path.js'
+import type { ScimFilter, ScimResourceKind } from './models.js'
+import { SCHEMAS, type ScimAttribute } from './schemas.js'
 
 type Json = Record<string, unknown>
 const syntax = (detail: string) => new ScimError(400, 'invalidSyntax', detail)
