@@ -1,7 +1,7 @@
 import { unitOfWork } from '@leonardopottmayer/tars-data'
 import type { DataSource, EntityManager } from 'typeorm'
 import { nativePlaceholders, type SqlDialect } from './dialects.js'
-import type { SqlDatabase } from './stores.js'
+import type { SqlDatabase } from './database.js'
 
 /** Any database through TypeORM: repositories use the entity manager from `unitOfWork.transaction()`. */
 export function typeormDatabase(dataSource: DataSource, dialect: SqlDialect): SqlDatabase<EntityManager> {

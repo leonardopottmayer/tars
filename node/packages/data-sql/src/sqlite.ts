@@ -1,7 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite'
 import { unitOfWork } from '@leonardopottmayer/tars-data'
 import { sqlite } from './dialects.js'
-import type { SqlDatabase } from './stores.js'
+import type { SqlDatabase } from './database.js'
 
 /**
  * SQLite through `node:sqlite`, built into Node. One connection runs one transaction at a time, so `run` waits for

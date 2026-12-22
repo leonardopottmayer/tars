@@ -1,7 +1,7 @@
 import { unitOfWork } from '@leonardopottmayer/tars-data'
 import type { EntityManager } from '@mikro-orm/core'
 import type { SqlDialect } from './dialects.js'
-import type { SqlDatabase } from './stores.js'
+import type { SqlDatabase } from './database.js'
 
 /**
  * Any SQL database through MikroORM: repositories use the forked entity manager from `unitOfWork.transaction()`,

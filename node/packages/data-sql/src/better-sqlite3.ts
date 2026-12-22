@@ -2,7 +2,7 @@ import { unitOfWork } from '@leonardopottmayer/tars-data'
 import type { Database } from 'better-sqlite3'
 import { sqlite } from './dialects.js'
 import { serialized } from './sqlite.js'
-import type { SqlDatabase } from './stores.js'
+import type { SqlDatabase } from './database.js'
 
 /** SQLite through `better-sqlite3`. Transactions on the connection take turns, each BEGIN IMMEDIATE. */
 export function betterSqlite3Database(db: Database): SqlDatabase<Database> {

@@ -1,7 +1,7 @@
 import { unitOfWork } from '@leonardopottmayer/tars-data'
 import type { Knex } from 'knex'
 import type { SqlDialect } from './dialects.js'
-import type { SqlDatabase } from './stores.js'
+import type { SqlDatabase } from './database.js'
 
 /**
  * Any database through Knex, and so through Objection, which runs on it: repositories use the transaction from

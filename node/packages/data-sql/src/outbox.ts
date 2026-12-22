@@ -1,24 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { type InboxStore, type OutboxStore, requireTransaction, type TransactionalUnitOfWork } from '@leonardopottmayer/tars-data'
-import type { SqlDialect } from './dialects.js'
-
-/** Runs SQL inside a transaction. Parameters are written `?`; the connector turns them into its driver's syntax. */
-export interface SqlExecutor {
-  /** Runs one statement and resolves to its rows (none for a statement that returns none). */
-  query(sql: string, params: readonly unknown[]): Promise<Record<string, unknown>[]>
-}
-
-/** A SQL database seen through one driver or ORM: how it opens transactions and runs SQL in them. */
-export interface SqlDatabase<Tx = unknown> {
-  readonly dialect: SqlDialect
-  readonly unitOfWork: TransactionalUnitOfWork<Tx>
-  executor(tx: Tx): SqlExecutor
-}
-
-export interface SqlStoreOptions {
-  /** The table, with its schema when it has one: `orders.tars_outbox_message`. */
-  table?: string
-}
+import { type OutboxStore, requireTransaction } from '@leonardopottmayer/tars-data'
+import type { SqlDatabase, SqlExecutor, SqlStoreOptions } from './database.js'
 
 const OUTBOX_COLUMNS = 'id, attempts, event_id, event_type, event_version, payload, headers, occurred_at'
 const PENDING = 0
@@ -105,25 +87,6 @@ export function sqlOutbox<Tx>(database: SqlDatabase<Tx>, { table = 'tars_outbox_
         if (ids.length > 0) await sql.query(`DELETE FROM ${table} WHERE id IN (${inList(ids)})`, ids)
         return ids.length
       }),
-  }
-}
-
-/** The inbox in a SQL table (the `sql/inbox.*.sql` scripts create it), with the names Tars for .NET uses. */
-export function sqlInbox<Tx>(database: SqlDatabase<Tx>, { table = 'tars_inbox_message' }: SqlStoreOptions = {}): InboxStore {
-  return {
-    async claim(consumer, eventId, eventType, now) {
-      const sql = database.executor(requireTransaction(database.unitOfWork))
-      const seen = await sql.query(`SELECT event_type FROM ${table} WHERE consumer = ? AND event_id = ${database.dialect.uuid}`, [consumer, eventId])
-      if (seen.length > 0) return false
-      // A concurrent delivery of the same event fails here on the primary key, rolls back, and is skipped on retry.
-      await sql.query(`INSERT INTO ${table} (consumer, event_id, event_type, processed_at) VALUES (?, ${database.dialect.uuid}, ?, ?)`, [
-        consumer,
-        eventId,
-        eventType,
-        database.dialect.time(now),
-      ])
-      return true
-    },
   }
 }
 

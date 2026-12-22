@@ -2,7 +2,7 @@ import { unitOfWork } from '@leonardopottmayer/tars-data'
 import { QueryTypes, type Sequelize, type Transaction } from 'sequelize'
 import { nativePlaceholders, postgres, type SqlDialect } from './dialects.js'
 import { returnsRows } from './prisma.js'
-import type { SqlDatabase } from './stores.js'
+import type { SqlDatabase } from './database.js'
 
 /** Any database through Sequelize: models join the transaction from `unitOfWork.transaction()` with `{ transaction }`. */
 export function sequelizeDatabase(sequelize: Sequelize, dialect: SqlDialect): SqlDatabase<Transaction> {

@@ -1,11 +1,5 @@
 export { requireTransaction, type TransactionalUnitOfWork, type Transactor, type UnitOfWork, unitOfWork } from './unit-of-work.js'
-export {
-  type LeasedMessage,
-  type OutboxRelay,
-  type OutboxRelayOptions,
-  outboxRelay,
-  type OutboxStore,
-  outboxTransport,
-  type OutboxTransportOptions,
-} from './outbox.js'
+export type { LeasedMessage, OutboxStore } from './outbox-store.js'
+export { outboxTransport, type OutboxTransportOptions } from './outbox-transport.js'
+export { type OutboxRelay, type OutboxRelayOptions, outboxRelay } from './outbox-relay.js'
 export { type InboxOptions, type InboxStore, withInbox } from './inbox.js'

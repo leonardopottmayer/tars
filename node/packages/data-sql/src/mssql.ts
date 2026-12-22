@@ -1,7 +1,7 @@
 import { unitOfWork } from '@leonardopottmayer/tars-data'
 import mssql from 'mssql'
 import { nativePlaceholders, type SqlDialect, sqlServer } from './dialects.js'
-import type { SqlDatabase } from './stores.js'
+import type { SqlDatabase } from './database.js'
 
 /** SQL Server and Azure SQL through `mssql` (tedious). Times are sent as datetime2, in UTC. */
 export function mssqlDatabase(pool: mssql.ConnectionPool, dialect: SqlDialect = sqlServer): SqlDatabase<mssql.Transaction> {

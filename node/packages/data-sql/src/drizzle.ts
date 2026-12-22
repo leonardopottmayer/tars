@@ -1,7 +1,7 @@
 import { unitOfWork } from '@leonardopottmayer/tars-data'
 import { sql as tag } from 'drizzle-orm'
 import { type SqlDialect, templateStrings } from './dialects.js'
-import type { SqlDatabase } from './stores.js'
+import type { SqlDatabase } from './database.js'
 
 /** What Tars uses of a Drizzle database or transaction, on any of its drivers. */
 export interface DrizzleLike {
