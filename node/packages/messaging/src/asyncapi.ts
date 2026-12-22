@@ -1,6 +1,8 @@
 import type { StandardJSONSchemaV1 } from '@standard-schema/spec'
 import type { EventDefinition } from './events.js'
-import { cloudEventsFormat, type EventFormat, tarsFormat } from './formats.js'
+import { cloudEventsFormat } from './formats/cloud-events.js'
+import type { EventFormat } from './envelope.js'
+import { tarsFormat } from './formats/tars.js'
 
 type Schema = Record<string, unknown>
 
