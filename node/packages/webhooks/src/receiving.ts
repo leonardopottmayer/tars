@@ -1,13 +1,9 @@
 import type { Cache } from '@leonardopottmayer/tars-caching'
 import type { SignatureKeyResolver } from '@leonardopottmayer/tars-signatures'
-import type { WebhookScheme } from './delivery.js'
-import {
-  type HeaderField,
-  type HttpSignatureWebhookVerifier,
-  type IncomingWebhook,
-  type StandardWebhookVerifier,
-  WebhookHeaders,
-} from './index.js'
+import type { WebhookScheme } from './delivery/events.js'
+import type { HttpSignatureWebhookVerifier } from './http-signature-webhooks/verifier.js'
+import { type HeaderField, type IncomingWebhook, WebhookHeaders } from './models.js'
+import type { StandardWebhookVerifier } from './standard-webhooks/verifier.js'
 
 /** A system that sends webhooks to this application: how its webhooks are signed and the keys trusted for it. */
 export interface WebhookSource {
