@@ -28,8 +28,10 @@ export function authorization(options: AuthorizationOptions): Authorization {
       },
       { ttlMs },
     )
+
     return new Set(keys)
   }
+
   // The key's list when the running request uses a listed key of this subject.
   const keyList = (subjectId: string): ReadonlySet<string> | undefined => {
     const user = currentUser()
@@ -37,6 +39,7 @@ export function authorization(options: AuthorizationOptions): Authorization {
     const listed = user.claims[ApiKeyClaims.Permission]
     return new Set(Array.isArray(listed) ? listed.map(String) : typeof listed === 'string' ? [listed] : [])
   }
+
   const declared = (permission: string) => {
     const definition = catalog.find(permission)
     if (!definition) throw new Error(`Permission '${permission}' is not declared in the catalog.`)
@@ -61,8 +64,10 @@ export function authorization(options: AuthorizationOptions): Authorization {
         if (feature && !(await features!(feature)))
           throw new TarsError('not-found', { code: TarsErrorCodes.FeatureDisabled, detail: `Feature '${feature}' is disabled.` })
       }
+
       if (subjectId === undefined)
         throw new TarsError('forbidden', { code: TarsErrorCodes.PermissionDenied, detail: 'The request has no subject to authorize.' })
+
       for (const key of keys)
         if (!(await authz.has(subjectId, key)))
           throw new TarsError('forbidden', { code: TarsErrorCodes.PermissionDenied, detail: `Permission '${key}' is required.` })
@@ -74,5 +79,6 @@ export function authorization(options: AuthorizationOptions): Authorization {
       await cache.set('authz:generation', (await generation()) + 1)
     },
   }
+
   return authz
 }

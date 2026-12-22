@@ -20,12 +20,15 @@ export function tokenDelivery(options: Pick<IdentityEndpointsOptions, 'issuer' |
 
   const cookie = (name: string, value: string, path: string, expires: Date) =>
     `${name}=${encodeURIComponent(value)}; Path=${path}; Expires=${expires.toUTCString()}; HttpOnly${d.secure ? '; Secure' : ''}; SameSite=${d.sameSite}`
+
   const effectiveMode = (request: Request): 'header' | 'cookie' | 'body' => {
     if (d.mode !== 'hybrid') return d.mode
+
     const client = request.headers.get(d.clientTypeHeader)?.toLowerCase()
     if (client === 'api') return 'header'
     if (client === 'web') return 'cookie'
     if (request.headers.has('authorization')) return 'header'
+
     return readCookie(request.headers.get('cookie'), d.accessCookie) ? 'cookie' : 'header'
   }
 
@@ -33,6 +36,7 @@ export function tokenDelivery(options: Pick<IdentityEndpointsOptions, 'issuer' |
     const issued = await issuer.issue(result)
     const rt = refresh && withRefresh ? await refresh.issue(result.subject, result.claims) : undefined
     const headers = new Headers({ 'cache-control': 'no-store' })
+
     switch (effectiveMode(request)) {
       case 'body':
         return json({ access_token: issued.accessToken, refresh_token: rt?.token ?? null, expires_at: issued.expiresAt, token_type: 'Bearer' }, headers)
@@ -44,8 +48,10 @@ export function tokenDelivery(options: Pick<IdentityEndpointsOptions, 'issuer' |
         headers.set('authorization', `Bearer ${issued.accessToken}`)
         if (rt) headers.set(d.refreshHeader, rt.token)
     }
+
     return json({ message: 'Signed in.', expiresAt: issued.expiresAt }, headers)
   }
+
   return { d, issue }
 }
 

@@ -19,8 +19,10 @@ export const revocationCheck =
   async (header) => {
     const user = await authenticate(header)
     if (!user) return user
+
     const { jti, sv } = user.claims
     if (typeof jti === 'string' && (await store.isJtiRevoked(jti))) throw new InvalidTokenError('The token was revoked.')
     if (typeof sv === 'number' && sv < (await store.sessionVersion(user.id))) throw new InvalidTokenError('The session was ended.')
+
     return user
   }

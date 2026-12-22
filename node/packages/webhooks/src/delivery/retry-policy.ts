@@ -21,13 +21,16 @@ export function standardRetryPolicy(scheduleMs: readonly number[] = DEFAULT_SCHE
     classify: (status) => (status !== undefined && status >= 200 && status <= 299 ? 'delivered' : status === 410 ? 'disable' : 'retry'),
     nextDelayMs(failedAttempt, retryAfter, failedAt) {
       if (failedAttempt < 1 || failedAttempt >= scheduleMs.length) return undefined
+
       const delay = scheduleMs[failedAttempt]!
       let asked: number | undefined
+
       if (retryAfter && /^\d+$/.test(retryAfter.trim())) asked = Number(retryAfter.trim()) * 1000
       else if (retryAfter && /^[A-Z][a-z]{2}, \d{2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2}:\d{2} GMT$/.test(retryAfter.trim())) {
         const date = Date.parse(retryAfter)
         if (!Number.isNaN(date) && new Date(date).toUTCString() === retryAfter.trim()) asked = date - failedAt.getTime()
       }
+
       return asked !== undefined && asked > delay ? asked : delay
     },
   }

@@ -28,6 +28,7 @@ export function standardWebhookVerifier({
       const timestampText = header(webhook.headers, WebhookHeaders.Timestamp)
       const signatures = header(webhook.headers, WebhookHeaders.Signature)
       if (!id || signatures === undefined || !/^\d+$/.test(timestampText ?? '')) throw invalidSignature()
+
       const timestamp = Number(timestampText)
       if (Math.abs(Math.floor(now() / 1000) - timestamp) > Math.floor(toleranceMs / 1000)) throw timestampOutOfRange()
 
@@ -35,9 +36,11 @@ export function standardWebhookVerifier({
       for (const candidate of signatures.split(' ').filter(Boolean)) {
         const comma = candidate.indexOf(',')
         if (comma < 0) continue
+
         const version = candidate.slice(0, comma)
         const encoded = candidate.slice(comma + 1)
         if (!/^[A-Za-z0-9+/]*={0,2}$/.test(encoded)) continue
+
         const signature = Buffer.from(encoded, 'base64')
         for (const { key } of keys.filter((k) => k.version === version)) {
           const verified =
@@ -48,6 +51,7 @@ export function standardWebhookVerifier({
           if (verified) return
         }
       }
+
       throw invalidSignature()
     },
   }

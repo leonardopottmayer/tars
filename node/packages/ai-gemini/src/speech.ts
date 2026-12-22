@@ -33,13 +33,16 @@ export function geminiSpeech(options: GeminiOptions = {}): SpeechClient {
       request.apiKey,
       request.signal,
     )
+
   return {
     voices: GEMINI_VOICES,
     async synthesize(request) {
       const response = await json<GeminiResponse>(await post(request, 'generateContent'), request.model)
       const audio = partsOf(response).find((p) => p.inlineData)?.inlineData
       if (!audio) throw new AiError(GEMINI, 'The Gemini response carried no audio.', { permanent: false, model: request.model })
+
       const bytes = new Uint8Array(Buffer.from(audio.data, 'base64'))
+
       // Wrapping a whole WAV again would play its header and its provenance chunk as noise.
       return { data: isWav(bytes) ? bytes : wav(bytes, sampleRate(audio.mimeType)), mimeType: 'audio/wav' }
     },
@@ -51,6 +54,7 @@ export function geminiSpeech(options: GeminiOptions = {}): SpeechClient {
           any = true
           yield { pcm: new Uint8Array(Buffer.from(part.inlineData.data, 'base64')), sampleRate: sampleRate(part.inlineData.mimeType) }
         }
+
       if (!any) throw new AiError(GEMINI, 'The Gemini stream carried no audio.', { permanent: false, model: request.model })
     },
   }

@@ -26,6 +26,7 @@ export function eventDelivery(options: BusOptions, subscriptions: readonly Subsc
           if (result.issues) throw new Error(`Invalid ${event.name}: ${result.issues.map((i) => i.message).join('; ')}`)
           data = result.value
         }
+
         return await subscription.handler(data, { ...event, data })
       } catch (error) {
         if (attempt >= retries) throw error
@@ -39,13 +40,16 @@ export function eventDelivery(options: BusOptions, subscriptions: readonly Subsc
     try {
       const reader = readers.get(message.contentType.split(';')[0]!.trim())
       if (!reader) throw new Error(`No format reads "${message.contentType}".`)
+
       event = reader.read(message.body)
       const context = contextFromHeaders((name) => (name === CORRELATION_HEADER ? event!.correlationId : undefined))
       const matching = subscriptions.filter(
         (s) => s.definition.name === event!.name && (!s.pattern || matchesTopic(s.pattern, event!.routingKey)),
       )
+
       const tenantKey = event.tenantKey
       const run = () => Promise.all(matching.map((s) => handle(s, event!)))
+
       await runWithContext(context, () =>
         tenantKey ? tenants.run({ key: tenantKey, code: tenantKey, properties: {} }, run) : tenants.exit(run),
       )
@@ -54,5 +58,6 @@ export function eventDelivery(options: BusOptions, subscriptions: readonly Subsc
       throw error
     }
   }
+
   return deliver
 }

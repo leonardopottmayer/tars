@@ -10,6 +10,7 @@ import { type GeminiResponse, type Part, partsOf } from './wire.js'
 export function geminiChat(options: GeminiOptions = {}): ChatClient {
   const send = transport(options)
   const post = (request: ChatRequest, method: string) => send(request.model, method, toGeminiRequest(request), request.apiKey, request.signal)
+
   return {
     async complete(request) {
       const response = await json<GeminiResponse>(await post(request, 'generateContent'), request.model)
@@ -19,6 +20,7 @@ export function geminiChat(options: GeminiOptions = {}): ChatClient {
       const response = await post(request, 'streamGenerateContent?alt=sse')
       const parts: Part[] = []
       let usage: GeminiResponse['usageMetadata']
+
       for await (const event of events<GeminiResponse>(response, request.model)) {
         usage = event.usageMetadata ?? usage
         for (const part of partsOf(event)) {
@@ -26,6 +28,7 @@ export function geminiChat(options: GeminiOptions = {}): ChatClient {
           if (part.text) yield { textDelta: part.text }
         }
       }
+
       yield { completion: toCompletion(request.model, parts, usage) }
     },
   }

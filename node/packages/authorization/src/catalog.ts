@@ -51,6 +51,7 @@ export function permissionCatalog(declare: (p: PermissionBuilder) => unknown): P
   let resource: { name: string; feature?: string } | undefined
   const add = (...names: string[]) => {
     if (!module || !resource) throw new TypeError('Declare a module and a resource before their actions.')
+
     for (const action of names) {
       const key = `${module.name}.${resource.name}.${action}`
       if (!isValidKey(key)) throw new TypeError(`Permission key '${key}' is not module.resource.action.`)
@@ -58,8 +59,10 @@ export function permissionCatalog(declare: (p: PermissionBuilder) => unknown): P
       const feature = resource.feature ?? module.feature
       declared.push({ key, module: module.name, resource: resource.name, action, ...(feature ? { feature } : {}) })
     }
+
     return builder
   }
+
   const builder: PermissionBuilder = {
     module(name, options = {}) {
       module = { name, ...options }
@@ -78,12 +81,15 @@ export function permissionCatalog(declare: (p: PermissionBuilder) => unknown): P
     delete: () => add('delete'),
     actions: (...names) => add(...names),
   }
+
   declare(builder)
 
   const definitions = declared.map((d): PermissionDefinition => {
     const read = `${d.module}.${d.resource}.read`
     return { ...d, requires: d.action !== 'read' && declared.some((o) => o.key === read) ? [read] : [] }
   })
+
   const byKey = new Map(definitions.map((d) => [d.key, d]))
+
   return { definitions, find: (key) => byKey.get(key) }
 }

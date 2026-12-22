@@ -9,6 +9,7 @@ export function memoryTransport() {
   let bindings: readonly Binding[] = []
   let deliver: ((message: { contentType: string; body: string }) => Promise<void>) | undefined
   const deadLetters: OutgoingMessage[] = []
+
   return {
     keyedRouting: true,
     deadLetters,

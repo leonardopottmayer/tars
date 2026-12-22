@@ -18,9 +18,11 @@ export function decimalEquals(a: string, b: string): boolean {
 
 function canonical(value: string): string {
   if (!isDecimalString(value)) throw new TypeError(`Not a decimal string: "${value}"`)
+
   const negative = value.startsWith('-')
   const [integer = '0', fraction = ''] = (negative ? value.slice(1) : value).split('.')
   const digits = fraction.replace(/0+$/, '')
   const magnitude = digits ? `${integer}.${digits}` : integer
+
   return negative && magnitude !== '0' ? `-${magnitude}` : magnitude
 }

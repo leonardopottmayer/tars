@@ -28,16 +28,19 @@ export function responseBuilder(
     const at = now()
     const inResponseTo = p.requestId ? ` InResponseTo="${xml(p.requestId)}"` : ''
     const head = `<samlp:Response xmlns:samlp="urn:oasis:names:tc:SAML:2.0:protocol" xmlns:saml="urn:oasis:names:tc:SAML:2.0:assertion" ID="${newId()}" Version="2.0" IssueInstant="${iso(at)}" Destination="${xml(p.acs)}"${inResponseTo}><saml:Issuer>${xml(entityId)}</saml:Issuer>`
+
     if ('error' in outcome) {
       const [top, second] = outcome.error
       return `${head}<samlp:Status><samlp:StatusCode Value="${STATUS}${top}"><samlp:StatusCode Value="${STATUS}${second}"/></samlp:StatusCode></samlp:Status></samlp:Response>`
     }
+
     const expires = iso(at + RESPONSE_LIFETIME * 1000)
     const attributes = Object.entries(sp.attributes ?? {}).flatMap(([claim, name]) => {
       const value = outcome.claims[claim]
       if (value === undefined || value === null) return []
       return [`<saml:Attribute Name="${xml(name)}" NameFormat="urn:oasis:names:tc:SAML:2.0:attrname-format:basic">${[value].flat().map((v) => `<saml:AttributeValue>${xml(String(v))}</saml:AttributeValue>`).join('')}</saml:Attribute>`]
     })
+
     const context = outcome.amr.length === 1 && outcome.amr[0] === 'pwd' ? CONTEXTS.password : CONTEXTS.unspecified
     const assertion =
       `<saml:Assertion ID="${newId()}" Version="2.0" IssueInstant="${iso(at)}"><saml:Issuer>${xml(entityId)}</saml:Issuer>` +
@@ -47,9 +50,12 @@ export function responseBuilder(
       `<saml:AuthnStatement AuthnInstant="${iso(outcome.authTime * 1000)}" SessionIndex="${newId()}"><saml:AuthnContext><saml:AuthnContextClassRef>${context}</saml:AuthnContextClassRef></saml:AuthnContext></saml:AuthnStatement>` +
       (attributes.length ? `<saml:AttributeStatement>${attributes.join('')}</saml:AttributeStatement>` : '') +
       `</saml:Assertion>`
+
     const signed = sign(`${head}<samlp:Status><samlp:StatusCode Value="${STATUS}Success"/></samlp:Status>${assertion}</samlp:Response>`, 'Assertion')
+
     return sp.signResponse ? sign(signed, 'Response') : signed
   }
+
   return response
 }
 

@@ -32,6 +32,7 @@ export function smtpEmailSender(options: SmtpEmailOptions): EmailSender {
     requireTLS: startTls,
     ...(username ? { auth: { user: username, pass: password ?? '' } } : {}),
   })
+
   return {
     async send(message) {
       assertEmailMessage(message)
@@ -42,6 +43,7 @@ export function smtpEmailSender(options: SmtpEmailOptions): EmailSender {
         subject: message.subject,
         [message.html ? 'html' : 'text']: message.body,
       })
+
       return { provider: 'smtp', providerMessageId: info.response }
     },
   }

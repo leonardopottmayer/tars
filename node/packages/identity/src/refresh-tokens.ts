@@ -44,6 +44,7 @@ export function refreshTokens(options: RefreshTokensOptions): RefreshTokens {
     const colon = token.indexOf(':')
     return colon > 0 && colon < token.length - 1 ? { id: token.slice(0, colon), hash: hashSecret(token.slice(colon + 1)) } : undefined
   }
+
   return {
     async issue(subject, claims = {}, metadata) {
       const id = opaque(16)
@@ -55,16 +56,20 @@ export function refreshTokens(options: RefreshTokensOptions): RefreshTokens {
     async consume(token) {
       const parts = split(token)
       if (!parts) return undefined
+
       if (!rotation) {
         const payload = await store.get(parts.id, parts.hash)
         return payload && { payload, rotate: false }
       }
+
       const payload = await store.take(parts.id, parts.hash)
       if (payload) return { payload, rotate: true }
+
       if (reuseDetection) {
         const owner = await store.subjectOfUsed(parts.id)
         if (owner) await store.revokeAll(owner)
       }
+
       return undefined
     },
     async revoke(token) {

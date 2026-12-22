@@ -19,6 +19,7 @@ export function contentDigestMatches(fieldValue: string, body: Uint8Array): bool
   } catch {
     return false
   }
+
   let checkedAny = false
   for (const [algorithm, value] of members) {
     const expected = hash(algorithm, body)
@@ -26,5 +27,6 @@ export function contentDigestMatches(fieldValue: string, body: Uint8Array): bool
     if (!(value instanceof Uint8Array) || value.length !== expected.length || !timingSafeEqual(expected, value)) return false
     checkedAny = true
   }
+
   return checkedAny
 }

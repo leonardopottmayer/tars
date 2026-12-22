@@ -9,6 +9,7 @@ const date = (v: unknown) => (v == null ? undefined : new Date(v as string | Dat
 export function toEndpoint(raw: Record<string, unknown>): WebhookEndpoint {
   const r = lowerKeys(raw)
   const types = String(r.event_types ?? '').split(' ').filter(Boolean)
+
   return {
     id: String(r.id).toLowerCase(),
     ...(r.owner != null && { owner: String(r.owner) }),

@@ -58,7 +58,9 @@ export function mongoOutbox({ db, unitOfWork }: MongoDatabase, { collection = 't
           { $set: { next_attempt_at: until } },
           { sort: { next_attempt_at: 1, _id: 1 } },
         )
+
         if (!doc) break
+
         leased.push({
           id: doc._id,
           attempts: doc.attempts,
@@ -74,6 +76,7 @@ export function mongoOutbox({ db, unitOfWork }: MongoDatabase, { collection = 't
           },
         })
       }
+
       return leased
     },
 

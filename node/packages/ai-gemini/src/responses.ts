@@ -19,6 +19,7 @@ export async function* events<T>(response: Response, model: string): AsyncGenera
     buffer = final ? '' : parts.pop()!
     yield* parts
   }
+
   const parse = (line: string): T | undefined => {
     if (!line.startsWith('data:')) return undefined
     try {
@@ -27,6 +28,7 @@ export async function* events<T>(response: Response, model: string): AsyncGenera
       throw new AiError(GEMINI, 'A Gemini stream event was not valid JSON.', { permanent: false, model, cause: error })
     }
   }
+
   for await (const chunk of response.body!) {
     buffer += decoder.decode(chunk as Uint8Array, { stream: true })
     for (const line of lines(false)) {
@@ -34,7 +36,9 @@ export async function* events<T>(response: Response, model: string): AsyncGenera
       if (event !== undefined) yield event
     }
   }
+
   buffer += decoder.decode()
+
   for (const line of lines(true)) {
     const event = parse(line)
     if (event !== undefined) yield event

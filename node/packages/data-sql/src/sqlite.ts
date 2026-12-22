@@ -30,7 +30,9 @@ export function serialized<Tx extends { exec(sql: string): unknown }>(connection
         throw error
       }
     })
+
     queue = turn.catch(() => {})
+
     return turn
   }
 }

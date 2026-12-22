@@ -12,6 +12,7 @@ export function serverSentEvents(options: RealtimeEndpointOptions<Request>) {
     const url = new URL(request.url)
     const opened = await openEventStream(options, { header: (name) => request.headers.get(name), host: request.headers.get('host'), url: url.pathname + url.search }, request)
     if ('status' in opened) return new Response(opened.body, { status: opened.status, headers: opened.headers })
+
     const encoder = new TextEncoder()
     let stop = () => {}
     const body = new ReadableStream<Uint8Array>(
@@ -30,6 +31,7 @@ export function serverSentEvents(options: RealtimeEndpointOptions<Request>) {
       },
       new ByteLengthQueuingStrategy({ highWaterMark: 0 }),
     )
+
     return new Response(body, { headers: { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', 'x-accel-buffering': 'no' } })
   }
 }

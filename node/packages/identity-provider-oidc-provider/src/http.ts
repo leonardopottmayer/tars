@@ -9,11 +9,13 @@ export function autoSubmit(ctx: KoaContextWithOIDC, form: string) {
 export const readJson = async (req: IncomingMessage) => {
   const chunks: Buffer[] = []
   let size = 0
+
   for await (const chunk of req) {
     size += (chunk as Buffer).length
     if (size > 16 * 1024) return undefined
     chunks.push(chunk as Buffer)
   }
+
   try {
     return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')
   } catch {

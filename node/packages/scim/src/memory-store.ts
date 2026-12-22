@@ -16,6 +16,7 @@ export function memoryScimStore<T extends ScimUser | ScimGroup>(kind: ScimResour
       throw new ScimError(409, 'uniqueness', `${path} is already taken.`)
     all.set(r.id, r)
   }
+
   return {
     find: async (id) => all.get(id),
     async list(filter, startIndex, count) {

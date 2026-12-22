@@ -5,6 +5,7 @@ import type { TarsAdapter } from './adapter.js'
 export function memoryAdapter(now: () => number = Date.now) {
   const entries = new Map<string, { payload: AdapterPayload; expiresAt: number }>()
   const index = new Map<string, string>()
+
   return class MemoryAdapter implements TarsAdapter {
     constructor(readonly name: string) {}
     key = (id: string) => `${this.name}:${id}`

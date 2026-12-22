@@ -19,6 +19,7 @@ function flag(json: unknown, name: string): boolean | undefined {
   if (typeof v === 'boolean') return v
   // Entra sends "True" and "False" as strings for active.
   if (typeof v === 'string' && /^(true|false)$/i.test(v)) return v.toLowerCase() === 'true'
+
   throw invalidValue(`${name} is a boolean.`)
 }
 
@@ -36,7 +37,9 @@ export function toUser(json: unknown, id: string, created: Date, lastModified: D
   const name = get(json, 'name')
   const emails = items(json, 'emails').map((e) => strip({ value: text(e, 'value') ?? (() => { throw invalidValue('Every e-mail needs a value.') })(), type: text(e, 'type'), primary: flag(e, 'primary') || undefined }))
   if (emails.filter((e) => e.primary).length > 1) throw invalidValue('At most one e-mail is primary.')
+
   const extension = get(json, SCHEMAS.enterpriseUser)
+
   return strip({
     id,
     externalId: text(json, 'externalId'),

@@ -10,6 +10,7 @@ export function pgDatabase(pool: Pool, dialect: SqlDialect = postgres): SqlDatab
     unitOfWork: unitOfWork(async (work) => {
       const client = await pool.connect()
       let broken: Error | undefined
+
       try {
         await client.query('BEGIN')
         const result = await work(client)

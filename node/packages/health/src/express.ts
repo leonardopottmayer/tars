@@ -9,5 +9,6 @@ export function healthRouter(engine: Health, { livePath = '/health/live', readyP
       const { status, headers, body } = await probe()
       res.status(status).set(headers).send(body)
     })
+
   return router
 }

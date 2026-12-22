@@ -30,6 +30,7 @@ export function httpSignatureWebhookVerifier(
         webhook.body,
         { label: profile.label, requiredComponents: profile.components, toleranceMs, ...(trusted && { keys: trusted }) },
       )
+
       if (outcome === 'out-of-time') throw timestampOutOfRange()
       if (outcome !== 'valid') throw invalidSignature()
     },

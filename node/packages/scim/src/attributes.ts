@@ -15,12 +15,15 @@ export const keyOf = (json: Json, name: string) => Object.keys(json).find((k) =>
 export function split(path: string) {
   let schema: string | undefined
   let rest = path
+
   if (/^urn:/i.test(path)) {
     const colon = path.lastIndexOf(':')
     schema = path.slice(0, colon)
     rest = path.slice(colon + 1)
   }
+
   const dot = rest.indexOf('.')
+
   return dot < 0 ? { schema, attribute: rest, sub: undefined } : { schema, attribute: rest.slice(0, dot), sub: rest.slice(dot + 1) }
 }
 

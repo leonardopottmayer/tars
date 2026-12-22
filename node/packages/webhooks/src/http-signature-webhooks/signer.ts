@@ -21,17 +21,21 @@ export function httpSignatureWebhookSigner(
         [WebhookHeaders.Id, webhook.id],
         [WebhookHeaders.Timestamp, String(created)],
       ]
+
       const message: HttpSignatureMessage = {
         method: 'POST',
         targetUri: webhook.url,
         headers: [['content-type', webhook.contentType ?? 'application/json'], ...headers],
       }
+
       const signature = signer.sign(message, {
         label: profile.label,
         components: profile.components,
         parameters: [['created', created], ['keyid', key.id], ['alg', key.algorithm], ['tag', profile.tag]],
       }, key)
+
       headers.push([WebhookHeaders.SignatureInput, signature.signatureInput], [WebhookHeaders.HttpSignature, signature.signature])
+
       return headers
     },
   }

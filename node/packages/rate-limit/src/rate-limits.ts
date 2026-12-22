@@ -48,21 +48,26 @@ export function rateLimits({ cache, policies, onError, now = Date.now }: RateLim
     async hit(name, caller) {
       const policy = policies[name]
       if (!policy) throw new Error(`rateLimits: no policy named '${name}'.`)
+
       const nowMs = now()
       const resetSeconds = reset(nowMs, policy.window)
       const key = caller.partition ?? partition(currentTenant()?.key, currentUser()?.id, caller.address)
       let count: number
+
       try {
         count = await cache.increment(counterKey(name, key, windowStart(nowMs, policy.window)), { ttlMs: resetSeconds * 1000 })
       } catch (error) {
         onError?.(error)
         return {}
       }
+
       const headers = {
         [RATE_LIMIT_POLICY_HEADER]: policyField(name, policy.quota, policy.window),
         [RATE_LIMIT_HEADER]: rateLimitField(name, policy.quota, count, resetSeconds),
       }
+
       if (count > policy.quota) throw new RateLimitedError({ ...headers, 'Retry-After': String(resetSeconds) })
+
       return headers
     },
   }

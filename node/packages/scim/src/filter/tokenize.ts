@@ -18,11 +18,13 @@ export function tokenize(filter: string): Token[] {
       let end = i + 1
       while (end < filter.length && filter[end] !== '"') end += filter[end] === '\\' ? 2 : 1
       if (end >= filter.length) throw invalid('A string has no closing quote.')
+
       try {
         tokens.push({ text: JSON.parse(filter.slice(i, end + 1)) as string, quoted: true })
       } catch {
         throw invalid('A string is not a valid JSON string.')
       }
+
       i = end + 1
     } else {
       const start = i
@@ -30,5 +32,6 @@ export function tokenize(filter: string): Token[] {
       tokens.push({ text: filter.slice(start, i), quoted: false })
     }
   }
+
   return tokens
 }

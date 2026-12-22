@@ -50,10 +50,13 @@ function attributesOf(dn: string, separators: string) {
       known &&= oid !== undefined
       attributes.push(`${oid}=${Buffer.from(value).toString('utf8').trim().toUpperCase()}`)
     }
+
     type = ''
     value = undefined
   }
+
   const chars = Array.from(dn) // by code point
+
   for (let i = 0; i < chars.length; i++) {
     const c = chars[i]!
     if (c === '\\' && i + 1 < chars.length) {
@@ -67,6 +70,8 @@ function attributesOf(dn: string, separators: string) {
     else if (value) value.push(...Buffer.from(c))
     else type += c
   }
+
   end()
+
   return known ? attributes.sort().join('\n') : undefined
 }

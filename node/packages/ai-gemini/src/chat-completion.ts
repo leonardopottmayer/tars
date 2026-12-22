@@ -7,7 +7,9 @@ export function toCompletion(model: string, parts: Part[], usage: GeminiResponse
   const toolCalls: ToolCall[] = parts.flatMap((p) =>
     p.functionCall ? [{ name: p.functionCall.name, arguments: p.functionCall.args ?? {}, ...(p.thoughtSignature && { signature: p.thoughtSignature }) }] : [],
   )
+
   const message: ChatMessage = { role: 'assistant', ...(text && { content: text }), ...(toolCalls.length && { toolCalls }) }
+
   return {
     model,
     message,

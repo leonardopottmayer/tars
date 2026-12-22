@@ -16,13 +16,16 @@ export function interactionsHandler(provider: Provider, options: IdentityProvide
   const interactions = async (req: IncomingMessage, res: ServerResponse, id: string, action: string | undefined) => {
     const reply = (status: number, body: unknown, type = 'application/json') =>
       void res.writeHead(status, { 'content-type': type, 'cache-control': 'no-store' }).end(JSON.stringify(body))
+
     const fail = (status: number, code: string, detail: string) => reply(status, problem({ status, code, detail }), PROBLEM_CONTENT_TYPE)
     let interaction: Awaited<ReturnType<Provider['interactionDetails']>>
+
     try {
       interaction = await provider.interactionDetails(req, res)
     } catch {
       return fail(404, 'Tars.IdentityProvider.InteractionNotFound', 'The interaction does not exist, expired, or belongs to another browser.')
     }
+
     if (interactionId(interaction.uid) !== id || (action === undefined) !== (req.method === 'GET'))
       return fail(404, 'Tars.IdentityProvider.InteractionNotFound', 'The interaction does not exist, expired, or belongs to another browser.')
 
@@ -35,6 +38,7 @@ export function interactionsHandler(provider: Provider, options: IdentityProvide
     if (action === undefined) {
       const client = await provider.Client.find(String(params.client_id))
       const newScopes = [...new Set([...(details.missingOIDCScope ?? []), ...Object.values(details.missingResourceScopes ?? {}).flat()])]
+
       return reply(200, {
         id,
         prompt: interaction.prompt.name,
@@ -44,7 +48,9 @@ export function interactionsHandler(provider: Provider, options: IdentityProvide
         resources: [params.resource ?? []].flat(),
       })
     }
+
     if (action === 'abort') return finish({ error: 'access_denied', error_description: 'The user refused.' })
+
     if (action === 'login') {
       let user: Awaited<ReturnType<Authenticator>>
       try {
@@ -52,25 +58,34 @@ export function interactionsHandler(provider: Provider, options: IdentityProvide
       } catch {
         user = undefined
       }
+
       if (!user) return fail(401, 'Tars.IdentityProvider.LoginRequired', 'Sign in to the application first.')
+
       const claims = user.claims as JWTPayload & { auth_time?: number; amr?: string[] }
+
       return finish({ login: { accountId: user.id, ts: claims.auth_time ?? claims.iat, amr: claims.amr } })
     }
 
     const body = await readJson(req)
     const granted = Array.isArray(body?.scopes) ? body.scopes.map(String) : []
+
     if (granted.some((s: string) => !requested.includes(s)))
       return fail(400, 'Tars.IdentityProvider.InvalidScopes', 'A granted scope was not requested.')
+
     const accountId = interaction.session!.accountId
     const clientId = String(params.client_id)
     const grant = (interaction.grantId && (await provider.Grant.find(interaction.grantId))) || new provider.Grant({ accountId, clientId })
     grant.addOIDCScope(granted.filter((s: string) => OIDC_SCOPES.includes(s)).join(' '))
+
     for (const [indicator, missing] of Object.entries(details.missingResourceScopes ?? {}))
       grant.addResourceScope(indicator, missing.filter((s) => granted.includes(s)).join(' '))
+
     const grantId = await grant.save()
     const remembered = (await consents.find(`${accountId} ${clientId}`)) as { scopes?: string[] } | undefined
     await consents.upsert(`${accountId} ${clientId}`, { scopes: [...new Set([...(remembered?.scopes ?? []), ...granted])] }, 365 * 24 * 3600)
+
     return finish({ consent: { grantId } })
   }
+
   return interactions
 }

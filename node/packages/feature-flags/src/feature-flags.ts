@@ -50,6 +50,7 @@ export function featureFlags(options: FeatureFlagsOptions): FeatureFlags {
       if (!(Object.hasOwn(stored, d.key) ? stored[d.key] : (d.defaultOn ?? true))) return false
     return true
   }
+
   const states = async () => {
     const stored = await overrides()
     return catalog.definitions.map((definition) => ({
@@ -58,12 +59,14 @@ export function featureFlags(options: FeatureFlagsOptions): FeatureFlags {
       enabled: resolve(definition, stored),
     }))
   }
+
   const mismatch = async <T>(_key: string, value: T): Promise<ResolutionDetails<T>> => ({
     value,
     reason: StandardResolutionReasons.ERROR,
     errorCode: ErrorCode.TYPE_MISMATCH,
     errorMessage: 'Tars feature flags are boolean.',
   })
+
   return {
     all: states,
     invalidate: () => cache.delete(CACHE_KEY),
@@ -79,8 +82,10 @@ export function featureFlags(options: FeatureFlagsOptions): FeatureFlags {
             errorCode: ErrorCode.FLAG_NOT_FOUND,
             errorMessage: `Feature flag '${key}' is not declared.`,
           }
+
         const own = state.override ?? state.definition.defaultOn ?? true
         const reason = own && !state.enabled ? 'DISABLED' : state.override === undefined ? 'DEFAULT' : 'STATIC'
+
         return { value: state.enabled, reason: StandardResolutionReasons[reason], variant: state.enabled ? 'on' : 'off' }
       },
       resolveStringEvaluation: mismatch,

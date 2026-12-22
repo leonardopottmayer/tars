@@ -24,6 +24,7 @@ export function rabbitMqTransport(options: RabbitMqOptions): Transport & { conne
       done.catch(() => declared.delete(name))
       declared.set(name, done)
     }
+
     return done
   }
 
@@ -41,6 +42,7 @@ export function rabbitMqTransport(options: RabbitMqOptions): Transport & { conne
 
     async start(bindings: readonly Binding[], deliver) {
       if (bindings.length === 0) return
+
       await connection.queueDeclare({ queue: deadLetters, durable: true })
       consumer = connection.createConsumer(
         {
@@ -64,6 +66,7 @@ export function rabbitMqTransport(options: RabbitMqOptions): Transport & { conne
           }
         },
       )
+
       await new Promise<void>((resolve, reject) => {
         consumer!.once('ready', resolve)
         consumer!.once('error', reject)

@@ -26,6 +26,7 @@ export function serverSentEvents(options: RealtimeEndpointOptions<IncomingMessag
   return async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
     const opened = await openEventStream(options, endpointRequest(req), req)
     if ('status' in opened) return void res.writeHead(opened.status, opened.headers).end(opened.body)
+
     res.writeHead(200, SSE_HEADERS)
     const stop = opened.start({
       write: (text) => {
@@ -34,6 +35,7 @@ export function serverSentEvents(options: RealtimeEndpointOptions<IncomingMessag
       },
       end: () => res.end(),
     })
+
     res.on('close', stop)
   }
 }
@@ -58,13 +60,16 @@ export function attachWebSocket(server: Server, path: string, options: RealtimeE
 
   const onUpgrade = async (req: IncomingMessage, socket: Duplex, head: Buffer) => {
     if (new URL(req.url ?? '/', 'http://localhost').pathname !== path) return
+
     const offered = req.headers['sec-websocket-protocol']
     if (offered && !offered.split(',').some((p) => p.trim() === SUBPROTOCOL))
       return refuseUpgrade(socket, { status: 400, headers: { 'content-type': 'application/problem+json' }, body: JSON.stringify({ type: 'about:blank', title: 'Bad Request', status: 400, code: 'Tars.HttpError', detail: `The subprotocol must be ${SUBPROTOCOL}.`, instance: path }) })
+
     const pending: RealtimeMessage[] = []
     let send: ((m: RealtimeMessage) => void) | undefined
     const admitted = await admit(options, endpointRequest(req), req, (m) => (send ? send(m) : pending.push(m)))
     if ('status' in admitted) return refuseUpgrade(socket, admitted)
+
     sockets.handleUpgrade(req, socket, head, (ws) => serve(ws, admitted))
 
     function serve(ws: WebSocket, { connection, within, user }: Admitted) {
@@ -73,16 +78,19 @@ export function attachWebSocket(server: Server, path: string, options: RealtimeE
         ws.send(toJson(m))
         if (ws.bufferedAmount > hub.options.maxBufferedBytes) ws.close(1013)
       }
+
       for (const m of pending) send(m)
       const cancelExpiry = expiry(user, () => ws.close(4401))
       // A peer that doesn't answer two pings is closed.
       let unanswered = 0
       ws.on('pong', () => (unanswered = 0))
       const ping = setInterval(() => (++unanswered > 2 ? ws.terminate() : ws.ping()), hub.options.heartbeatMs)
+
       ws.on('message', (data, binary) => {
         if (binary) return ws.close(1003)
         void within(() => hub.handle(data.toString(), connection)).then((reply) => reply && ws.readyState === ws.OPEN && ws.send(reply))
       })
+
       // A protocol error (a message over the size limit) closes the socket with its code; without a listener it would crash.
       ws.on('error', () => {})
       ws.on('close', () => {
@@ -95,6 +103,7 @@ export function attachWebSocket(server: Server, path: string, options: RealtimeE
 
   const listener = (req: IncomingMessage, socket: Duplex, head: Buffer) => void onUpgrade(req, socket, head)
   server.on('upgrade', listener)
+
   return {
     close() {
       server.off('upgrade', listener)

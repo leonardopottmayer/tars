@@ -21,7 +21,9 @@ export function registerTokenExchange(
           throw new errors.InvalidGrant(`${name} is not a valid access token of this provider.`)
         }
       }
+
       if (params.subject_token_type !== ACCESS_TOKEN_TYPE) throw new errors.InvalidRequest(`subject_token_type must be ${ACCESS_TOKEN_TYPE}.`)
+
       const subject = await verify(params.subject_token, 'subject_token')
       const actor = params.actor_token ? await verify(params.actor_token, 'actor_token') : undefined
       // panva has already put the default resource in `resource` when the request named none.
@@ -38,6 +40,7 @@ export function registerTokenExchange(
         scope: scope || undefined,
         extra: { act, auth_time: subject.auth_time, amr: subject.amr },
       } as never)
+
       token.resourceServer = new ctx.oidc.provider.ResourceServer(target, info)
       ctx.oidc.entity('AccessToken', token)
       const value = await token.save()

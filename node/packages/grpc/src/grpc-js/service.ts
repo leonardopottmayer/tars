@@ -48,6 +48,7 @@ export function tarsService(definition: ServiceDefinition, methods: Record<strin
   const { authenticate, tenants, permissions = {}, authorization } = options
   for (const name of Object.keys(permissions))
     if (!(name in definition)) throw new Error(`The service has no method '${name}' to require permissions for.`)
+
   if (Object.keys(permissions).length && !authorization) throw new Error('Permissions need `authorization` to check them.')
 
   const run = async (name: string, call: AnyCall, fn: () => Promise<unknown>): Promise<unknown> => {
@@ -62,6 +63,7 @@ export function tarsService(definition: ServiceDefinition, methods: Record<strin
             if (!user) throw unauthorized()
             await authorization!.authorize(required)
           }
+
           return fn()
         })
       })
@@ -69,9 +71,11 @@ export function tarsService(definition: ServiceDefinition, methods: Record<strin
   }
 
   const implementation: UntypedServiceImplementation = {}
+
   for (const [name, method] of Object.entries(definition)) {
     const handler = methods[name] ?? methods[method.originalName ?? '']
     if (!handler) throw new Error(`The service's method '${name}' has no implementation.`)
+
     if (!method.responseStream)
       implementation[name] = (call: ServerUnaryCall<unknown, unknown> | ServerReadableStream<unknown, unknown>, callback: (error: Partial<ServiceError> | null, value?: unknown) => void) =>
         void run(name, call, async () => handler(method.requestStream ? call : (call as ServerUnaryCall<unknown, unknown>).request, call)).then(
@@ -90,5 +94,6 @@ export function tarsService(definition: ServiceDefinition, methods: Record<strin
           (error: unknown) => call.cancelled || call.emit('error', toServiceError(error)),
         )
   }
+
   return implementation
 }

@@ -10,6 +10,7 @@ export function mssqlDatabase(pool: mssql.ConnectionPool, dialect: SqlDialect = 
     unitOfWork: unitOfWork(async (work) => {
       const tx = new mssql.Transaction(pool)
       await tx.begin()
+
       try {
         const result = await work(tx)
         await tx.commit()

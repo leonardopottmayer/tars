@@ -12,6 +12,7 @@ export function tarsContext() {
       const value = req.headers[name.toLowerCase()]
       return Array.isArray(value) ? value[0] : value
     })
+
     res.setHeader(CORRELATION_HEADER, context.correlationId)
     runWithContext(context, () => next())
   }

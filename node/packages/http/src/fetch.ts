@@ -31,11 +31,14 @@ export function withTarsHttp<A extends unknown[]>(
       const carried = body.status < 500 ? (error as { headers?: Record<string, string> }).headers : undefined
       return new Response(JSON.stringify(body), { status: body.status, headers: { ...carried, 'content-type': PROBLEM_CONTENT_TYPE } })
     }
+
     if (!options.envelope) return response
     if (response.status === 204) return json(envelope(null, options), { headers: response.headers })
     if (response.status >= 300 || !response.headers.get('content-type')?.startsWith('application/json')) return response
+
     const headers = new Headers(response.headers)
     headers.delete('content-length')
+
     return new Response(stringify(envelope(await response.json(), options)), { status: response.status, headers })
   }
 }

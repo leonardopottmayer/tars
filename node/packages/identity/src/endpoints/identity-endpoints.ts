@@ -28,6 +28,7 @@ export function identityEndpoints(options: IdentityEndpointsOptions): IdentityEn
   } catch (error) {
     if (options.discovery) throw error
   }
+
   if (discovery) {
     const path = new URL(discovery.issuer).pathname.replace(/\/$/, '')
     const doc = discovery
@@ -48,6 +49,7 @@ export function identityEndpoints(options: IdentityEndpointsOptions): IdentityEn
       const { pathname } = new URL(request.url)
       const route = routes.get(`${request.method} ${pathname}`)
       if (!route) return undefined
+
       try {
         return await route(request)
       } catch (error) {

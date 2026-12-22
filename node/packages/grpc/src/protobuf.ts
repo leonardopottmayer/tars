@@ -32,9 +32,11 @@ export function* fields(bytes: Uint8Array): Generator<[number, number | Uint8Arr
       if (b < 0x80) return value
     }
   }
+
   while (at < bytes.length) {
     const key = readVarint()
     const wire = key & 7
+
     if (wire === 0) yield [Math.floor(key / 8), readVarint()]
     else if (wire === 2) {
       const length = readVarint()

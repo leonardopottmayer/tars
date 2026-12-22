@@ -14,6 +14,7 @@ export function forTenant<T extends object>(create: (key: string) => T): T {
     if (!found) instances.set(key, (found = create(key)))
     return found
   }
+
   return new Proxy({} as T, {
     get(_, property) {
       const target = instance()
@@ -40,5 +41,6 @@ export async function forEachTenant(
     running.add(job)
     if (running.size >= concurrency) await Promise.race(running)
   }
+
   await Promise.all(running)
 }

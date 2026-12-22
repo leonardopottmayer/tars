@@ -18,6 +18,7 @@ export function sequelizeDatabase(sequelize: Sequelize, dialect: SqlDialect): Sq
           transaction,
           type: select ? QueryTypes.SELECT : QueryTypes.RAW,
         })
+
         return select ? (result as unknown as Record<string, unknown>[]) : []
       },
     }),

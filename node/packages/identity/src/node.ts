@@ -8,10 +8,12 @@ export function toRequest(req: IncomingMessage & { originalUrl?: string; body?: 
   for (const [name, value] of Object.entries(req.headers)) if (value !== undefined) headers.set(name, Array.isArray(value) ? value.join(', ') : value)
   const method = req.method ?? 'GET'
   const init: RequestInit & { duplex?: 'half' } = { method, headers }
+
   if (method !== 'GET' && method !== 'HEAD') {
     if (req.body !== undefined) init.body = typeof req.body === 'string' ? req.body : JSON.stringify(req.body)
     else Object.assign(init, { body: Readable.toWeb(req) as ReadableStream, duplex: 'half' })
   }
+
   return new Request(new URL(req.originalUrl ?? req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`), init)
 }
 

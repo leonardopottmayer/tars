@@ -15,6 +15,7 @@ export function resourceServers(options: Pick<IdentityProviderOptions, 'scopes' 
     if (!scopes) throw new errors.InvalidTarget(`${indicator} is not a resource this provider knows.`)
     return { scope: scopes.join(' '), audience: indicator === defaultResource ? defaultAudience : indicator, accessTokenTTL: 900, accessTokenFormat: 'jwt' as const, jwt: { sign: { alg: 'ES256' as const } } }
   }
+
   return { defaultResource, resourceServer }
 }
 

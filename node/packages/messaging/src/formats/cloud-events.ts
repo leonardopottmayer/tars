@@ -41,6 +41,7 @@ export const cloudEventsFormat: EventFormat = {
   read: (body) => {
     const c = JSON.parse(body) as Record<string, unknown>
     const headers = Object.fromEntries(Object.entries(c).filter(([k]) => !CLOUD_EVENTS_MEMBERS.has(k)).map(([k, v]) => [k, String(v)]))
+
     return defined({
       id: c.id as string,
       name: c.type as string,

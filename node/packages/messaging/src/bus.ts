@@ -22,7 +22,9 @@ export function createBus(options: BusOptions): EventBus {
     async publish(definition, data, publish = {}) {
       if (definition.keyed !== (publish.key !== undefined))
         throw new Error(definition.keyed ? `${definition.name} is keyed: publish it with a key.` : `${definition.name} is broadcast: it takes no key.`)
+
       if (definition.keyed && !transport.keyedRouting) throw new Error(`This broker can't route keyed events (${definition.name}).`)
+
       const event: EventEnvelope = {
         id: randomUUID(),
         name: definition.name,
@@ -35,7 +37,9 @@ export function createBus(options: BusOptions): EventBus {
         headers: publish.headers ?? {},
         data,
       }
+
       const writer = definition.format ?? format
+
       await transport.publish({
         eventId: event.id,
         name: definition.name,
@@ -56,15 +60,18 @@ export function createBus(options: BusOptions): EventBus {
 
     async start() {
       started = true
+
       if (!transport.keyedRouting) {
         const keyed = subscriptions.find((s) => s.definition.keyed)
         if (keyed) throw new Error(`This broker can't filter by routing key: ${keyed.definition.name} is keyed (spec/events.md).`)
       }
+
       const bindings = new Map<string, Binding>()
       for (const { definition, pattern } of subscriptions) {
         const key = `${definition.name}|${pattern ?? ''}`
         bindings.set(key, { name: definition.name, keyed: definition.keyed, pattern })
       }
+
       await transport.start([...bindings.values()], deliver)
     },
 

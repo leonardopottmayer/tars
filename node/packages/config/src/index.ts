@@ -16,17 +16,22 @@ export interface LoadConfigOptions {
 export function loadConfig<S extends z.ZodType>(schema: S, options: LoadConfigOptions = {}): z.output<S> {
   const { prefix, env = process.env } = options
   const raw: Record<string, unknown> = {}
+
   for (const [name, value] of Object.entries(env)) {
     if (value === undefined) continue
+
     let path = name.split('__')
     if (prefix) {
       if (path[0]?.toUpperCase() !== prefix.toUpperCase() || path.length < 2) continue
       path = path.slice(1)
     }
+
     set(raw, path.map(camelCase), value)
   }
+
   const result = schema.safeParse(raw)
   if (!result.success) throw new Error(`Invalid configuration${prefix ? ` (${prefix})` : ''}:\n${prettifyError(result.error)}`)
+
   return result.data
 }
 
@@ -39,5 +44,6 @@ function set(target: Record<string, unknown>, path: string[], value: string): vo
     const next = node[key]
     node = typeof next === 'object' && next !== null ? (next as Record<string, unknown>) : (node[key] = {})
   }
+
   node[path.at(-1)!] = value
 }

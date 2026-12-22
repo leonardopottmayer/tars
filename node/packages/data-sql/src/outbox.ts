@@ -18,6 +18,7 @@ export function sqlOutbox<Tx>(database: SqlDatabase<Tx>, { table = 'tars_outbox_
     async add(message) {
       const now = dialect.time(new Date())
       const headers = JSON.stringify({ contentType: message.contentType, routingKey: message.routingKey, keyed: message.keyed })
+
       await current().query(
         `INSERT INTO ${table} (id, event_id, event_type, event_version, payload, headers, occurred_at, created_at, status, attempts, next_attempt_at) VALUES (${dialect.uuid}, ${dialect.uuid}, ?, ?, ?, ?, ?, ?, ${PENDING}, 0, ?)`,
         [randomUUID(), message.eventId, message.name, message.version, message.body, headers, dialect.time(new Date(message.occurredAt)), now, now],
@@ -34,7 +35,9 @@ export function sqlOutbox<Tx>(database: SqlDatabase<Tx>, { table = 'tars_outbox_
           limit: batchSize,
           lock: true,
         }
+
         let rows: Record<string, unknown>[]
+
         if (dialect.claim) {
           rows = (await sql.query(dialect.claim({ ...due, set: 'next_attempt_at = ?' }), [dialect.time(now), dialect.time(until)])).map(lowerKeys)
         } else {
@@ -42,7 +45,9 @@ export function sqlOutbox<Tx>(database: SqlDatabase<Tx>, { table = 'tars_outbox_
           if (rows.length > 0)
             await sql.query(`UPDATE ${table} SET next_attempt_at = ? WHERE id IN (${inList(rows)})`, [dialect.time(until), ...rows.map((r) => r.id)])
         }
+
         if (rows.length === 0) return []
+
         return rows.map((row) => {
           const headers = JSON.parse(String(row.headers)) as { contentType: string; routingKey: string; keyed: boolean }
           return {

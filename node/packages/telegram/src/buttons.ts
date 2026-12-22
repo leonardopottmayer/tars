@@ -8,9 +8,11 @@ export const MAX_CALLBACK_DATA_BYTES = 64
 export function callbackButton(label: string, callbackData: string): InlineButton {
   if (!label.trim()) throw new TypeError('Button label must not be empty.')
   if (!callbackData) throw new TypeError('Callback data must not be empty.')
+
   const bytes = Buffer.byteLength(callbackData)
   if (bytes > MAX_CALLBACK_DATA_BYTES)
     throw new TypeError(`Callback data is ${bytes} UTF-8 bytes; Telegram allows at most ${MAX_CALLBACK_DATA_BYTES}. Store the payload and use its id.`)
+
   return { label, callbackData }
 }
 

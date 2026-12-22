@@ -17,6 +17,7 @@ export function signatureAlgorithmCatalog(
 ): SignatureAlgorithmCatalog {
   const byName = new Map<string, SignatureAlgorithm>()
   for (const a of algorithms) if (!byName.has(a.name)) byName.set(a.name, a)
+
   return {
     find: (name) => byName.get(name),
     get(name) {

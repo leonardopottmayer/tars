@@ -17,10 +17,12 @@ export function assertPasskeysOptions(options: PasskeysOptions): void {
   if (!options.rpId?.trim()) throw new TypeError('Passkeys need an rpId.')
   if (!options.rpName?.trim()) throw new TypeError('Passkeys need an rpName.')
   if (!options.origins?.length) throw new TypeError('Passkeys need at least one origin.')
+
   for (const origin of options.origins) {
     if (!URL.canParse(origin) || !['http:', 'https:'].includes(new URL(origin).protocol))
       throw new TypeError(`The passkey origin '${origin}' is not an absolute http(s) URL.`)
   }
+
   if ((options.ceremonyLifetime ?? 300) <= 0 || (options.timeout ?? 60) <= 0)
     throw new TypeError('The passkey ceremony lifetime and timeout must be positive.')
 }

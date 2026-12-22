@@ -35,6 +35,7 @@ export function totpService(deps: {
   const { engine, credentials, protector, options } = deps
   const now = deps.now ?? Date.now
   const count = options.recoveryCodeCount ?? 10
+
   if (!options.issuer?.trim() || !Number.isInteger(count) || count < 1 || count > 100)
     throw new Error('Invalid TOTP options: issuer is required and recoveryCodeCount must be between 1 and 100.')
 
@@ -42,11 +43,14 @@ export function totpService(deps: {
   async function acceptTotp(credential: TotpCredential, code: string): Promise<boolean> {
     const given = Buffer.from(code.replace(/\s/g, ''))
     if (!/^\d{6}$/.test(given.toString())) return false
+
     const secret = protector.unprotect(credential.protectedSecret, protectionContext(credential.userId))
     const current = stepAt(now())
     let matched: number | undefined
+
     for (let step = current - 1; step <= current + 1; step++)
       if (timingSafeEqual(Buffer.from(engine.computeCode(secret, step)), given)) matched = step
+
     return (
       matched !== undefined &&
       (credential.lastUsedStep === undefined || matched > credential.lastUsedStep) &&
@@ -74,21 +78,26 @@ export function totpService(deps: {
       const pending = await credentials.find(userId)
       if (!pending || pending.confirmedAt) throw notEnabled()
       if (!(await acceptTotp(pending, code))) throw invalidCode()
+
       const recorded = (await credentials.find(userId)) ?? pending
       await credentials.save({ ...recorded, confirmedAt: new Date(now()) })
+
       return issueRecoveryCodes(userId)
     },
 
     async verify(userId, code) {
       const credential = await credentials.find(userId)
       if (!credential?.confirmedAt) throw notEnabled()
+
       const normalized = code.replace(/\s/g, '')
       if (/^\d{6}$/.test(normalized)) {
         if (await acceptTotp(credential, normalized)) return { method: 'totp' }
         throw invalidCode()
       }
+
       if (normalized && (await credentials.tryConsumeRecoveryCode(userId, hashRecoveryCode(normalized), new Date(now()))))
         return { method: 'recovery-code' }
+
       throw invalidCode()
     },
 

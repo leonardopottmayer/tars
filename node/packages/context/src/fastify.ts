@@ -19,6 +19,7 @@ export function tarsContext(app: FastifyLike, _options: unknown, done: () => voi
       const value = request.headers[name.toLowerCase()]
       return Array.isArray(value) ? value[0] : value
     })
+
     reply.header(CORRELATION_HEADER, context.correlationId)
     runWithContext(context, next)
   })

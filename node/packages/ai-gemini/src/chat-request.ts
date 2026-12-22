@@ -20,6 +20,7 @@ export function toGeminiRequest(request: ChatRequest): object {
   const contents: Content[] = []
   const system: Part[] = []
   const pending: string[] = []
+
   for (const message of request.messages) {
     if (message.role === 'system') {
       if (message.content) system.push({ text: message.content })
@@ -34,6 +35,7 @@ export function toGeminiRequest(request: ChatRequest): object {
         parts.push({ functionCall: { name: call.name, args: call.arguments }, ...(call.signature && { thoughtSignature: call.signature }) })
         pending.push(call.name)
       }
+
       // Gemini refuses a content with no parts.
       contents.push({ role: 'model', parts: parts.length ? parts : [{ text: '' }] })
     } else {
@@ -44,10 +46,12 @@ export function toGeminiRequest(request: ChatRequest): object {
       else contents.push({ role: 'user', parts: [part] })
     }
   }
+
   const config = {
     ...(request.temperature !== undefined && { temperature: request.temperature }),
     ...(request.reasoning && { thinkingConfig: { thinkingLevel: request.reasoning } }),
   }
+
   return {
     contents,
     ...(request.tools?.length && {

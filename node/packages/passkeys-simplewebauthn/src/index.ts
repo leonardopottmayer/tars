@@ -70,6 +70,7 @@ export function simpleWebAuthnPasskeyEngine(options: PasskeysOptions): PasskeyEn
       if (!result.verified) throw new PasskeyVerificationError('The registration was not verified.')
 
       const info = result.registrationInfo
+
       return {
         credentialId: new Uint8Array(Buffer.from(info.credential.id, 'base64url')),
         publicKey: new Uint8Array(info.credential.publicKey),
@@ -100,6 +101,7 @@ export function simpleWebAuthnPasskeyEngine(options: PasskeysOptions): PasskeyEn
           },
         }),
       )
+
       if (!result.verified) throw new PasskeyVerificationError('The sign-in was not verified.')
 
       return {

@@ -17,6 +17,7 @@ export function withTarsUser<A extends unknown[]>(
       const answer = invalidTokenAnswer(new URL(request.url).pathname)
       return new Response(answer.body, { status: answer.status, headers: answer.headers })
     }
+
     return runWithUser(user, () => handler(request, ...rest))
   }
 }

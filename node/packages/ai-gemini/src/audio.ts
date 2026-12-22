@@ -25,5 +25,6 @@ export function wav(pcm: Uint8Array, rate: number): Uint8Array {
   out.write('data', 36)
   out.writeInt32LE(pcm.length, 40)
   out.set(pcm, 44)
+
   return new Uint8Array(out.buffer, out.byteOffset, out.length)
 }

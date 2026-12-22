@@ -15,8 +15,10 @@ export function mongoInbox({ db, unitOfWork }: MongoDatabase, { collection = 'ta
       const session = requireTransaction(unitOfWork)
       const _id = { consumer, event_id: eventId }
       if (await processed.findOne({ _id }, { session })) return false
+
       // A concurrent delivery of the same event conflicts here, rolls back, and is skipped on retry.
       await processed.insertOne({ _id, event_type: eventType, processed_at: now }, { session })
+
       return true
     },
   }

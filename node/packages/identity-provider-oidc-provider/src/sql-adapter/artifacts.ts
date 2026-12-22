@@ -11,6 +11,7 @@ export function sqlArtifacts({ dialect, run, at }: SqlRunner, artifactTable: str
       sql
         .query(`SELECT payload FROM ${artifactTable} WHERE kind = ? AND ${where} AND status <> 'revoked' AND (expires_at IS NULL OR expires_at > ?)`, [kind, ...params, at()])
         .then((rows) => (rows.length ? (JSON.parse(String(column(rows[0], 'payload'))) as AdapterPayload) : undefined))
+
     const insert = (sql: SqlExecutor, id: string, payload: AdapterPayload, expiresIn: number | undefined, suffix = '') =>
       sql.query(
         `INSERT INTO ${artifactTable} (id, kind, grant_id, client_id, subject, status, user_code, uid, created_at, expires_at, consumed_at, payload) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)${suffix}`,
@@ -20,6 +21,7 @@ export function sqlArtifacts({ dialect, run, at }: SqlRunner, artifactTable: str
           payload.consumed ? at(payload.consumed * 1000) : null, JSON.stringify(payload),
         ],
       )
+
     return {
       async upsert(id: string, payload: AdapterPayload, expiresIn?: number) {
         await run(async (sql) => {
@@ -51,7 +53,9 @@ export function sqlArtifacts({ dialect, run, at }: SqlRunner, artifactTable: str
             dialect.select({ columns: 'payload', table: artifactTable, where: "kind = ? AND id = ? AND status = 'valid'", order: 'id', limit: 1, lock: true }),
             [kind, id],
           )
+
           if (!row) throw new errors.InvalidGrant(`${model} already consumed`)
+
           const payload = JSON.parse(String(column(row, 'payload'))) as AdapterPayload
           payload.consumed = Math.floor(now() / 1000)
           await sql.query(`UPDATE ${artifactTable} SET status = 'redeemed', consumed_at = ?, payload = ? WHERE id = ?`, [at(), JSON.stringify(payload), id])

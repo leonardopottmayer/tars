@@ -10,6 +10,7 @@ export function transport(options: GeminiOptions) {
   if (!/^https?:\/\//.test(baseUrl)) throw new TypeError('The Gemini baseUrl must be an http or https URL.')
   if (!(requestTimeoutMs > 0)) throw new TypeError('The Gemini requestTimeoutMs must be positive.')
   if (!(maxRetries >= 0) || !(retryBaseDelayMs >= 0)) throw new TypeError('The Gemini retry settings must not be negative.')
+
   const base = baseUrl.replace(/\/+$/, '')
 
   const wait = (ms: number, signal?: AbortSignal) =>
@@ -17,6 +18,7 @@ export function transport(options: GeminiOptions) {
       const timer = setTimeout(resolve, ms)
       signal?.addEventListener('abort', () => (clearTimeout(timer), reject(signal.reason)), { once: true })
     })
+
   const backoff = (attempt: number, retryAfter: string | null) => {
     const seconds = Number(retryAfter)
     if (retryAfter && Number.isFinite(seconds)) return seconds * 1000
@@ -29,11 +31,13 @@ export function transport(options: GeminiOptions) {
   return async function send(model: string, method: string, body: unknown, apiKey?: string, signal?: AbortSignal): Promise<Response> {
     const key = apiKey || defaultKey
     if (!key?.trim()) throw new AiError(GEMINI, 'No Gemini API key: set apiKey on the request or on the provider.', { permanent: true, model })
+
     for (let attempt = 0; ; attempt++) {
       // The deadline covers the wait for the response to start, not a stream still being read.
       const timeout = new AbortController()
       const timer = setTimeout(() => timeout.abort(new DOMException('The Gemini request timed out.', 'TimeoutError')), requestTimeoutMs)
       let response: Response
+
       try {
         response = await fetch(`${base}/v1beta/models/${model}:${method}`, {
           method: 'POST',
@@ -43,21 +47,27 @@ export function transport(options: GeminiOptions) {
         })
       } catch (error) {
         if (signal?.aborted) throw error
+
         if (attempt < maxRetries) {
           await wait(backoff(attempt, null), signal)
           continue
         }
+
         const reason = error instanceof Error ? error.message : String(error)
         throw new AiError(GEMINI, `Could not reach the Gemini endpoint: ${reason}`, { permanent: false, model, cause: error })
       } finally {
         clearTimeout(timer)
       }
+
       if (response.ok) return response
+
       const text = await response.text()
+
       if (RETRIED(response.status) && attempt < maxRetries) {
         await wait(backoff(attempt, response.headers.get('retry-after')), signal)
         continue
       }
+
       let detail = ''
       try {
         const message = (JSON.parse(text) as { error?: { message?: unknown } }).error?.message
@@ -65,6 +75,7 @@ export function transport(options: GeminiOptions) {
       } catch {
         // Not a JSON error envelope: the status alone will have to do.
       }
+
       throw new AiError(GEMINI, `Gemini returned ${response.status}.${detail}`, { permanent: PERMANENT.has(response.status), model, status: response.status })
     }
   }

@@ -21,6 +21,8 @@ export async function resolveTenant({ sources, load }: TenantResolution, request
     if (key === undefined) key = found
     else if (found !== key) throw forbidden(TarsErrorCodes.TenantMismatch, 'The request names different tenants.')
   }
+
   if (key === undefined) return undefined
+
   return load ? await load(key) : tenant(key)
 }

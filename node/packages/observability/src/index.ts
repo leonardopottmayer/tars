@@ -23,6 +23,7 @@ export function startObservability(options: StartSdkFromEnvOptions = {}): Observ
   // Module ES imports are only patched through this loader hook (it resolves from this package).
   register('@opentelemetry/instrumentation/hook.mjs', import.meta.url)
   const sdk = startNodeSdk(options)
+
   setContextHooks({
     traceId: () => {
       const span = trace.getActiveSpan()?.spanContext()
@@ -32,6 +33,7 @@ export function startObservability(options: StartSdkFromEnvOptions = {}): Observ
     onStart: (c) =>
       (getRPCMetadata(context.active())?.span ?? trace.getActiveSpan())?.setAttribute(CORRELATION_ATTRIBUTE, c.correlationId),
   })
+
   return sdk
 }
 

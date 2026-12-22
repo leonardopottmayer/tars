@@ -26,11 +26,13 @@ export interface FeatureFlagCatalog {
 export function featureFlagCatalog(...modules: readonly (readonly FeatureFlagDefinition[])[]): FeatureFlagCatalog {
   const definitions = modules.flat()
   const byKey = new Map<string, FeatureFlagDefinition>()
+
   for (const d of definitions) {
     if (!d.key?.trim()) throw new TypeError('A feature flag has a blank key.')
     if (byKey.has(d.key)) throw new TypeError(`Feature flag '${d.key}' is declared twice.`)
     byKey.set(d.key, d)
   }
+
   for (const d of definitions) {
     const seen = new Set([d.key])
     for (let parent = d.parent; parent !== undefined; parent = byKey.get(parent)!.parent) {
@@ -39,5 +41,6 @@ export function featureFlagCatalog(...modules: readonly (readonly FeatureFlagDef
       seen.add(parent)
     }
   }
+
   return { definitions, find: (key) => byKey.get(key) }
 }

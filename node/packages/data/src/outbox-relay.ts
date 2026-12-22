@@ -51,6 +51,7 @@ export function outboxRelay(options: OutboxRelayOptions): OutboxRelay {
     purgeBatchSize = 500,
     onError,
   } = options
+
   let timer: NodeJS.Timeout | undefined
   let running: Promise<unknown> = Promise.resolve()
   let stopped = true
@@ -60,6 +61,7 @@ export function outboxRelay(options: OutboxRelayOptions): OutboxRelay {
     const now = new Date()
     const leased = await outbox.lease(now, new Date(now.getTime() + leaseMs), batchSize)
     let dispatched = 0
+
     for (const { id, attempts, message } of leased) {
       try {
         await transport.publish(message)
@@ -72,6 +74,7 @@ export function outboxRelay(options: OutboxRelayOptions): OutboxRelay {
         await outbox.failed(id, attempt, error instanceof Error ? error.message : String(error), next)
       }
     }
+
     return dispatched
   }
 
@@ -88,6 +91,7 @@ export function outboxRelay(options: OutboxRelayOptions): OutboxRelay {
     } catch (error) {
       onError?.(error)
     }
+
     if (!stopped) timer = setTimeout(() => (running = pass()), full ? 0 : pollingIntervalMs)
   }
 

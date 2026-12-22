@@ -27,11 +27,13 @@ export function scimHandler(service: ScimService, { authenticate, basePath = '/s
   return async (req: IncomingMessage, res: ServerResponse, next?: () => void) => {
     const url = new URL(req.url ?? '/', 'http://localhost')
     if (url.pathname !== base && !url.pathname.startsWith(`${base}/`)) return next?.()
+
     const write = (status: number, body?: unknown) => {
       const location = status === 201 ? (get(get(body, 'meta'), 'location') as string | undefined) : undefined
       res.writeHead(status, body === undefined ? {} : { 'content-type': SCIM_CONTENT_TYPE, ...(location ? { location } : {}) })
       res.end(body === undefined ? undefined : JSON.stringify(body))
     }
+
     try {
       let user
       try {
@@ -39,6 +41,7 @@ export function scimHandler(service: ScimService, { authenticate, basePath = '/s
       } catch {
         user = undefined
       }
+
       if (!user) throw new ScimError(401, undefined, 'A bearer token is required.')
       if (!user.scopes.includes(scope)) throw new ScimError(403, undefined, `The token needs the ${scope} scope.`)
 
@@ -50,14 +53,17 @@ export function scimHandler(service: ScimService, { authenticate, basePath = '/s
       const body = async () => {
         const chunks: Buffer[] = []
         for await (const chunk of req) chunks.push(chunk as Buffer)
+
         try {
           return JSON.parse(Buffer.concat(chunks).toString('utf8'))
         } catch {
           throw new ScimError(400, 'invalidSyntax', 'The body is not JSON.')
         }
       }
+
       const resource = collection === 'Users' ? 'User' : collection === 'Groups' ? 'Group' : undefined
       const m = req.method
+
       if (extra === undefined && resource) {
         const s = service as unknown as Record<string, (...args: unknown[]) => Promise<unknown>>
         if (id === undefined && m === 'GET') return write(200, await s[`list${resource}s`]!(q.get('filter') ?? undefined, num('startIndex'), num('count'), baseUrl))
@@ -67,11 +73,13 @@ export function scimHandler(service: ScimService, { authenticate, basePath = '/s
         if (id !== undefined && m === 'PATCH') return write(200, await s[`patch${resource}`]!(id, await body(), baseUrl))
         if (id !== undefined && m === 'DELETE') return write(204, await s[`delete${resource}`]!(id))
       }
+
       if (m === 'GET' && id === undefined) {
         if (collection === 'ServiceProviderConfig') return write(200, scimDiscovery.serviceProviderConfig(baseUrl))
         if (collection === 'ResourceTypes') return write(200, scimDiscovery.resourceTypes(baseUrl))
         if (collection === 'Schemas') return write(200, scimDiscovery.schemas(baseUrl))
       }
+
       throw new ScimError(404, undefined, 'No such SCIM endpoint.')
     } catch (error) {
       if (!(error instanceof ScimError)) throw error

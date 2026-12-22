@@ -36,6 +36,7 @@ export function secretProtector(options: SecretProtectorOptions): SecretProtecto
     if (key?.length !== 32) throw new TypeError(`Data protection key '${version}' must be 32 bytes of base64.`)
     keys.set(version, key)
   }
+
   const active = keys.get(options.activeKeyVersion)
   if (!active) throw new TypeError(`The active key version '${options.activeKeyVersion}' is not among the keys.`)
 
@@ -49,13 +50,17 @@ export function secretProtector(options: SecretProtectorOptions): SecretProtecto
     unprotect(value, context = '') {
       const dot = value.indexOf('.')
       if (dot <= 0) throw new SecretProtectionError('Protected value is malformed: missing key-version prefix.')
+
       const version = value.slice(0, dot)
       const key = keys.get(version)
       if (!key) throw new SecretProtectionError(`Protected value references key version '${version}', which is not configured.`)
+
       const body = value.slice(dot + 1)
       if (!BASE64.test(body)) throw new SecretProtectionError('Protected value is malformed: payload is not valid base64.')
+
       const payload = Buffer.from(body, 'base64')
       if (payload.length < NONCE + TAG) throw new SecretProtectionError('Protected value is malformed: payload is too short.')
+
       try {
         const decipher = createDecipheriv('aes-256-gcm', key, payload.subarray(0, NONCE)).setAAD(Buffer.from(context, 'utf8'))
         decipher.setAuthTag(payload.subarray(payload.length - TAG))

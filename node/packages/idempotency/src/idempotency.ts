@@ -49,34 +49,43 @@ export interface Idempotency {
 /** The engine every adapter uses. The caller is tars-user-context's user and tars-multitenancy's tenant. */
 export function idempotency({ cache, retentionMs = 24 * 60 * 60_000, claimTimeoutMs = 60_000 }: IdempotencyOptions): Idempotency {
   if (!(retentionMs > 0) || !(claimTimeoutMs > 0)) throw new RangeError('idempotency: retentionMs and claimTimeoutMs must be positive.')
+
   const refuse = (type: 'validation' | 'conflict' | 'business', code: string, detail: string) => new TarsError(type, { code, detail })
+
   return {
     async begin({ method, target, body, header, required }) {
       if (header === undefined) {
         if (required) throw refuse('validation', TarsErrorCodes.IdempotencyKeyMissing, 'This endpoint requires an Idempotency-Key header.')
         return { action: 'run-without' }
       }
+
       const key = parseKey(header)
       if (key === undefined)
         throw refuse('validation', TarsErrorCodes.IdempotencyKeyInvalid, `The Idempotency-Key must have 1 to ${MAX_KEY_LENGTH} characters.`)
 
       const stored = storageKey(currentTenant()?.key, currentUser()?.id, key)
       const print = fingerprint(method, target, body)
+
       // A claim that expires between the two calls is taken again, once.
       for (let attempt = 0; ; attempt++) {
         if (await cache.setIfAbsent<IdempotencyRecord>(stored, { fingerprint: print }, { ttlMs: claimTimeoutMs })) break
+
         const record = await cache.get<IdempotencyRecord>(stored)
         if (!record) {
           if (attempt === 0) continue
           throw refuse('conflict', TarsErrorCodes.IdempotencyInProgress, 'A request with this Idempotency-Key is still running.')
         }
+
         if (record.fingerprint !== print)
           throw refuse('business', TarsErrorCodes.IdempotencyKeyReused, 'This Idempotency-Key was used for another request.')
+
         if (record.status == null)
           throw refuse('conflict', TarsErrorCodes.IdempotencyInProgress, 'A request with this Idempotency-Key is still running.')
+
         const response: KeptResponse = { status: record.status, body: Buffer.from(record.body ?? '', 'base64') }
         if (record.contentType) response.contentType = record.contentType
         if (record.location) response.location = record.location
+
         return { action: 'replay', response }
       }
 

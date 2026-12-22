@@ -22,12 +22,16 @@ export function parseKey(key: string): { version: 'v1' | 'v2a'; key: SignatureKe
   const prefix = i > 0 ? key.slice(0, i + 1) : ''
   const material = i > 0 ? key.slice(i + 1) : key
   const bytes = /^[A-Za-z0-9+/]*={0,2}$/.test(material) ? Buffer.from(material, 'base64') : Buffer.alloc(0)
+
   if (prefix === 'whsec_' && bytes.length >= 24 && bytes.length <= 64)
     return { version: 'v1', key: { id: key, algorithm: 'hmac-sha256', secret: bytes } }
+
   if (prefix === 'whsk_' && bytes.length === 32)
     return { version: 'v2a', key: { id: key, algorithm: 'ed25519', privateKeyPem: pem('PRIVATE KEY', PKCS8_PREFIX, bytes) } }
+
   if (prefix === 'whpk_' && bytes.length === 32)
     return { version: 'v2a', key: { id: key, algorithm: 'ed25519', publicKeyPem: pem('PUBLIC KEY', SPKI_PREFIX, bytes) } }
+
   throw new Error('A Standard Webhooks key is whsec_ (24 to 64 bytes), whsk_ or whpk_ (32 bytes), in base64.')
 }
 

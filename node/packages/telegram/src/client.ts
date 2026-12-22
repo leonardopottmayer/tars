@@ -46,6 +46,7 @@ export function telegramClient(options: TelegramBotOptions): TelegramClient {
       form.set('voice', new Blob([voice.audio], { type: 'audio/ogg' }), 'voice.ogg')
       if (voice.durationSeconds !== undefined) form.set('duration', String(Math.ceil(voice.durationSeconds)))
       if (voice.caption) form.set('caption', voice.caption)
+
       return sent(voice.chatId, await call<WireMessage>('sendVoice', form))
     },
     async answerCallbackQuery(callbackQueryId, text) {
@@ -60,14 +61,17 @@ export function telegramClient(options: TelegramBotOptions): TelegramClient {
     },
     async downloadFile(fileId) {
       if (!fileId.trim()) throw new TypeError('The file id is required.')
+
       const file = await call<{ file_path?: string }>('getFile', { file_id: fileId })
       if (!file.file_path) throw new TelegramError('getFile', `Telegram returned no file path for file id '${fileId}'.`, { permanent: true })
+
       const response = await request('getFile', `${base}/file/bot${token}/${file.file_path}`, {}, requestTimeoutMs)
       if (!response.ok)
         throw new TelegramError('getFile', `Downloading file '${fileId}' failed with HTTP ${response.status}.`, {
           permanent: isPermanentTelegramError(response.status),
           errorCode: response.status,
         })
+
       return new Uint8Array(await response.arrayBuffer())
     },
     async setWebhook(url, secretToken) {

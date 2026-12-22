@@ -11,11 +11,13 @@ export const escapeHtml = (text: string | null | undefined): string =>
 export function parseCommand(text: string | null | undefined): { command: string; argument?: string } | undefined {
   const trimmed = text?.trimStart() ?? ''
   if (trimmed.length < 2 || trimmed[0] !== '/') return undefined
+
   const space = trimmed.indexOf(' ')
   let token = space < 0 ? trimmed.slice(1) : trimmed.slice(1, space)
   const rest = space < 0 ? '' : trimmed.slice(space + 1).trim()
   const at = token.indexOf('@')
   if (at >= 0) token = token.slice(0, at)
   if (!token) return undefined
+
   return { command: token.toLowerCase(), ...(rest ? { argument: rest } : {}) }
 }

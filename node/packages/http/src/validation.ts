@@ -8,6 +8,7 @@ import type { StandardSchemaV1 } from '@standard-schema/spec'
 export async function parse<S extends StandardSchemaV1>(schema: S, value: unknown): Promise<StandardSchemaV1.InferOutput<S>> {
   const result = await schema['~standard'].validate(value)
   if (!result.issues) return result.value
+
   throw validationError(
     result.issues.map((issue) => ({
       pointer: pointerFor((issue.path ?? []).map((s) => (typeof s === 'object' ? s.key : s))),

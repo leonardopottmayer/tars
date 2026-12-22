@@ -6,14 +6,18 @@ export function memoryBackend(now: () => number = Date.now): CacheBackend {
   const read = (key: string) => {
     const entry = entries.get(key)
     if (!entry) return undefined
+
     if (entry.expiresAt <= now()) {
       entries.delete(key)
       return undefined
     }
+
     return entry.value
   }
+
   const write = (key: string, value: string, ttlMs: number | undefined) =>
     void entries.set(key, { value, expiresAt: ttlMs === undefined ? Infinity : now() + ttlMs })
+
   return {
     get: async (key) => read(key),
     set: async (key, value, ttlMs) => write(key, value, ttlMs),
@@ -29,9 +33,12 @@ export function memoryBackend(now: () => number = Date.now): CacheBackend {
         write(key, '1', ttlMs)
         return 1
       }
+
       const next = Number(current) + 1
       if (!Number.isSafeInteger(next)) throw new TypeError(`Cache key '${key}' does not hold an integer.`)
+
       entries.set(key, { value: String(next), expiresAt: entries.get(key)!.expiresAt })
+
       return next
     },
     async delete(key) {

@@ -28,6 +28,7 @@ export function sqlAdapter<Tx>(database: SqlDatabase<Tx>, options: SqlAdapterOpt
   const consents = sqlConsents(runner, consentTable)
 
   const none = async () => undefined
+
   return class SqlAdapter implements TarsAdapter {
     readonly name: string
     readonly upsert: Adapter['upsert']
@@ -46,6 +47,7 @@ export function sqlAdapter<Tx>(database: SqlDatabase<Tx>, options: SqlAdapterOpt
       this.name = name
       const target = name === 'Client' ? clients : name === CONSENT_MODEL ? consents : artifacts(name)
       const artifact = artifacts(name)
+
       this.upsert = (id, payload, expiresIn) => target.upsert(id, payload, expiresIn)
       this.find = (id) => target.find(id)
       this.destroy = (id) => target.destroy(id)

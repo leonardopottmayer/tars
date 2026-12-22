@@ -8,6 +8,7 @@ export function botApi(options: TelegramBotOptions) {
   if (!/^https?:\/\//.test(apiBaseUrl)) throw new TypeError('The Telegram apiBaseUrl must be an http or https URL.')
   if (!(requestTimeoutMs > 0)) throw new TypeError('The Telegram requestTimeoutMs must be positive.')
   if (!(pollTimeoutGraceMs >= 0)) throw new TypeError('The Telegram pollTimeoutGraceMs must not be negative.')
+
   const base = apiBaseUrl.replace(/\/+$/, '')
 
   async function request(method: string, url: string, init: RequestInit, timeoutMs: number, signal?: AbortSignal): Promise<Response> {
@@ -25,8 +26,10 @@ export function botApi(options: TelegramBotOptions) {
   async function call<T>(method: string, body: object | FormData, timeoutMs = requestTimeoutMs, signal?: AbortSignal): Promise<T> {
     const init: RequestInit =
       body instanceof FormData ? { method: 'POST', body } : { method: 'POST', body: JSON.stringify(body), headers: { 'content-type': 'application/json' } }
+
     const response = await request(method, `${base}/bot${token}/${method}`, init, timeoutMs, signal)
     let payload: { ok?: boolean; result?: T; error_code?: number; description?: string; parameters?: { retry_after?: number } }
+
     try {
       payload = (await response.json()) as typeof payload
     } catch (error) {
@@ -36,6 +39,7 @@ export function botApi(options: TelegramBotOptions) {
         cause: error,
       })
     }
+
     if (!payload.ok) {
       const code = payload.error_code ?? response.status
       throw new TelegramError(method, `Telegram rejected ${method} with error ${code}: ${payload.description?.trim() || '(no description)'}`, {
@@ -44,9 +48,12 @@ export function botApi(options: TelegramBotOptions) {
         ...(payload.parameters?.retry_after !== undefined ? { retryAfterSeconds: payload.parameters.retry_after } : {}),
       })
     }
+
     if (payload.result === undefined || payload.result === null)
       throw new TelegramError(method, 'Telegram reported success but returned no result.', { permanent: false })
+
     return payload.result
   }
+
   return { token, base, requestTimeoutMs, pollTimeoutGraceMs, request, call }
 }

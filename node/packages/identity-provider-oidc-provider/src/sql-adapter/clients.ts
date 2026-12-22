@@ -24,6 +24,7 @@ export function sqlClients({ run, at }: SqlRunner, clientTable: string) {
       run(async (sql) => {
         const [row] = await sql.query(`SELECT * FROM ${clientTable} WHERE client_id = ?`, [id])
         if (!row) return undefined
+
         const value = (name: string) => optional(column(row, name))
         const grantTypes = split(column(row, 'grant_types'))
         const secret = value('client_secret_hash')
@@ -37,9 +38,11 @@ export function sqlClients({ run, at }: SqlRunner, clientTable: string) {
           require_pushed_authorization_requests: Boolean(Number(column(row, 'require_pushed_authorization_requests') ?? 0)),
           dpop_bound_access_tokens: Boolean(Number(column(row, 'dpop_bound_access_tokens') ?? 0)),
         }
+
         for (const name of ['client_name', 'client_uri', 'logo_uri', 'jwks_uri', 'tls_client_auth_subject_dn']) if (value(name)) metadata[name] = value(name)
         if (value('scopes')) metadata.scope = value('scopes')
         if (value('jwks')) metadata.jwks = JSON.parse(value('jwks')!)
+
         return metadata as AdapterPayload
       }),
     destroy: (id: string) => run((sql) => sql.query(`DELETE FROM ${clientTable} WHERE client_id = ?`, [id])).then(() => undefined),

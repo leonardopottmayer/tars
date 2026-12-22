@@ -26,6 +26,8 @@ export function queryParam(query: string, name: string): string {
       return i < 0 ? [formDecode(pair), ''] : [formDecode(pair.slice(0, i)), formDecode(pair.slice(i + 1))]
     })
     .filter(([n]) => formEncode(n!) === name)
+
   if (matches.length !== 1) throw new HttpSignatureError(`The query parameter ${name} appears ${matches.length} times; it must appear once.`)
+
   return formEncode(matches[0]![1]!)
 }

@@ -27,6 +27,7 @@ export function webhookDispatcher({
     const { messageId, endpoint } = delivery
     if (endpoint.disabled)
       return { messageId, endpointId: endpoint.id, at: new Date(now()), delivered: false, disableEndpoint: false, error: 'The endpoint is disabled.' }
+
     let result: WebhookAttemptResult
     try {
       result = await sender(delivery)
@@ -34,6 +35,7 @@ export function webhookDispatcher({
       onError?.(error)
       result = { error: (error as Error).message }
     }
+
     const at = new Date(now())
     const outcome = policy.classify(result.status)
     const base = { messageId, endpointId: endpoint.id, at, ...(result.status !== undefined && { status: result.status }) }
@@ -41,7 +43,9 @@ export function webhookDispatcher({
 
     const disable = outcome === 'disable' || at.getTime() - (endpoint.failingSince ?? at).getTime() >= disableEndpointAfterMs
     const delay = disable ? undefined : policy.nextDelayMs(delivery.attempts + 1, result.retryAfter, at)
+
     if (disable) onError?.(new Error(`Webhook endpoint ${endpoint.id} is disabled: ${outcome === 'disable' ? 'it answered 410 Gone' : 'nothing was delivered to it for too long'}.`))
+
     return {
       ...base,
       delivered: false,
@@ -55,8 +59,10 @@ export function webhookDispatcher({
     const start = now()
     const leased = await store.lease(new Date(start), new Date(start + leaseMs), batchSize)
     if (leased.length === 0) return 0
+
     // ponytail: the whole batch at once, bounded by batchSize; a per-endpoint limit when one receiver can't take it.
     await store.record(await Promise.all(leased.map(attempt)))
+
     return leased.length
   }
 
@@ -66,6 +72,7 @@ export function webhookDispatcher({
   let running: Promise<unknown> = Promise.resolve()
   let stopped = true
   let nextPurge = 0
+
   async function pass() {
     let full = false
     try {
@@ -79,6 +86,7 @@ export function webhookDispatcher({
     } catch (error) {
       onError?.(error)
     }
+
     if (!stopped) timer = setTimeout(() => (running = pass()), full ? 0 : pollingIntervalMs)
   }
 

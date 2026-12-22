@@ -20,8 +20,10 @@ export function mcpPermissions(server: McpServer, authz: Authorization, permissi
   const handlers = internals.server._requestHandlers
   const list = handlers?.get('tools/list')
   const call = handlers?.get('tools/call')
+
   if (!handlers || !list || !call || !internals._registeredTools)
     throw new Error('mcpPermissions: register the tools first (or this MCP SDK version is not supported).')
+
   // A typo would leave the real tool unguarded.
   for (const name of Object.keys(permissions))
     if (!Object.hasOwn(internals._registeredTools, name)) throw new Error(`mcpPermissions: no tool named '${name}' is registered.`)
@@ -29,6 +31,7 @@ export function mcpPermissions(server: McpServer, authz: Authorization, permissi
   const allowed = async (name: string): Promise<boolean> => {
     const required = Object.hasOwn(permissions, name) ? permissions[name]! : []
     if (!required.length) return true
+
     try {
       await authz.authorize(required)
       return true
@@ -43,6 +46,7 @@ export function mcpPermissions(server: McpServer, authz: Authorization, permissi
     const keep = await Promise.all(result.tools.map((tool) => allowed(tool.name)))
     return { ...result, tools: result.tools.filter((_, i) => keep[i]) }
   })
+
   handlers.set('tools/call', async (request, extra) => {
     const name = request.params?.name ?? ''
     if (!(await allowed(name))) throw new McpError(ErrorCode.InvalidParams, `Unknown tool: '${name}'`)

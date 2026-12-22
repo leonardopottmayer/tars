@@ -13,6 +13,7 @@ for (const [net, prefix] of [['::', 127], ['fc00::', 7], ['fe80::', 10], ['ff00:
 export async function isPublicHost(host: string) {
   const name = host.replace(/^\[|\]$/g, '')
   const addresses = isIP(name) ? [{ address: name, family: isIP(name) }] : await lookup(name, { all: true }).catch(() => [])
+
   return (
     addresses.length > 0 &&
     addresses.every(({ address }) => {

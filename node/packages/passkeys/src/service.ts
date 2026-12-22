@@ -27,6 +27,7 @@ export function passkeyService(deps: {
 }): PasskeyService {
   const { engine, credentials, ceremonies, options } = deps
   const now = deps.now ?? Date.now
+
   assertPasskeysOptions(options)
 
   async function open(challenge: PasskeyChallenge): Promise<PasskeyCeremony> {
@@ -60,6 +61,7 @@ export function passkeyService(deps: {
 
       const passkey: StoredPasskey = { ...registration, userHandle: challenge.userHandle, name, createdAt: new Date(now()) }
       await credentials.add(passkey)
+
       return passkey
     },
 
@@ -71,6 +73,7 @@ export function passkeyService(deps: {
 
       const credentialId = credentialIdOf(responseJson)
       if (!credentialId) throw verificationFailed()
+
       const stored = await credentials.find(credentialId)
       if (!stored) throw unknownCredential()
 
@@ -79,6 +82,7 @@ export function passkeyService(deps: {
         throw verificationFailed()
 
       await credentials.recordUse(stored.credentialId, assertion.signCount, assertion.backedUp, new Date(now()))
+
       return { userHandle: stored.userHandle, credentialId: stored.credentialId }
     },
   }

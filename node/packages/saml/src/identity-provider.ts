@@ -19,12 +19,15 @@ export function samlIdentityProvider(options: SamlOptions) {
   const { provider, issuer, now = Date.now, signatureAlgorithm = SAML_ALGORITHMS.rsaSha256 } = options
   const entityId = issuer + PATHS.metadata
   const ssoUrl = issuer + PATHS.sso
+
   new X509Certificate(options.signingCertificatePem)
+
   const sps = new Map(options.serviceProviders.map((sp) => [sp.entityId, sp]))
   for (const sp of sps.values()) {
     if (!sp.assertionConsumerServices.length) throw new TypeError(`${sp.entityId} needs an Assertion Consumer Service.`)
     if (sp.requireSignedRequests && !sp.signingCertificatePem) throw new TypeError(`${sp.entityId} requires signed requests but has no certificate.`)
   }
+
   const Store = options.adapter ?? memoryAdapter(now)
   const pending = new Store('TarsSamlRequest')
   const seen = new Store('TarsSamlRequestId')
@@ -50,8 +53,10 @@ export function samlIdentityProvider(options: SamlOptions) {
   return async (req: IncomingMessage, res: ServerResponse, next?: () => void) => {
     const raw = req.url ?? '/'
     const url = new URL(raw, issuer)
+
     if (url.pathname === PATHS.metadata && req.method === 'GET')
       return void res.writeHead(200, { 'content-type': 'application/samlmetadata+xml' }).end(metadata)
+
     if (url.pathname === PATHS.callback && req.method === 'GET') return finish(res, url)
     if (url.pathname !== PATHS.sso) return next?.()
 
@@ -65,6 +70,7 @@ export function samlIdentityProvider(options: SamlOptions) {
     let fields: URLSearchParams
     let request: SamlAuthnRequest
     let signatureValid: (sp: SamlServiceProvider) => boolean
+
     try {
       if (req.method === 'GET') {
         fields = url.searchParams
@@ -99,10 +105,12 @@ export function samlIdentityProvider(options: SamlOptions) {
     } catch (e) {
       return refuse(res, (e as Error).message)
     }
+
     const p: Pending = {
       sp: accepted.sp.entityId, acs: accepted.acs, requestId: request.id,
       relayState: fields.get('RelayState') ?? undefined, nameIdFormat: request.nameIdFormat ?? SAML_NAME_ID_FORMATS.unspecified,
     }
+
     await begin(res, p, request.isPassive ? 'none' : request.forceAuthn ? 'login' : undefined)
   }
 }

@@ -45,6 +45,7 @@ export function createCache(backend: CacheBackend, options: CacheOptions = {}): 
     if (!key.trim()) throw new TypeError('Cache key cannot be empty.')
     return `${keyPrefix}${keySeparator}${key}`
   }
+
   const cache: Cache = {
     async get<T>(key: string) {
       const raw = await backend.get(k(key))
@@ -65,5 +66,6 @@ export function createCache(backend: CacheBackend, options: CacheOptions = {}): 
       return value
     },
   }
+
   return cache
 }

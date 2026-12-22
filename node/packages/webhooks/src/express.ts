@@ -19,15 +19,18 @@ export function webhook(receiver: WebhookReceiver, source: string): RequestHandl
     const raw = (req as WithRawBody).rawBody
     if (raw === undefined && req.body !== undefined)
       return next(new Error('webhook: the raw body is missing; parse with express.json({ verify: keepRawBody }) (NestJS: rawBody: true).'))
+
     receiver
       .begin(source, { method: req.method, url: `${req.protocol}://${req.get('host')}${req.originalUrl}`, headers: headerFields(req.rawHeaders), body: raw ?? new Uint8Array() })
       .then((decision) => {
         if (decision.action === 'duplicate') return void res.status(204).end()
+
         let finished = false
         res.on('finish', () => {
           finished = true
           void decision.finish(res.statusCode >= 200 && res.statusCode <= 299)
         })
+
         res.on('close', () => void (finished || decision.finish(false)))
         next()
       }, next)

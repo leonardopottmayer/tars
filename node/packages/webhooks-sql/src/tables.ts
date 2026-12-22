@@ -14,6 +14,7 @@ export function webhookTables<Tx>(database: SqlDatabase<Tx>, endpointTable: stri
     const [where, params] = ownerIs(owner)
     return sql.query(`SELECT ${ENDPOINT_COLUMNS} FROM ${endpointTable} WHERE ${where} ORDER BY created_at`, params).then((r) => r.map(toEndpoint))
   }
+
   return { database, dialect, unitOfWork, run, time, inList, listEndpoints, endpointTable, messageTable }
 }
 

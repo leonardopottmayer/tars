@@ -90,15 +90,18 @@ export function buildConfiguration(
       const grantId = ctx.oidc.result?.consent?.grantId ?? ctx.oidc.session!.grantIdFor(clientId)
       const grant = grantId ? await ctx.oidc.provider.Grant.find(grantId) : undefined
       if (grant?.accountId === accountId && grant.clientId === clientId) return grant
+
       // A new grant holds what the user consented to before (everything, for a first-party client); panva asks for the rest.
       const remembered = (await consents.find(`${accountId} ${clientId}`)) as { scopes?: string[] } | undefined
       if (!remembered && !firstParty.has(clientId)) return undefined
+
       const granted = new ctx.oidc.provider.Grant({ accountId, clientId })
       const requested = String(ctx.oidc.params!.scope ?? '').split(' ')
       const scope = requested.filter((s) => firstParty.has(clientId) || remembered!.scopes?.includes(s)).join(' ')
       granted.addOIDCScope(scope)
       for (const indicator of Object.keys(ctx.oidc.resourceServers ?? {})) granted.addResourceScope(indicator, scope)
       await granted.save()
+
       return granted
     },
     interactions: {
@@ -128,5 +131,6 @@ export function buildConfiguration(
       ctx.body = out
     },
   }
+
   return configuration
 }

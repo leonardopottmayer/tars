@@ -37,6 +37,7 @@ function holds(leaf: unknown, op: string, value: string | number | boolean, case
   if (typeof value === 'string' && typeof leaf === 'string') {
     const a = Date.parse(leaf)
     const b = Date.parse(value)
+
     if (type === 'dateTime' && !Number.isNaN(a) && !Number.isNaN(b)) order = a - b
     else {
       const [text, s] = caseExact ? [leaf, value] : [leaf.toLowerCase(), value.toLowerCase()]
@@ -48,6 +49,7 @@ function holds(leaf: unknown, op: string, value: string | number | boolean, case
   } else if (typeof value === 'number' && typeof leaf === 'number') order = leaf - value
   else if (typeof value === 'boolean' && typeof leaf === 'boolean') return op === 'eq' && leaf === value
   else return false
+
   return { eq: order === 0, gt: order > 0, ge: order >= 0, lt: order < 0, le: order <= 0 }[op] ?? false
 }
 
@@ -58,7 +60,9 @@ function leaves(node: Json, path: string, kind: ScimResourceKind, parent: ScimAt
   const value = get(parent ? node : container(node, path), parent ? path : split(path).attribute)
   const target = sub ?? (attribute.multiValued && attribute.sub ? find(attribute.sub, 'value') : undefined) ?? attribute
   let values: unknown[]
+
   if (Array.isArray(value)) values = subName ? value.map((i) => get(i, subName)) : attribute.sub ? value.map((i) => get(i, 'value')) : value
   else values = [subName && value && typeof value === 'object' ? get(value, subName) : value]
+
   return { values: values.filter((v) => v !== undefined && v !== null), caseExact: !!target.caseExact || attribute.name === 'meta', type: target.type }
 }

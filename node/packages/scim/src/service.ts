@@ -20,25 +20,30 @@ export function scimService(users: ScimStore<ScimUser>, groups: ScimStore<ScimGr
     const memberOf = await groups.list({ op: 'valuePath', path: 'members', filter: { op: 'eq', path: 'value', value: user.id } }, 1, MAX_RESULTS)
     return userJson(user, baseUrl, memberOf.resources.map((g) => ({ value: g.id, display: g.displayName })))
   }
+
   // A clear error for the common case. Two racing writes both pass this check; the store's unique index refuses the second.
   const unique = async (store: ScimStore<ScimUser | ScimGroup>, path: string, value: string, id: string) => {
     const same = await store.list({ op: 'eq', path, value }, 1, 2)
     if (same.resources.some((r) => r.id !== id)) throw new ScimError(409, 'uniqueness', `${path} is already taken.`)
   }
+
   const query = (filter: string | undefined, startIndex: number | undefined, count: number | undefined, kind: ScimResourceKind) => {
     const tree = filter === undefined ? undefined : parseFilter(filter)
     if (tree) checkFilter(tree, kind)
     return { tree, start: Math.max(startIndex || 1, 1), take: Math.min(Math.max(count ?? 100, 0), MAX_RESULTS) }
   }
+
   const list = (total: number, start: number, resources: Json[]) => ({
     schemas: [SCHEMAS.listResponse], totalResults: total, startIndex: start, itemsPerPage: resources.length, Resources: resources,
   })
+
   const object = (body: unknown) => (body && typeof body === 'object' && !Array.isArray(body) ? (body as Json) : (() => { throw new ScimError(400, 'invalidSyntax', 'The body is a JSON object.') })())
   const saveUser = async (user: ScimUser, baseUrl: string) => {
     await unique(users as ScimStore<ScimUser | ScimGroup>, 'userName', user.userName, user.id)
     await users.replace(user)
     return userOut(user, baseUrl)
   }
+
   const saveGroup = async (group: ScimGroup, baseUrl: string) => {
     await unique(groups as ScimStore<ScimUser | ScimGroup>, 'displayName', group.displayName, group.id)
     await groups.replace(group)

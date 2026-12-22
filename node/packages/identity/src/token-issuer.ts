@@ -48,6 +48,7 @@ export const DISCOVERY_PATH = '/.well-known/openid-configuration'
 export async function tokenIssuer(options: TokenIssuerOptions): Promise<TokenIssuer> {
   const { issuer, audience, clientId = 'tars', keys = [], secret, accessTokenLifetime = 900 } = options
   if (!(accessTokenLifetime > 0)) throw new TypeError('accessTokenLifetime must be positive.')
+
   let signing: { kid?: string; alg: string; key: KeyObject | Uint8Array }
   const published: JWK[] = []
 
@@ -60,17 +61,23 @@ export async function tokenIssuer(options: TokenIssuerOptions): Promise<TokenIss
     for (const k of keys) {
       if (!k.kid) throw new TypeError('Every signing key needs a kid.')
       if (published.some((p) => p.kid === k.kid)) throw new TypeError(`The kid '${k.kid}' appears twice.`)
+
       const pem = k.privateKeyPem ?? k.publicKeyPem
       if (!pem) throw new TypeError(`Key '${k.kid}' needs a privateKeyPem or a publicKeyPem.`)
+
       const key = k.privateKeyPem ? createPrivateKey(pem) : createPublicKey(pem)
       if (key.asymmetricKeyDetails?.namedCurve !== 'prime256v1') throw new TypeError(`Key '${k.kid}' is not a P-256 key; ES256 needs P-256.`)
+
       if (k.privateKeyPem) {
         if (signer) throw new TypeError('Only one key may have a privateKeyPem: the key that signs.')
         signer = { kid: k.kid, alg: 'ES256', key }
       }
+
       published.push({ ...(await exportJWK(key.type === 'public' ? key : createPublicKey(key))), kid: k.kid, use: 'sig', alg: 'ES256' })
     }
+
     if (!signer) throw new TypeError('One key needs a privateKeyPem (`openssl ecparam -name prime256v1 -genkey -noout`), or pass an HS256 secret.')
+
     signing = signer
   }
 
@@ -93,6 +100,7 @@ export async function tokenIssuer(options: TokenIssuerOptions): Promise<TokenIss
         .setNotBefore(now)
         .setExpirationTime(expiresAt)
         .sign(signing.key)
+
       return { accessToken, jti, expiresAt }
     },
     jwks: () => ({ keys: published }),

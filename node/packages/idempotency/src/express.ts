@@ -18,6 +18,7 @@ export function idempotent(engine: Idempotency, { required = true }: { required?
   return (req, res, next) => {
     const raw = (req as WithRawBody).rawBody
     const parsed = req.body !== undefined && !(typeof req.body === 'object' && req.body !== null && Object.keys(req.body).length === 0)
+
     if (raw === undefined && parsed)
       return next(new Error('idempotent: the raw body is missing; parse with express.json({ verify: keepRawBody }) (NestJS: rawBody: true).'))
 
@@ -25,6 +26,7 @@ export function idempotent(engine: Idempotency, { required = true }: { required?
       .begin({ method: req.method, target: req.originalUrl, body: raw ?? '', header: req.get(IDEMPOTENCY_KEY_HEADER), required })
       .then((decision) => {
         if (decision.action === 'run-without') return next()
+
         if (decision.action === 'replay') {
           const { status, contentType, location, body } = decision.response
           res.status(status).set(REPLAYED_HEADER, 'true')
@@ -39,10 +41,13 @@ export function idempotent(engine: Idempotency, { required = true }: { required?
           if (chunk != null && typeof chunk !== 'function')
             chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk as string, typeof encoding === 'string' ? (encoding as BufferEncoding) : undefined))
         }
+
         const write = res.write.bind(res) as (...args: unknown[]) => boolean
         const end = res.end.bind(res) as (...args: unknown[]) => typeof res
+
         res.write = ((...args: unknown[]) => (copy(args[0], args[1]), write(...args))) as typeof res.write
         res.end = ((...args: unknown[]) => (copy(args[0], args[1]), end(...args))) as typeof res.end
+
         let finished = false
         res.on('finish', () => {
           finished = true
@@ -53,6 +58,7 @@ export function idempotent(engine: Idempotency, { required = true }: { required?
             body: Buffer.concat(chunks),
           })
         })
+
         res.on('close', () => void (finished || decision.finish(undefined)))
         next()
       }, next)

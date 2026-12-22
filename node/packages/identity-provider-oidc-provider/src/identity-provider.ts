@@ -22,6 +22,7 @@ export async function identityProvider(options: IdentityProviderOptions) {
   const { issuer, defaultAudience = 'tars', registrationGrantTypes = ['authorization_code', 'refresh_token'] } = options
   if (new URL(issuer).pathname !== '/') throw new TypeError('The issuer must have no path.')
   if (!options.cookieKeys.length) throw new TypeError('cookieKeys needs at least one key.')
+
   const { jwk, published, ownKeys } = signingKeys(options)
 
   const Base = options.adapter ?? memoryAdapter()
@@ -50,11 +51,14 @@ export async function identityProvider(options: IdentityProviderOptions) {
     const path = (req.url ?? '/').split('?')[0]!
     // RFC 8414 asks for the same document at its own well-known path.
     if (path === oauthMetadata) req.url = '/.well-known/openid-configuration'
+
     if (path === '/.well-known/jwks.json' && req.method === 'GET')
       return void res.writeHead(200, { 'content-type': 'application/jwk-set+json', 'cache-control': 'public, max-age=300' }).end(JSON.stringify({ keys: published }))
+
     const match = INTERACTIONS.exec(path)
     const work = match ? interactions(req, res, match[1]!, match[2]) : path === '/connect/userinfo' ? userinfo(req, res) : undefined
     if (!work) return callback(req, res)
+
     work.catch((error: unknown) => {
       if (!res.headersSent) res.writeHead(500).end()
       console.error(error)

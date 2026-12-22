@@ -15,8 +15,10 @@ export function httpMessageSigner(algorithms: SignatureAlgorithmCatalog): HttpMe
       const alg = param(input, 'alg')
       if (alg !== undefined && alg !== key.algorithm)
         throw new Error(`The alg parameter '${alg}' is not the algorithm of the key '${key.id}' (${key.algorithm}).`)
+
       const base = signatureBase(message, input)
       const signature = algorithms.get(key.algorithm).sign(Buffer.from(base, 'ascii'), key)
+
       return {
         signatureInput: `${input.label}=${serializeInput(input)}`,
         signature: `${input.label}=:${Buffer.from(signature).toString('base64')}:`,

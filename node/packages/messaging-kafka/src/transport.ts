@@ -23,6 +23,7 @@ export function kafkaTransport(options: KafkaOptions): KafkaTransport {
   async function createTopics(topics: string[]) {
     const admin = kafka.admin()
     await admin.connect()
+
     try {
       const existing = new Set(await admin.listTopics())
       const missing = topics.filter((t) => !existing.has(t))
@@ -42,8 +43,10 @@ export function kafkaTransport(options: KafkaOptions): KafkaTransport {
 
     async start(bindings: readonly Binding[], deliver) {
       if (bindings.length === 0) return
+
       const topics = [...new Set(bindings.map((b) => b.name))]
       if (options.createTopics ?? true) await createTopics([...topics, deadLetters])
+
       await connected
       consumer = kafka.consumer({ kafkaJS: { groupId: options.group, fromBeginning: true } })
       await consumer.connect()
@@ -52,6 +55,7 @@ export function kafkaTransport(options: KafkaOptions): KafkaTransport {
         eachMessage: async ({ topic, message }) => {
           const contentType = message.headers?.[CONTENT_TYPE]?.toString() ?? ''
           const body = message.value?.toString() ?? ''
+
           try {
             await deliver({ contentType, body })
           } catch {
@@ -62,6 +66,7 @@ export function kafkaTransport(options: KafkaOptions): KafkaTransport {
           }
         },
       })
+
       // Joining the group takes a moment; wait for partitions, so what is published next isn't missed.
       for (const started = Date.now(); consumer.assignment().length === 0; await new Promise((r) => setTimeout(r, 100)))
         if (Date.now() - started > 30_000) throw new Error(`The consumer group ${options.group} got no partitions in 30 s.`)

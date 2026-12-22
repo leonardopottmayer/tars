@@ -44,15 +44,18 @@ export function httpWebhookSender({
     const secret = protector.unprotect(endpoint.protectedSecret, protectionContext(endpoint.id))
     const webhook = { id: webhookId, timestamp: new Date(now()), url: endpoint.url, body }
     let headers
+
     if (endpoint.scheme === 'standard-webhooks') {
       if (!standardSigner) throw new Error('httpWebhookSender: an endpoint uses Standard Webhooks; pass a standardSigner.')
       headers = standardSigner.sign(webhook, { keys: secret.split(' ').filter(Boolean), endpointId: endpoint.id })
     } else {
       if (!httpSignatureSigner) throw new Error('httpWebhookSender: an endpoint uses RFC 9421; pass an httpSignatureSigner.')
       if (!endpoint.keyId || !endpoint.algorithm) throw new Error(`Endpoint ${endpoint.id} signs with RFC 9421 but has no key id or algorithm.`)
+
       const key: SignatureKey = secret.startsWith('-----BEGIN')
         ? { id: endpoint.keyId, algorithm: endpoint.algorithm, privateKeyPem: secret }
         : { id: endpoint.keyId, algorithm: endpoint.algorithm, secret: Buffer.from(secret, 'base64') }
+
       headers = httpSignatureSigner.sign(webhook, key)
     }
 
@@ -64,9 +67,11 @@ export function httpWebhookSender({
         redirect: 'manual',
         signal: AbortSignal.timeout(timeoutMs),
       })
+
       await response.body?.cancel()
       const { status } = response
       const retryAfter = status === 429 || status === 503 ? (response.headers.get('retry-after') ?? undefined) : undefined
+
       return { status, ...(retryAfter && { retryAfter }), ...(!response.ok && { error: `The endpoint answered ${status}.` }) }
     } catch (error) {
       const timedOut = error instanceof DOMException && error.name === 'TimeoutError'

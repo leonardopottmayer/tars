@@ -27,12 +27,14 @@ function media(m: WireMessage): TelegramMedia | undefined {
   if (m.video) return toMedia(m.video, 'video')
   if (m.document) return toMedia(m.document, 'document')
   if (m.photo?.length) return toMedia(m.photo.at(-1)!, 'photo')
+
   return undefined
 }
 
 function incoming(m: WireMessage): TelegramIncomingMessage {
   const text = m.text ?? m.caption
   const file = media(m)
+
   return {
     messageId: m.message_id,
     chat: { id: m.chat.id, type: m.chat.type },
@@ -49,6 +51,7 @@ function incoming(m: WireMessage): TelegramIncomingMessage {
 export function parseUpdate(raw: unknown): TelegramUpdate {
   const u = raw as WireUpdate
   const q = u.callback_query
+
   return {
     updateId: u.update_id,
     ...(u.message && { message: incoming(u.message) }),

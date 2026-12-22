@@ -41,9 +41,11 @@ const TITLES: Record<number, string> = { 422: 'Unprocessable Content' }
 export function problem(init: ProblemInit): HttpProblem {
   const { status, code, type = 'about:blank', title = TITLES[status] ?? STATUS_CODES[status] ?? 'Error', ...rest } = init
   const body: HttpProblem = { type, title, status, code }
+
   for (const [key, value] of Object.entries(rest)) {
     if (value !== undefined) Object.assign(body, { [key]: value })
   }
+
   return body
 }
 
@@ -84,6 +86,7 @@ export interface ProblemOptions {
 export function problemFor(error: unknown, options: ProblemOptions = {}): HttpProblem {
   const type: ErrorType = error instanceof TarsError ? error.type : 'unexpected'
   const tars = error instanceof TarsError ? error : undefined
+
   return problem({
     status: statusFor(type),
     code: tars?.code ?? FALLBACK_CODE[type],

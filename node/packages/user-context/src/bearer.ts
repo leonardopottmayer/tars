@@ -42,6 +42,7 @@ export function bearer(options: BearerOptions): Authenticator {
     if (!jwks_uri) throw new Error(`Discovery at ${issuer} has no jwks_uri.`)
     return createRemoteJWKSet(new URL(jwks_uri))
   }
+
   const key = typeof secret === 'string' ? new TextEncoder().encode(secret) : secret
 
   return async (header) => {
@@ -49,6 +50,7 @@ export function bearer(options: BearerOptions): Authenticator {
     const token = authorization ? /^Bearer +(\S+)$/i.exec(authorization.trim())?.[1] : cookie && readCookie(header('cookie'), cookie)
     if (authorization && !token) throw new InvalidTokenError('The Authorization header is not a Bearer token.')
     if (!token) return undefined
+
     const verifyOptions = {
       issuer,
       audience,
@@ -57,6 +59,7 @@ export function bearer(options: BearerOptions): Authenticator {
       typ: 'at+jwt',
       requiredClaims: ['sub', 'client_id', 'jti', 'iat', 'exp'],
     }
+
     try {
       const { payload } = key ? await jwtVerify(token, key, verifyOptions) : await jwtVerify(token, (jwks ??= await discover()), verifyOptions)
       return userFromClaims(payload)
