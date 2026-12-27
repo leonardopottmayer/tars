@@ -38,7 +38,7 @@
     "@leonardopottmayer/tars-user-context": "workspace:*",
     "@types/oidc-provider": "9.16.1",
     "jose": "^6.3.1",
-    "oidc-provider": "9.16.2"
+    "oidc-provider": "9.16.3"
   },
   "devDependencies": {
     "@types/pg": "^8.23.1",
