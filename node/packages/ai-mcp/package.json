@@ -31,12 +31,12 @@
   },
   "devDependencies": {
     "@leonardopottmayer/tars-user-context": "workspace:*",
-    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@types/express": "^5.0.6",
     "express": "^5.3.0",
     "zod": "^4.6.7"
   },
   "peerDependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.2"
+    "@modelcontextprotocol/sdk": "^1.32.3"
   }
 }

@@ -41,6 +41,6 @@
     "@openfeature/server-sdk": "^1.23.0",
     "@types/express": "^5.0.6",
     "express": "^5.3.0",
-    "fastify": "^5.12.9"
+    "fastify": "^5.12.10"
   }
 }
